@@ -49,6 +49,8 @@ canvas{width:100%;display:block}
 .tgl{opacity:.55}
 .tgl.on{opacity:1;border-color:var(--yel);color:var(--yel)}
 #kc{touch-action:none;cursor:grab}
+#skc{touch-action:none;cursor:grab}
+@media (max-width:700px){.kbtn,.tgl{padding:4px 8px;font-size:12.5px;border-radius:7px}.krow{gap:4px;margin:5px 0}.card{padding:10px}}
 tr.at td{background:#3a2d04;font-weight:700}
 td.k{text-align:center;font-weight:700}
 .vb{position:relative;min-width:62px}
@@ -138,11 +140,11 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="tgl" id="tg-draw" onclick="kDrawMode()">✏️ 畫我的線</button>
     <button type="button" class="kbtn" onclick="kUndoLine()">刪最後一條</button>
     <button type="button" class="kbtn" onclick="kClearLines()">清除畫線</button>
-    <span class="mut">左右拖曳平移看歷史・雙擊圖面清除點選價線並回最新</span>
+    <span class="mut">左右拖曳平移看歷史・滾輪／雙指捏合縮放（以游標／手指中點為中心，手機與電腦同一套）・雙擊圖面清除點選價線並回最新</span>
   </div>
   <div class="mut" style="margin:2px 0">線的顏色：<b style="color:#ffd60a">🟡 亮黃實線＝我的線（自己畫的）</b>｜系統線＝自動趨勢線（<span style="color:#ff7a7a">紅＝壓力</span>、<span style="color:#3ddc84">綠＝支撐</span>，開「★ 趨勢線」才顯示）｜均線：<span style="color:#f5c542">黃＝5</span>、<span style="color:#4da3ff">藍＝20</span>、<span style="color:#c77dff">紫＝60</span></div>
   <div id="fut-pat" style="margin:4px 0"></div>
-  <canvas id="kc" height="520"></canvas>
+  <canvas id="kc" height="640"></canvas>
   <div id="kbox" class="mut" style="margin-top:6px">👆 點任一根 K 棒：看該棒時間、開高低收、漲跌、成交量與大量K倍數。</div>
   <div id="bigvol" style="margin-top:6px;font-size:13.5px"></div>
   <div id="vpinfo" style="margin-top:6px;font-size:13.5px"></div>
@@ -231,6 +233,8 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="kbtn" id="skn60" onclick="skSetN(60)">60 根</button>
     <button type="button" class="kbtn on" id="skn120" onclick="skSetN(120)">120 根</button>
     <button type="button" class="kbtn" id="skn240" onclick="skSetN(240)">240 根</button>
+    <button type="button" class="kbtn" onclick="skZoom(-1)">＋ 放大</button>
+    <button type="button" class="kbtn" onclick="skZoom(1)">－ 縮小</button>
   </div>
   <div class="krow">
     <span class="mut">系統線：</span>
@@ -256,9 +260,9 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="kbtn" id="skpl-a" onclick="skPlF('A')">只看 A</button>
     <button type="button" class="kbtn" id="skpl-b" onclick="skPlF('B')">只看 B</button>
   </div>
-  <canvas id="skc" height="360"></canvas>
+  <canvas id="skc" height="500"></canvas>
   <div id="sk-info" style="margin-top:6px;font-size:13.5px"></div>
-  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資、大戶／散戶副圖。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。</div>
+  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資、大戶／散戶副圖。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。</div>
 </div>
 
 <div class="card stklist">
@@ -520,7 +524,11 @@ var cv=$('kc'),ctx=cv.getContext('2d');
 function updCtl(){[40,80,160].forEach(function(n){var el=$('kn'+n);if(el)el.classList.toggle('on',N===n)});
  var lv=$('klive');if(lv)lv.classList.toggle('on',END===B.length-1)}
 function kSetN(n){N=Math.min(n,B.length||n);if(END<N-1)END=N-1;draw()}
-function kZoom(dir){var n=dir>0?Math.round(N*1.4):Math.round(N/1.4);N=Math.max(20,Math.min(Math.max(B.length,20),n));if(END<N-1)END=N-1;draw()}
+// 縮放統一核心（滾輪／雙指捏合／＋－鈕共用同一套，無裝置分支）：pos＝錨點 K 棒座標（棒中心＝整數），frac＝錨點在圖寬的比例（0 左緣～1 右緣）；縮放後錨點 K 棒留在原比例位置；可視根數上下限 [20, 全部] 三種操作相同
+function kZoomToN(n2,pos,frac){if(!B.length)return;n2=Math.max(20,Math.min(Math.max(B.length,20),Math.round(n2)));
+ var ni0=Math.round(pos-frac*n2+0.5);ni0=Math.max(0,Math.min(Math.max(0,B.length-n2),ni0));N=n2;END=ni0+N-1;draw()}
+function kZoomAt(f,frac){if(!B.length)return;var i0=Math.max(0,END-N+1);kZoomToN(N*f,i0+frac*N-0.5,frac)}
+function kZoom(dir){kZoomAt(dir>0?1.4:1/1.4,0.5)}
 function kLatest(){END=B.length-1;draw()}
 function kTF(tf){TF=tf;['1','5','15','30','60','D','W'].forEach(function(x){var el=$('tf-'+x);if(el)el.classList.toggle('on',x===tf)});
  END=-1;SEL=-1;TLF=tlLoad('FUT|'+tf);PEND=null;rebuildK();
@@ -667,8 +675,10 @@ function futLevels(){var tags=[],note='';
  if(TF!=='D'&&TF!=='W'){var vw=futVWAP();if(vw)tags.push({p:vw,col:'#f7a8b8',txt:'VWAP '+f(vw),line:1})}
  if(note!==LVNOTEV){LVNOTEV=note;var ne=$('lvnote');if(ne)ne.textContent=note}
  return tags}
-function draw(){var W=cv.clientWidth,H=520;if(!W)return;var dpr=window.devicePixelRatio||1;
- if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+// 主圖高度：桌機 640／平板 560／手機依螢幕高約 7 成（480–620），讓手機一開期貨頁主圖就是主角
+function futH(W){if(W>=900)return 640;if(W>=600)return 560;var ih=window.innerHeight||800;return Math.round(Math.max(480,Math.min(620,ih*0.70)))}
+function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devicePixelRatio||1;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  if(!B.length){ctx.fillStyle='#8b949e';ctx.font='13px sans-serif';ctx.fillText(FUTOK?'此週期目前沒有 K 線資料':'K 線載入中…',10,24);return}
  if(END<0||END>=B.length)END=B.length-1;if(END<N-1)END=Math.min(B.length-1,N-1);
@@ -800,15 +810,29 @@ function kPt(e){var r=cv.getBoundingClientRect(),j=Math.floor((e.clientX-r.left)
  if(i<0)i=0;if(i>=B.length)i=B.length-1;if(!B[i]||!KGEO)return null;
  var y=e.clientY-r.top,p=KGEO.hi-(y-6)/(KGEO.PH-12)*(KGEO.hi-KGEO.lo);
  return{i:i,p:snapHL(B[i].h,B[i].l,B[i].c,p)}}
+var PTRS={},PINCH=null;
+function ptrDist(){var ks=Object.keys(PTRS);if(ks.length<2)return 0;var a=PTRS[ks[0]],b=PTRS[ks[1]];return Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y))}
+function ptrMid(){var ks=Object.keys(PTRS),a=PTRS[ks[0]],b=PTRS[ks[1]];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ PTRS[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(Object.keys(PTRS).length===2){ // 第二指落下＝捏合開始：取消進行中的拖曳／畫線（避免捏合被誤判成平移或誤成一條線），錨點＝雙指中點當下的 K 棒
+  DRAG=null;
+  if(PRESS){if(!PRESS.hadPend)PEND=null;PRESS=null;DRAFT=null;draw()}
+  var r0=cv.getBoundingClientRect(),m0=ptrMid(),fr0=Math.max(0,Math.min(1,(m0.x-r0.left)/r0.width)),i00=Math.max(0,END-N+1);
+  PINCH={d:ptrDist(),n0:N,pos:i00+fr0*N-0.5,frac:fr0};return}
+ if(Object.keys(PTRS).length>2)return;
  if(DRAW&&KGEO){var pt=kPt(e);if(!pt)return;PRESS={hadPend:!!PEND};if(!PEND)PEND=pt;DRAFT=pt;draw();return}
  DRAG={x:e.clientX,end:END,moved:false}});
 cv.addEventListener('pointermove',function(e){
+ if(PTRS[e.pointerId])PTRS[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(PINCH){if(Object.keys(PTRS).length>=2){var pd=ptrDist();if(pd>10&&PINCH.d>10)kZoomToN(PINCH.n0*PINCH.d/pd,PINCH.pos,PINCH.frac)}return}
  if(DRAW&&PRESS&&KGEO){var pt=kPt(e);if(pt){DRAFT=pt;draw()}return}
  if(!DRAG)return;var bw=cv.clientWidth/N,sh=Math.round((e.clientX-DRAG.x)/bw);
  if(Math.abs(e.clientX-DRAG.x)>4)DRAG.moved=true;
  var ne=Math.max(N-1,Math.min(B.length-1,DRAG.end-sh));if(ne!==END){END=ne;draw()}});
 cv.addEventListener('pointerup',function(e){
+ delete PTRS[e.pointerId];
+ if(PINCH){if(Object.keys(PTRS).length<2)PINCH=null;return} // 捏合中的放開不觸發點選／成線
  if(DRAW){if(PRESS&&PEND&&DRAFT){var hadPend=PRESS.hadPend;
    if(DRAFT.i!==PEND.i){TLF.push({a:PEND.i,p1:PEND.p,b:DRAFT.i,p2:DRAFT.p});tlSave('FUT|'+TF,TLF);PEND=null;DRAFT=null;$('kbox').innerHTML='✏️ 已畫好一條我的線（亮黃；此週期共 '+TLF.length+' 條，存在這台裝置的瀏覽器，重開頁面還在）。繼續拖曳可再畫，或按「✏️ 畫我的線」離開模式。'}
    else if(hadPend){PEND=null;DRAFT=null;$('kbox').innerHTML='✏️ 已取消第一點（在同一根 K 放開不會成線）。'}
@@ -817,6 +841,12 @@ cv.addEventListener('pointerup',function(e){
  if(!DRAG)return;var wasDrag=DRAG.moved;DRAG=null;
  if(!wasDrag){var r=cv.getBoundingClientRect(),j=Math.floor((e.clientX-r.left)/(r.width/N)),i=(KGEO?KGEO.i0:END-N+1)+j;
   if(i<0||i>=B.length)return;SEL=i;draw();box()}});
+cv.addEventListener('pointercancel',function(e){delete PTRS[e.pointerId];if(Object.keys(PTRS).length<2)PINCH=null;if(!Object.keys(PTRS).length)DRAG=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();if(!B.length)return;
+ var r=cv.getBoundingClientRect();if(!r.width)return;
+ var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+ var d=e.deltaMode===1?e.deltaY*33:(e.deltaMode===2?e.deltaY*r.height:e.deltaY);
+ var f=Math.exp(d*0.0016);f=Math.max(0.75,Math.min(1.33,f));kZoomAt(f,frac)},{passive:false});
 cv.addEventListener('dblclick',function(){SEL=-1;box();kLatest()});
 window.addEventListener('resize',draw);
 function rebuildK(){var follow=(END<0||END>=B.length-1);var oldLen=B.length;
@@ -985,7 +1015,15 @@ function showStkK(code){if(!code)return;SKCODE=code;var mt=MKTMAP[code]||'T';
  var card=$('skcard');if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
  fetchJSON(P2URL+'?kjson='+encodeURIComponent(code)+'&mt='+mt).then(function(x){SKK=x||{err:'load'};skDraw()})}
 function skTF(p){SKP=p;SKEND=-1;SKSEL=-1;SKPEND=null;SKDRAFT=null;SKPRESS=null;if(SKCODE)SKTL=tlLoad('STK|'+SKCODE+'|'+p);SKBB=false;skBBBtn();['k15','k60','d','w','m'].forEach(function(x){var el=$('skp-'+x);if(el)el.classList.toggle('on',x===p)});skDraw()}
-function skSetN(n){SKN=n;[60,120,240].forEach(function(x){var el=$('skn'+x);if(el)el.classList.toggle('on',x===n)});skDraw()}
+function skSyncNBtn(){[60,120,240].forEach(function(x){var el=$('skn'+x);if(el)el.classList.toggle('on',SKN===x)})}
+function skSetN(n){SKN=n;skSyncNBtn();skDraw()}
+// 縮放統一核心（與期貨 kZoomToN 同一套邏輯、無裝置分支）：pos＝錨點 K 棒座標（棒中心＝整數），frac＝錨點在圖寬的比例；縮放後錨點 K 棒留在原比例位置；可視根數上下限 [20, 全部] 與期貨相同
+function skZoomToN(n2,pos,frac){if(!SKK||!SKK[SKP])return;var n=SKK[SKP].c.length;n2=Math.max(20,Math.min(Math.max(n,20),Math.round(n2)));
+ var ni0=Math.round(pos-frac*n2+0.5);ni0=Math.max(0,Math.min(Math.max(0,n-n2),ni0));SKN=n2;SKEND=ni0+SKN-1;skSyncNBtn();skDraw()}
+function skZoomAt(f,frac){if(!SKK||!SKK[SKP])return;var n=SKK[SKP].c.length;if(SKEND<0||SKEND>=n)SKEND=n-1;var i0=Math.max(0,SKEND-SKN+1);skZoomToN(SKN*f,i0+frac*SKN-0.5,frac)}
+function skZoom(dir){skZoomAt(dir>0?1.4:1/1.4,0.5)}
+// 股票主圖高度：桌機 500／平板 440／手機依螢幕高約 55%（400–520），副圖高度不變
+function skHm(W){if(W>=900)return 500;if(W>=600)return 440;var ih=window.innerHeight||800;return Math.round(Math.max(400,Math.min(520,ih*0.55)))}
 // ===== 個股 K：Claude board 版分析（趨勢線／型態／支撐壓力／頸線）移植 =====
 function skSum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i]||0;return s}
 function skMa(c,n){var r=[],t=0;for(var i=0;i<c.length;i++){t+=c[i];if(i>=n)t-=c[i-n];r.push(i>=n-1?t/n:null)}return r}
@@ -1075,7 +1113,7 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
  var hasMain=!!(chip&&s.f&&s.f.length&&cdates.length);
  var hasMg=!!(chip&&s.mgs&&s.mgs.some(function(x){return x!=null}));
  var hasTd=!!(chip&&s.td&&s.td.length>1);
- var Hm=380,Hv=76,Hc=hasMain?74:0,Hg=hasMg?64:0,Ht=hasTd?74:0,gap=12;
+ var Hm=skHm(W),Hv=76,Hc=hasMain?74:0,Hg=hasMg?64:0,Ht=hasTd?74:0,gap=12;
  var H=Hm+gap+Hv+(Hc?gap+Hc:0)+(Hg?gap+Hg:0)+(Ht?gap+Ht:0)+20;
  if(c2.width!==Math.round(W*dpr)||c2.height!==Math.round(H*dpr)){c2.width=Math.round(W*dpr);c2.height=Math.round(H*dpr);c2.style.height=H+'px'}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.font='11px sans-serif';
@@ -1216,15 +1254,31 @@ var SKDRAG=null;
   if(i<0)i=0;if(i>=kk.c.length)i=kk.c.length-1;
   var y=e.clientY-r.top,p=SKGEO.hi-(y-SKGEO.top)/(SKGEO.PH-SKGEO.top-4)*(SKGEO.hi-SKGEO.lo);
   return{i:i,p:snapHL(kk.h[i],kk.l[i],kk.c[i],p)}}
+ var SKPTRS={},SKPINCH=null;
+ function skPtrDist(){var ks=Object.keys(SKPTRS);if(ks.length<2)return 0;var a=SKPTRS[ks[0]],b=SKPTRS[ks[1]];return Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y))}
+ function skPtrMid(){var ks=Object.keys(SKPTRS),a=SKPTRS[ks[0]],b=SKPTRS[ks[1]];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
  c2.addEventListener('pointerdown',function(e){try{c2.setPointerCapture(e.pointerId)}catch(_){}
+  SKPTRS[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(SKPTRS).length===2){ // 第二指落下＝捏合開始：取消進行中的拖曳／畫線，錨點＝雙指中點當下的 K 棒（與期貨同一套）
+   SKDRAG=null;
+   if(SKPRESS){if(!SKPRESS.hadPend)SKPEND=null;SKPRESS=null;SKDRAFT=null;skDraw()}
+   if(SKK&&SKK[SKP]){var n0=SKK[SKP].c.length;if(SKEND<0||SKEND>=n0)SKEND=n0-1;
+    var r0=c2.getBoundingClientRect(),m0=skPtrMid(),fr0=Math.max(0,Math.min(1,(m0.x-r0.left)/r0.width)),i00=Math.max(0,SKEND-SKN+1);
+    SKPINCH={d:skPtrDist(),n0:SKN,pos:i00+fr0*SKN-0.5,frac:fr0}}
+   return}
+  if(Object.keys(SKPTRS).length>2)return;
   if(SKDRAW){var pt=ptOf(e);if(!pt)return;SKPRESS={hadPend:!!SKPEND};if(!SKPEND)SKPEND=pt;SKDRAFT=pt;skDraw();return}
   SKDRAG={x:e.clientX,end:SKEND,moved:false}});
  c2.addEventListener('pointermove',function(e){
+  if(SKPTRS[e.pointerId])SKPTRS[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(SKPINCH){if(Object.keys(SKPTRS).length>=2){var pd=skPtrDist();if(pd>10&&SKPINCH.d>10)skZoomToN(SKPINCH.n0*SKPINCH.d/pd,SKPINCH.pos,SKPINCH.frac)}return}
   if(SKDRAW&&SKPRESS){var pt=ptOf(e);if(pt){SKDRAFT=pt;skDraw()}return}
   if(!SKDRAG||!SKK||!SKK[SKP])return;var bw=c2.clientWidth/SKN,sh=Math.round((e.clientX-SKDRAG.x)/bw);
   if(Math.abs(e.clientX-SKDRAG.x)>4)SKDRAG.moved=true;
   var n=SKK[SKP].c.length,ne=Math.max(SKN-1,Math.min(n-1,SKDRAG.end-sh));if(ne!==SKEND){SKEND=ne;skDraw()}});
  c2.addEventListener('pointerup',function(e){
+  delete SKPTRS[e.pointerId];
+  if(SKPINCH){if(Object.keys(SKPTRS).length<2)SKPINCH=null;return} // 捏合中的放開不觸發點選／成線
   if(SKDRAW){if(SKPRESS&&SKPEND&&SKDRAFT){var hadPend=SKPRESS.hadPend;
     if(SKDRAFT.i!==SKPEND.i){SKTL.push({a:SKPEND.i,p1:SKPEND.p,b:SKDRAFT.i,p2:SKDRAFT.p});if(SKCODE)tlSave('STK|'+SKCODE+'|'+SKP,SKTL);SKPEND=null;SKDRAFT=null;$('sk-info').innerHTML='✏️ 已畫好一條我的線（亮黃；本股本週期共 '+SKTL.length+' 條，存在這台裝置的瀏覽器，重開頁面還在）。'}
     else if(hadPend){SKPEND=null;SKDRAFT=null;$('sk-info').innerHTML='✏️ 已取消第一點（在同一根 K 放開不會成線）。'}
@@ -1233,6 +1287,12 @@ var SKDRAG=null;
   if(!SKDRAG)return;var mv=SKDRAG.moved;SKDRAG=null;
   if(mv||!SKK||!SKK[SKP]||!SKGEO)return;
   var pt=ptOf(e);if(!pt)return;SKSEL=pt.i;skDraw()});
+ c2.addEventListener('pointercancel',function(e){delete SKPTRS[e.pointerId];if(Object.keys(SKPTRS).length<2)SKPINCH=null;if(!Object.keys(SKPTRS).length)SKDRAG=null});
+ c2.addEventListener('wheel',function(e){e.preventDefault();if(!SKK||!SKK[SKP])return;
+  var r=c2.getBoundingClientRect();if(!r.width)return;
+  var frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  var d=e.deltaMode===1?e.deltaY*33:(e.deltaMode===2?e.deltaY*r.height:e.deltaY);
+  var f=Math.exp(d*0.0016);f=Math.max(0.75,Math.min(1.33,f));skZoomAt(f,frac)},{passive:false});
  c2.addEventListener('dblclick',function(){SKEND=-1;SKSEL=-1;skDraw()});
  window.addEventListener('resize',skDraw)})();
 function renderBasew(BD){var rows=(BD.basew||[]).slice().sort(function(a,b){return (b.sc||0)-(a.sc||0)}).slice(0,6);
