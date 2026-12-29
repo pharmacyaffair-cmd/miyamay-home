@@ -638,9 +638,9 @@ function renderOBFlow(){var el=$('obflow');if(!el)return;var L=D&&D.latest;var k
  var t0=String(ses[0][0]).slice(11,16),t1=String(ses[ses.length-1][0]).slice(11,16);
  g.fillText(t0,4,H-2);g.fillText(t1,W-4-g.measureText(t1).width,H-2)}
 // ===== 期貨層級標籤（仿 OP鳥鳥圖3：Call/Put 牆、VWAP、Max Pain）=====
-// 真 OI 牆／Max Pain 需要逐履約價未平倉分佈：期交所 OpenAPI 無跨域授權（無 ACAO、CORS 擋）、OD（odAutoDaily）是法人別彙總不是逐檔分佈，前端都拿不到。
-// 若伺服端日後把每日 OI 分佈算好放進 store.optwall（{d,cw,pw,mp}），futLevels 會自動改用真 OI 牆＋Max Pain。
-// 在那之前：Call/Put 牆用即時 T 字「今日成交量最大履約價」並照實標「量牆」；VWAP 用本盤 1 分 bars 價量加權（日夜盤分開、日盤夜盤各自歸零）。
+// 真 OI 牆／Max Pain：伺服端 wallsDaily 每日（chipDaily 17:10／19:10 鏈）抓期交所 optDataDown 逐履約價未沖銷契約數算好，
+// 放進 store.optwall（{d,cw,pw,mp,...}，d 為資料交易日），futLevels 讀到且 4 天內就改用真 OI 牆＋Max Pain 並標日期；
+// 缺資料或過期（逾 4 天）退回即時 T 字「今日成交量最大履約價」並照實標「量牆」；VWAP 用本盤 1 分 bars 價量加權（日夜盤分開、日盤夜盤各自歸零）。
 var WALLC=null,VWAPC=null,LVNOTEV='';
 function futWalls(){var L=D&&D.latest;if(!L||!L.t)return null;var key=String(L.time);if(WALLC&&WALLC.key===key)return WALLC.v;
  var cw=null,pw=null;L.t.forEach(function(r){if(!r||!r[0])return;var k=+r[0],cv2=+r[1]||0,pv2=+r[6]||0;
@@ -652,14 +652,16 @@ function futVWAP(){var rows=(D&&D.bars)||[];if(!rows.length)return null;var last
   var v=+b[5]||0;if(!v)continue;var tp=((+b[2]||0)+(+b[3]||0)+(+b[4]||0))/3;if(!tp)continue;sp+=tp*v;sv+=v}
  var v=sv>0?Math.round(sp/sv):null;VWAPC={key:key,v:v};return v}
 function futLevels(){var tags=[],note='';
- var ow=null;try{if(D&&D.store&&D.store.optwall)ow=JSON.parse(D.store.optwall)}catch(e){}
- if(ow&&(ow.cw||ow.pw||ow.mp)){if(ow.cw)tags.push({p:+ow.cw,col:'#ff5a5f',txt:'Call Wall '+f(Math.round(+ow.cw)),line:1});
+ var ow=null,owStale=false;try{if(D&&D.store&&D.store.optwall)ow=JSON.parse(D.store.optwall)}catch(e){}
+ if(ow){var dm=String(ow.d||'').match(/(\d{4})\/(\d{2})\/(\d{2})/);
+  if(dm){var t0=new Date();t0.setHours(0,0,0,0);if(Math.round((t0-new Date(+dm[1],+dm[2]-1,+dm[3]))/864e5)>4)owStale=true}else owStale=true}
+ if(ow&&!owStale&&(ow.cw||ow.pw||ow.mp)){if(ow.cw)tags.push({p:+ow.cw,col:'#ff5a5f',txt:'Call Wall '+f(Math.round(+ow.cw)),line:1});
   if(ow.pw)tags.push({p:+ow.pw,col:'#3fb950',txt:'Put Wall '+f(Math.round(+ow.pw)),line:1});
   if(ow.mp)tags.push({p:+ow.mp,col:'#58a6ff',txt:'Max Pain '+f(Math.round(+ow.mp)),line:1});
   note='右側標籤：Call Wall／Put Wall／Max Pain＝期交所每日未平倉分佈（'+(ow.d||'')+' 日資料）；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'}
  else{var w=futWalls();if(w){if(w.cw)tags.push({p:w.cw.p,col:'#ff5a5f',txt:'Call 量牆 '+f(w.cw.p),line:1});
    if(w.pw)tags.push({p:w.pw.p,col:'#3fb950',txt:'Put 量牆 '+f(w.pw.p),line:1})}
-  note='右側標籤：Call／Put 量牆＝即時 T 字今日成交量最大履約價（即時量、非未平倉）；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。未平倉 OI 牆與 Max Pain 需要逐履約價 OI 分佈（期交所 OpenAPI 無跨域授權、伺服端尚未供應），列第二階段。'}
+  note=owStale?('右側標籤：Call／Put 量牆＝即時 T 字今日成交量最大履約價（即時量、非未平倉）；OI 牆資料為 '+(ow?ow.d||'':'')+'、已逾 4 天未更新，先退回量牆；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'):'右側標籤：Call／Put 量牆＝即時 T 字今日成交量最大履約價（即時量、非未平倉）；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'}
  var odb=futOdBand();if(odb){tags.push({p:odb.hiC,col:'#c77dff',txt:'天花板 '+f(Math.round(odb.hiC))});tags.push({p:odb.loC,col:'#c77dff',txt:'地板 '+f(Math.round(odb.loC))})}
  var cc9=futChipCost();if(cc9!=null)tags.push({p:cc9,col:'#e6e9f0',txt:'主力成本 '+f(Math.round(cc9))});
  if(TF!=='D'&&TF!=='W'){var vw=futVWAP();if(vw)tags.push({p:vw,col:'#f7a8b8',txt:'VWAP '+f(vw),line:1})}
