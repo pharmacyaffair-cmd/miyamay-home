@@ -41,6 +41,8 @@ button.ghost{width:100%;background:#fff;color:var(--red);border:2px solid var(--
 .rc .acts a{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
 .rc .acts button{background:var(--red);color:#fff;border:none;font-weight:700}
 .rc .acts button.added{background:#8a9a5b}
+.badge{display:inline-block;background:#2e7d32;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
+.rc .acts a.book{background:#2e7d32;color:#fff;border:1px solid #2e7d32;font-weight:700}
 ul.list{list-style:none}
 ul.list li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--line)}
 ul.list li:last-child{border-bottom:none}
@@ -89,11 +91,13 @@ li.done .nm{text-decoration:line-through;color:var(--muted)}
 <input type="text" id="f-dist" placeholder="行政區，例：中壢區">
 </div>
 <button type="button" class="ghost" id="f-search">🔎 在這個縣市找</button>
+<label class="lbl">訂位篩選（有線上訂位的店會自動排在最前面）</label>
+<div class="chips"><button type="button" class="chip" id="f-bookonly">🟢 只看可線上訂位</button></div>
 <div class="status" id="f-status"></div>
 <div id="f-results"></div>
 <button type="button" class="ghost" id="f-draw2" style="display:none">🎲 從這次結果抽一家</button>
 <div class="pick" id="f-pick2"></div>
-<p class="note">資料來源：OpenStreetMap 地圖資料，大家共同維護，所以有些店可能還沒被收錄、或沒有登記營業時間，找不到時可換個分類或放大範圍再試。</p>
+<p class="note">資料來源：OpenStreetMap 地圖資料，大家共同維護，所以有些店可能還沒被收錄、或沒有登記營業時間，找不到時可換個分類或放大範圍再試。「可線上訂位」標籤也是看店家有沒有在地圖上登記訂位連結：有標的很少，沒標不代表不能訂位，只是地圖沒登記。</p>
 </div>
 
 <div class="card">
@@ -234,6 +238,29 @@ function cuisineZh(t){
   if(!out.length&&AMENITY_ZH[t.amenity])out.push(AMENITY_ZH[t.amenity]);
   return out.join("、");
 }
+/* 線上訂位/訂餐平台網域（實測 2026-12-29：中壢 10km 內 2,668 家餐廳中，reservation 標籤僅 1 家、
+   訂位平台網域 0 家、iCHEF 線上點餐 1 家、任一網站連結共 204 家；欄位沒登記就不標，不編造） */
+var BOOK_HOSTS=["inline.app","eztable.com","opentable.com","opentable.com.tw","funbooker.com","ichefpos.com"];
+function hostOf(u){
+  var s=String(u||"").split(";")[0].trim();if(!s)return "";
+  if(s.indexOf("://")<0)s="http://"+s;
+  var h=(s.split("/")[2]||"").toLowerCase();
+  return h.replace(/^www\./,"");
+}
+function hostIs(h,d){return h===d||h.slice(-(d.length+1))==="."+d;}
+/* tier 0=可線上訂位/訂餐，1=有網站，2=其他；bkind 區分訂位(resv)與點餐(order) */
+function bookTier(it){
+  var h=hostOf(it.web);
+  if(it.resv==="yes")return 0;
+  for(var i=0;i<BOOK_HOSTS.length;i++){if(hostIs(h,BOOK_HOSTS[i]))return 0;}
+  if(it.web)return 1;
+  return 2;
+}
+function bookKind(it){
+  var h=hostOf(it.web);
+  if(hostIs(h,"ichefpos.com")&&it.resv!=="yes")return "order";
+  return "resv";
+}
 function mapsUrl(it){
   if(it.lat!=null)return "https://www.google.com/maps/search/"+encodeURIComponent(it.name)+"/@"+it.lat+","+it.lng+",16z";
   return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.name+" "+(it.addr||""));
@@ -263,6 +290,7 @@ function runQuery(center,radiusM,parts){
       var key=el.type+el.id;if(seen[key])return;seen[key]=1;
       out.push({name:t.name,addr:addrOf(t),lat:lat,lng:lng,cuisine:cuisineZh(t),
         hours:t.opening_hours||"",phone:t.phone||t["contact:phone"]||"",web:t.website||t["contact:website"]||"",
+        resv:t.reservation||"",
         dist:haversine(center.lat,center.lng,lat,lng)});
     });
     out.sort(function(a,b){return a.dist-b.dist;});
@@ -328,11 +356,13 @@ function pocket(cfg){
 /* ── 搜尋區塊（餐廳/遛小孩共用） ── */
 function qesc(s){return s.replace(/\\/g,"\\\\").replace(/"/g,'\\"');}
 function makeSearch(cfg){
+  var lastList=[];
   function render(list){
     var box=$(cfg.results);box.innerHTML="";
     list.slice(0,60).forEach(function(it){
       var d=document.createElement("div");d.className="rc";
-      var h='<div class="nm">'+esc(it.name)+'</div><div class="meta">';
+      var badge=(it.tier===0)?'<span class="badge">'+(it.bkind==="order"?"🟢 可線上點餐":"🟢 可線上訂位")+"</span>":"";
+      var h='<div class="nm">'+esc(it.name)+badge+'</div><div class="meta">';
       var line1=[];
       if(it.cuisine)line1.push("<b>"+esc(it.cuisine)+"</b>");
       line1.push("距離約 <b>"+fmtDist(it.dist)+"</b>");
@@ -341,7 +371,12 @@ function makeSearch(cfg){
       if(cfg.showHours)h+="<br>🕐 "+(it.hours?esc(it.hours):"營業時間：地圖未提供");
       if(it.phone)h+='<br>📞 <a href="tel:'+esc(it.phone.replace(/\s/g,""))+'">'+esc(it.phone)+"</a>";
       if(it.web)h+='<br>🌐 <a href="'+esc(it.web)+'" target="_blank" rel="noopener">店家網站</a>';
-      h+='</div><div class="acts"><a href="'+mapsUrl(it)+'" target="_blank" rel="noopener">📍 看位置</a></div>';
+      var bookA="";
+      if(it.tier===0){
+        if(it.web)bookA='<a class="book" href="'+esc(it.web)+'" target="_blank" rel="noopener">'+(it.bkind==="order"?"🛵 線上點餐":"📅 線上訂位")+"</a>";
+        else if(it.phone)bookA='<a class="book" href="tel:'+esc(it.phone.replace(/\s/g,""))+'">📞 電話訂位</a>';
+      }
+      h+='</div><div class="acts"><a href="'+mapsUrl(it)+'" target="_blank" rel="noopener">📍 看位置</a>'+bookA+'</div>';
       d.innerHTML=h;
       var btn=document.createElement("button");btn.type="button";btn.textContent="⭐ 加入口袋名單";
       btn.onclick=function(){
@@ -360,14 +395,34 @@ function makeSearch(cfg){
     st.className="status err";
     st.innerHTML=msg+'<br><a href="'+mapsSearchUrl(placeLabel+" "+cfg.fallbackKw())+'" target="_blank" rel="noopener">改用 Google 地圖搜尋看看 →</a>';
   }
+  function applyRender(){
+    var st=$(cfg.status);st.className="status";
+    var list=lastList.slice(),bookN=0;
+    if(cfg.bookSort){
+      list.forEach(function(it){it.tier=bookTier(it);it.bkind=bookKind(it);if(it.tier===0)bookN++;});
+      list.sort(function(a,b){return (a.tier-b.tier)||(a.dist-b.dist);});
+      if(cfg.bookOnly&&cfg.bookOnly()){
+        var view=list.filter(function(it){return it.tier===0;});
+        if(!view.length){
+          st.textContent="這次結果裡沒有標記可線上訂位的店（共查到 "+lastList.length+" 家）。把「只看可線上訂位」關掉，就可以看到全部名單。";
+          render(view);return;
+        }
+        st.textContent="只顯示可線上訂位的店："+view.length+" 家（這次共查到 "+lastList.length+" 家）：";
+        render(view);return;
+      }
+      st.textContent="找到 "+list.length+" 家"+(bookN?"，其中 "+bookN+" 家可線上訂位/點餐，已排在最前面":"")+"（由近到遠"+(list.length>60?"，顯示最近 60 家":"")+"）：";
+      render(list);return;
+    }
+    st.textContent="找到 "+list.length+" 個（由近到遠"+(list.length>60?"，顯示最近 60 個":"")+"）：";
+    render(list);
+  }
   function doSearch(center,radiusM,placeLabel){
     var st=$(cfg.status);st.className="status";
     st.innerHTML='<span class="spin">⏳</span> 正在找'+esc(placeLabel)+"的好地方…（查地圖資料，約需幾秒）";
     $(cfg.results).innerHTML="";$(cfg.draw2).style.display="none";$(cfg.pick2).textContent="";
     runQuery(center,radiusM,cfg.parts()).then(function(list){
       if(!list.length){fail(st,placeLabel,"這附近在地圖資料裡找不到符合的，先換個分類或放大範圍試試。");return;}
-      st.textContent="找到 "+list.length+" 個（由近到遠"+(list.length>60?"，顯示最近 60 個":"")+"）：";
-      render(list);
+      lastList=list;applyRender();
     }).catch(function(){fail(st,placeLabel,"查詢失敗，可能是網路不穩或地圖伺服器忙碌，請等一下再按一次。");});
   }
   $(cfg.nearBtn).onclick=function(){
@@ -381,6 +436,7 @@ function makeSearch(cfg){
     geocode(city,dist).then(function(g){doSearch({lat:g.lat,lng:g.lng},g.radius,city+" "+dist);})
     .catch(function(){st.className="status err";st.textContent="找不到這個縣市或行政區，請確認打法再試一次。";});
   };
+  return {refresh:applyRender};
 }
 
 /* tabs */
@@ -411,10 +467,12 @@ function foodParts(){
   if(!cz){var mf=MEAL_FILT[chipVal($("f-meal"))];if(mf)cz=mf;}
   return [base+(cz?'["cuisine"~"'+cz+'",i]':'')];
 }
-makeSearch({status:"f-status",results:"f-results",draw2:"f-draw2",pick2:"f-pick2",nearBtn:"f-near",searchBtn:"f-search",
-  city:"f-city",dist:"f-dist",showHours:true,parts:foodParts,pocket:foodPocket,
+var foodSearch=makeSearch({status:"f-status",results:"f-results",draw2:"f-draw2",pick2:"f-pick2",nearBtn:"f-near",searchBtn:"f-search",
+  city:"f-city",dist:"f-dist",showHours:true,parts:foodParts,pocket:foodPocket,bookSort:true,
+  bookOnly:function(){return $("f-bookonly").classList.contains("on");},
   radius:function(){return parseInt(chipVal($("f-radius")),10)||10;},
   fallbackKw:function(){return $("f-kw").value.trim()||chipVal($("f-cat"))+" 餐廳";}});
+$("f-bookonly").onclick=function(){this.classList.toggle("on");foodSearch.refresh();};
 
 /* 遛小孩 */
 fillCities($("p-city"));
