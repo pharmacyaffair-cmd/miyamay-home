@@ -293,6 +293,15 @@
   .choices.one{grid-template-columns:1fr}
   .ch.long{font-size:18px;text-align:left;padding:14px 16px;line-height:1.4}
   .confetti{position:fixed;top:-20px;font-size:24px;animation:fall linear forwards;pointer-events:none}
+  rt{font-size:.46em;color:#C46A1B;font-weight:700;letter-spacing:0}
+  .eq{line-height:2.05}
+  #story{line-height:2.05}
+  #hint{line-height:2.05}
+  .obar{flex:1;height:14px;background:#F3E7D3;border-radius:7px;overflow:hidden;min-width:60px}
+  .obar>i{display:block;height:100%;background:var(--green);border-radius:7px}
+  .orow{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .oname{width:46px;font-weight:700;flex:none}
+  .onum{flex:none;font-size:14px;color:var(--muted)}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 </style>
 </head>
@@ -385,6 +394,7 @@
   <section class="screen" id="parent">
     <div class="top"><button class="iconbtn" id="parBack" aria-label="回首頁">🏠</button><div class="ttitle" id="parTitle">學習紀錄</div><div style="width:46px"></div></div>
     <div class="sync" id="parSync"></div>
+    <div class="pcard" id="parOverview"></div>
     <div class="pcard"><div class="kpis">
       <div><b id="kStreak">0</b><span>連續完成天數</span></div>
       <div><b id="kWeek">0/7</b><span>最近 7 天</span></div>
@@ -398,6 +408,7 @@
       <h3>⚙️ 設定</h3>
       <div class="field"><label>孩子的名字（首頁會打招呼）</label><input id="setName" maxlength="12"></div>
       <div class="field"><label>每日任務的程度</label><select id="setGrade"></select></div>
+      <div class="field"><label>題目標注音（小孩看不懂國字時用）</label><select id="setZY"><option value="on">開（題目、選項、講解都標注音）</option><option value="off">關（不標注音）</option></select></div>
       <div class="field"><label>家長密碼（4 位數字）</label><input id="setPin" inputmode="numeric" maxlength="4"></div>
       <div class="row"><button class="btn" id="saveSet">儲存設定</button></div>
       <div class="sync" id="setMsg"></div>
@@ -602,6 +613,61 @@ const store = {
   get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
+const ZY_MAP={"一":"ㄧ","七":"ㄑㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","且":"ㄑㄧㄝˇ","丟":"ㄉㄧㄡ","中":"ㄓㄨㄥ","主":"ㄓㄨˇ","久":"ㄐㄧㄡˇ","之":"ㄓ","乒":"ㄆㄧㄥ","乓":"ㄆㄤ","乘":"ㄔㄥˊ","乙":"ㄧˇ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乳":"ㄖㄨˇ","乾":"ㄑㄧㄢˊ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","互":"ㄏㄨˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","交":"ㄐㄧㄠ","享":"ㄒㄧㄤˇ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","亻":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","仔":"ㄗㄞˇ","他":"ㄊㄚ","付":"ㄈㄨˋ","代":"ㄉㄞˋ","以":"ㄧˇ","件":"ㄐㄧㄢˋ","任":"ㄖㄣˋ","份":"ㄈㄣˋ","企":"ㄑㄧˇ","伍":"ㄨˇ","休":"ㄒㄧㄡ","估":"ㄍㄨ","伸":"ㄕㄣ","但":"ㄉㄢˋ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","何":"ㄏㄜˊ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","使":"ㄕˇ","來":"ㄌㄞˊ","例":"ㄌㄧˋ","依":"ㄧ","便":"ㄅㄧㄢˋ","係":"ㄒㄧˋ","保":"ㄅㄠˇ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","倍":"ㄅㄟˋ","們":"ㄇㄣˊ","倒":"ㄉㄠˋ","候":"ㄏㄡˋ","值":"ㄓˊ","假":"ㄐㄧㄚˇ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","偶":"ㄡˇ","傍":"ㄅㄤˋ","傑":"ㄐㄧㄝˊ","傘":"ㄙㄢˇ","備":"ㄅㄟˋ","傳":"ㄔㄨㄢˊ","傷":"ㄕㄤ","像":"ㄒㄧㄤˋ","價":"ㄐㄧㄚˋ","億":"ㄧˋ","儲":"ㄔㄨˇ","元":"ㄩㄢˊ","先":"ㄒㄧㄢ","光":"ㄍㄨㄤ","克":"ㄎㄜˋ","免":"ㄇㄧㄢˇ","兒":"ㄦˊ","兔":"ㄊㄨˋ","入":"ㄖㄨˋ","內":"ㄋㄟˋ","全":"ㄑㄩㄢˊ","兩":"ㄌㄧㄤˇ","八":"ㄅㄚ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","共":"ㄍㄨㄥˋ","其":"ㄑㄧˊ","具":"ㄐㄩˋ","冊":"ㄘㄜˋ","再":"ㄗㄞˋ","冒":"ㄇㄠˋ","冬":"ㄉㄨㄥ","冰":"ㄅㄧㄥ","冷":"ㄌㄥˇ","凍":"ㄉㄨㄥˋ","凱":"ㄎㄞˇ","凸":"ㄊㄨ","凹":"ㄠ","出":"ㄔㄨ","分":"ㄈㄣ","切":"ㄑㄧㄝˋ","划":"ㄏㄨㄚˊ","列":"ㄌㄧㄝˋ","判":"ㄆㄢˋ","別":"ㄅㄧㄝˊ","利":"ㄌㄧˋ","到":"ㄉㄠˋ","刷":"ㄕㄨㄚ","刺":"ㄘˋ","則":"ㄗㄜˊ","剋":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","剩":"ㄕㄥˋ","創":"ㄔㄨㄤˋ","力":"ㄌㄧˋ","加":"ㄐㄧㄚ","助":"ㄓㄨˋ","動":"ㄉㄨㄥˋ","務":"ㄨˋ","勸":"ㄑㄩㄢˋ","勾":"ㄍㄡ","勿":"ㄨˋ","包":"ㄅㄠ","化":"ㄏㄨㄚˋ","北":"ㄅㄟˇ","匙":"˙ㄕ","區":"ㄑㄩ","十":"ㄕˊ","千":"ㄑㄧㄢ","升":"ㄕㄥ","午":"ㄨˇ","半":"ㄅㄢˋ","南":"ㄋㄢˊ","卡":"ㄎㄚˇ","印":"ㄧㄣˋ","卵":"ㄌㄨㄢˇ","卷":"ㄐㄩㄢˋ","卻":"ㄑㄩㄝˋ","厚":"ㄏㄡˋ","原":"ㄩㄢˊ","厲":"ㄌㄧˋ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","叉":"ㄔㄚ","友":"ㄧㄡˇ","反":"ㄈㄢˇ","取":"ㄑㄩˇ","受":"ㄕㄡˋ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","台":"ㄊㄞˊ","右":"ㄧㄡˋ","吃":"ㄔ","各":"ㄍㄜˋ","合":"ㄏㄜˊ","同":"ㄊㄨㄥˊ","名":"ㄇㄧㄥˊ","后":"ㄏㄡˋ","吐":"ㄊㄨˇ","向":"ㄒㄧㄤˋ","吧":"˙ㄅㄚ","吸":"ㄒㄧ","吹":"ㄔㄨㄟ","告":"ㄍㄠˋ","呢":"˙ㄋㄜ","周":"ㄓㄡ","味":"ㄨㄟˋ","呼":"ㄏㄨ","和":"ㄏㄜˊ","咬":"ㄧㄠˇ","哇":"˙ㄨㄚ","哥":"ㄍㄜ","哪":"ㄋㄚˇ","哭":"ㄎㄨ","哲":"ㄓㄜˊ","哺":"ㄅㄨˇ","唱":"ㄔㄤˋ","唸":"ㄋㄧㄢˋ","商":"ㄕㄤ","啊":"˙ㄚ","問":"ㄨㄣˋ","啟":"ㄑㄧˇ","善":"ㄕㄢˋ","喊":"ㄏㄢˇ","喔":"ㄛ","喜":"ㄒㄧˇ","喝":"ㄏㄜ","單":"ㄉㄢ","嗅":"ㄒㄧㄡˋ","嗎":"˙ㄇㄚ","嘆":"ㄊㄢˋ","嘴":"ㄗㄨㄟˇ","噓":"ㄒㄩ","器":"ㄑㄧˋ","嚐":"ㄔㄤˊ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","固":"ㄍㄨˋ","圈":"ㄑㄩㄢ","國":"ㄍㄨㄛˊ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","圖":"ㄊㄨˊ","團":"ㄊㄨㄢˊ","土":"ㄊㄨˇ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","圾":"ㄙㄜˋ","址":"ㄓˇ","均":"ㄐㄩㄣ","坐":"ㄗㄨㄛˋ","坡":"ㄆㄛ","垃":"ㄌㄜˋ","型":"ㄒㄧㄥˊ","堆":"ㄉㄨㄟ","報":"ㄅㄠˋ","場":"ㄔㄤˇ","塊":"ㄎㄨㄞˋ","塑":"ㄙㄨˋ","塗":"ㄊㄨˊ","塘":"ㄊㄤˊ","填":"ㄊㄧㄢˊ","墊":"ㄉㄧㄢˋ","增":"ㄗㄥ","壓":"ㄧㄚ","壞":"ㄏㄨㄞˋ","壯":"ㄓㄨㄤˋ","壺":"ㄏㄨˊ","夏":"ㄒㄧㄚˋ","外":"ㄨㄞˋ","多":"ㄉㄨㄛ","夜":"ㄧㄝˋ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","失":"ㄕ","夾":"ㄐㄧㄚ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","奮":"ㄈㄣˋ","女":"ㄋㄩˇ","奶":"ㄋㄞˇ","她":"ㄊㄚ","好":"ㄏㄠˇ","如":"ㄖㄨˊ","妹":"ㄇㄟˋ","姊":"ㄗˇ","始":"ㄕˇ","姐":"ㄐㄧㄝˇ","姓":"ㄒㄧㄥˋ","婷":"ㄊㄧㄥˊ","媽":"ㄇㄚ","子":"˙ㄗ","字":"ㄗˋ","存":"ㄘㄨㄣˊ","季":"ㄐㄧˋ","孩":"ㄏㄞˊ","孵":"ㄈㄨ","學":"ㄒㄩㄝˊ","它":"ㄊㄚ","宇":"ㄩˇ","安":"ㄢ","完":"ㄨㄢˊ","宏":"ㄏㄨㄥˊ","官":"ㄍㄨㄢ","定":"ㄉㄧㄥˋ","室":"ㄕˋ","害":"ㄏㄞˋ","家":"ㄐㄧㄚ","容":"ㄖㄨㄥˊ","密":"ㄇㄧˋ","察":"ㄔㄚˊ","實":"ㄕˊ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","寶":"ㄅㄠˇ","射":"ㄕㄜˋ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","少":"ㄕㄠˇ","尚":"ㄕㄤˋ","就":"ㄐㄧㄡˋ","尺":"ㄔˇ","尾":"ㄨㄟˇ","屋":"ㄨ","層":"ㄘㄥˊ","屬":"ㄕㄨˇ","山":"ㄕㄢ","岸":"ㄢˋ","島":"ㄉㄠˇ","工":"ㄍㄨㄥ","左":"ㄗㄨㄛˇ","巧":"ㄑㄧㄠˇ","差":"ㄔㄚˋ","己":"ㄐㄧˇ","已":"ㄧˇ","巴":"ㄅㄚ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","帽":"ㄇㄠˋ","幣":"ㄅㄧˋ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幼":"ㄧㄡˋ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","序":"ㄒㄩˋ","底":"ㄉㄧˇ","度":"ㄉㄨˋ","座":"ㄗㄨㄛˋ","庫":"ㄎㄨˋ","康":"ㄎㄤ","廚":"ㄔㄨˊ","廢":"ㄈㄟˋ","延":"ㄧㄢˊ","建":"ㄐㄧㄢˋ","式":"ㄕˋ","引":"ㄧㄣˇ","弟":"ㄉㄧˋ","張":"ㄓㄤ","強":"ㄑㄧㄤˊ","彈":"ㄉㄢˋ","彎":"ㄨㄢ","形":"ㄒㄧㄥˊ","彤":"ㄊㄨㄥˊ","彩":"ㄘㄞˇ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","律":"ㄌㄩˋ","後":"ㄏㄡˋ","徑":"ㄐㄧㄥˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","循":"ㄒㄩㄣˊ","徽":"ㄏㄨㄟ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","快":"ㄎㄨㄞˋ","怎":"ㄗㄣˇ","怕":"ㄆㄚˋ","思":"ㄙ","急":"ㄐㄧˊ","性":"ㄒㄧㄥˋ","恆":"ㄏㄥˊ","息":"ㄒㄧ","情":"ㄑㄧㄥˊ","惰":"ㄉㄨㄛˋ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","感":"ㄍㄢˇ","態":"ㄊㄞˋ","慢":"ㄇㄢˋ","憶":"ㄧˋ","懂":"ㄉㄨㄥˇ","應":"ㄧㄥ","懶":"ㄌㄢˇ","成":"ㄔㄥˊ","我":"ㄨㄛˇ","或":"ㄏㄨㄛˋ","戰":"ㄓㄢˋ","戲":"ㄒㄧˋ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","扌":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","托":"ㄊㄨㄛ","扣":"ㄎㄡˋ","找":"ㄓㄠˇ","技":"ㄐㄧˋ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","折":"ㄓㄜˊ","披":"ㄆㄧ","抱":"ㄅㄠˋ","抽":"ㄔㄡ","拆":"ㄔㄞ","拉":"ㄌㄚ","拍":"ㄆㄞ","招":"ㄓㄠ","括":"ㄎㄨㄛˋ","拳":"ㄑㄩㄢˊ","拼":"ㄆㄧㄣ","拿":"ㄋㄚˊ","指":"ㄓˇ","按":"ㄢˋ","挑":"ㄊㄧㄠ","捏":"ㄋㄧㄝ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","排":"ㄆㄞˊ","採":"ㄘㄞˇ","探":"ㄊㄢˋ","接":"ㄐㄧㄝ","推":"ㄊㄨㄟ","掩":"ㄧㄢˇ","提":"ㄊㄧˊ","換":"ㄏㄨㄢˋ","搞":"ㄍㄠˇ","搬":"ㄅㄢ","搭":"ㄉㄚ","搶":"ㄑㄧㄤˇ","摸":"ㄇㄛ","撐":"ㄔㄥ","撥":"ㄅㄛ","播":"ㄅㄛ","擁":"ㄩㄥ","擅":"ㄕㄢˋ","擊":"ㄐㄧ","擋":"ㄉㄤˇ","擠":"ㄐㄧˇ","擦":"ㄘㄚ","擴":"ㄎㄨㄛˋ","攤":"ㄊㄢ","攪":"ㄐㄧㄠˇ","收":"ㄕㄡ","改":"ㄍㄞˇ","放":"ㄈㄤˋ","故":"ㄍㄨˋ","效":"ㄒㄧㄠˋ","救":"ㄐㄧㄡˋ","敗":"ㄅㄞˋ","教":"ㄐㄧㄠˋ","散":"ㄙㄢˋ","整":"ㄓㄥˇ","數":"ㄕㄨˋ","文":"ㄨㄣˊ","斑":"ㄅㄢ","料":"ㄌㄧㄠˋ","斜":"ㄒㄧㄝˊ","斤":"ㄐㄧㄣ","斥":"ㄔˋ","新":"ㄒㄧㄣ","斷":"ㄉㄨㄢˋ","方":"ㄈㄤ","於":"ㄩˊ","旁":"ㄆㄤˊ","旅":"ㄌㄩˇ","旋":"ㄒㄩㄢˊ","日":"ㄖˋ","旨":"ㄓˇ","早":"ㄗㄠˇ","昆":"ㄎㄨㄣ","明":"ㄇㄧㄥˊ","易":"ㄧˋ","星":"ㄒㄧㄥ","春":"ㄔㄨㄣ","昨":"ㄗㄨㄛˊ","是":"ㄕˋ","時":"ㄕˊ","晚":"ㄨㄢˇ","晨":"ㄔㄣˊ","普":"ㄆㄨˇ","晴":"ㄑㄧㄥˊ","暖":"ㄋㄨㄢˇ","暗":"ㄢˋ","暫":"ㄗㄢˋ","暴":"ㄅㄠˋ","曆":"ㄌㄧˋ","曬":"ㄕㄞˋ","曰":"ㄩㄝ","曲":"ㄑㄩ","更":"ㄍㄥˋ","書":"ㄕㄨ","替":"ㄊㄧˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","月":"ㄩㄝˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","服":"ㄈㄨˊ","朗":"ㄌㄤˇ","期":"ㄑㄧˊ","木":"ㄇㄨˋ","未":"ㄨㄟˋ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","束":"ㄕㄨˋ","杯":"ㄅㄟ","東":"ㄉㄨㄥ","松":"ㄙㄨㄥ","板":"ㄅㄢˇ","林":"ㄌㄧㄣˊ","果":"ㄍㄨㄛˇ","枝":"ㄓ","查":"ㄔㄚˊ","柱":"ㄓㄨˋ","柴":"ㄔㄞˊ","校":"ㄒㄧㄠˋ","根":"ㄍㄣ","格":"ㄍㄜˊ","框":"ㄎㄨㄤ","案":"ㄢˋ","桌":"ㄓㄨㄛ","桶":"ㄊㄨㄥˇ","條":"ㄊㄧㄠˊ","梯":"ㄊㄧ","棉":"ㄇㄧㄢˊ","棒":"ㄅㄤˋ","森":"ㄙㄣ","棵":"ㄎㄜ","椅":"ㄧˇ","植":"ㄓˊ","椰":"ㄧㄝ","業":"ㄧㄝˋ","極":"ㄐㄧˊ","概":"ㄍㄞˋ","樂":"ㄌㄜˋ","樑":"ㄌㄧㄤˊ","樓":"ㄌㄡˊ","標":"ㄅㄧㄠ","樣":"ㄧㄤˋ","樹":"ㄕㄨˋ","橘":"ㄐㄩˊ","機":"ㄐㄧ","橡":"ㄒㄧㄤˋ","橫":"ㄏㄥˊ","檔":"ㄉㄤˋ","檢":"ㄐㄧㄢˇ","櫃":"ㄍㄨㄟˋ","次":"ㄘˋ","歌":"ㄍㄜ","歡":"ㄏㄨㄢ","正":"ㄓㄥˋ","步":"ㄅㄨˋ","歪":"ㄨㄞ","歲":"ㄙㄨㄟˋ","段":"ㄉㄨㄢˋ","殼":"ㄎㄜˊ","母":"ㄇㄨˇ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","毛":"ㄇㄠˊ","毫":"ㄏㄠˊ","氣":"ㄑㄧˋ","氧":"ㄧㄤˇ","水":"ㄕㄨㄟˇ","氵":"ㄕㄨㄟˇ","永":"ㄩㄥˇ","汁":"ㄓ","池":"ㄔˊ","汽":"ㄑㄧˋ","沉":"ㄔㄣˊ","沒":"ㄇㄟˊ","沙":"ㄕㄚ","河":"ㄏㄜˊ","沿":"ㄧㄢˊ","況":"ㄎㄨㄤˋ","泊":"ㄆㄛ","法":"ㄈㄚˋ","泡":"ㄆㄠˋ","波":"ㄅㄛ","泥":"ㄋㄧˊ","注":"ㄓㄨˋ","泳":"ㄩㄥˇ","洋":"ㄧㄤˊ","洗":"ㄒㄧˇ","洞":"ㄉㄨㄥˋ","洲":"ㄓㄡ","活":"ㄏㄨㄛˊ","流":"ㄌㄧㄡˊ","浦":"ㄆㄨˇ","浪":"ㄌㄤˋ","浮":"ㄈㄨˊ","海":"ㄏㄞˇ","消":"ㄒㄧㄠ","液":"ㄧㄝˋ","淆":"ㄒㄧㄠˊ","淇":"ㄑㄧˊ","淋":"ㄌㄧㄣˊ","淨":"ㄐㄧㄥˋ","混":"ㄏㄨㄣˋ","清":"ㄑㄧㄥ","減":"ㄐㄧㄢˇ","測":"ㄘㄜˋ","游":"ㄧㄡˊ","湊":"ㄘㄡˋ","湖":"ㄏㄨˊ","湯":"ㄊㄤ","源":"ㄩㄢˊ","準":"ㄓㄨㄣˇ","溜":"ㄌㄧㄡ","溫":"ㄨㄣ","溶":"ㄖㄨㄥˊ","溼":"ㄕ","滑":"ㄏㄨㄚˊ","滲":"ㄕㄣˋ","滴":"ㄉㄧ","滿":"ㄇㄢˇ","漂":"ㄆㄧㄠ","漏":"ㄌㄡˋ","漠":"ㄇㄛˋ","澆":"ㄐㄧㄠ","澡":"ㄗㄠˇ","澳":"ㄠˋ","濃":"ㄋㄨㄥˊ","濕":"ㄕ","瀏":"ㄌㄧㄡˊ","灣":"ㄨㄢ","火":"ㄏㄨㄛˇ","災":"ㄗㄞ","為":"ㄨㄟˋ","烈":"ㄌㄧㄝˋ","烏":"ㄨ","無":"ㄨˊ","然":"ㄖㄢˊ","煙":"ㄧㄢ","照":"ㄓㄠˋ","煮":"ㄓㄨˇ","熄":"ㄒㄧ","熊":"ㄒㄩㄥˊ","熟":"ㄕㄨˊ","熱":"ㄖㄜˋ","燈":"ㄉㄥ","燙":"ㄊㄤˋ","爬":"ㄆㄚˊ","爸":"ㄅㄚˋ","爺":"ㄧㄝˊ","牆":"ㄑㄧㄤˊ","片":"ㄆㄧㄢˋ","版":"ㄅㄢˇ","牙":"ㄧㄚˊ","牛":"ㄋㄧㄡˊ","牠":"ㄊㄚ","物":"ㄨˋ","特":"ㄊㄜˋ","狀":"ㄓㄨㄤˋ","狗":"ㄍㄡˇ","猜":"ㄘㄞ","猴":"ㄏㄡˊ","獅":"ㄕ","獨":"ㄉㄨˊ","獲":"ㄏㄨㄛˋ","獵":"ㄌㄧㄝˋ","率":"ㄌㄩˋ","玩":"ㄨㄢˊ","玲":"ㄌㄧㄥˊ","玻":"ㄅㄛ","珠":"ㄓㄨ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","理":"ㄌㄧˇ","琪":"ㄑㄧˊ","琴":"ㄑㄧㄣˊ","璃":"ㄌㄧˊ","環":"ㄏㄨㄢˊ","瓜":"ㄍㄨㄚ","瓶":"ㄆㄧㄥˊ","甜":"ㄊㄧㄢˊ","生":"ㄕㄥ","產":"ㄔㄢˇ","用":"ㄩㄥˋ","由":"ㄧㄡˊ","甲":"ㄐㄧㄚˇ","男":"ㄋㄢˊ","留":"ㄌㄧㄡˊ","畢":"ㄅㄧˋ","畫":"ㄏㄨㄚˋ","異":"ㄧˋ","當":"ㄉㄤ","病":"ㄅㄧㄥˋ","痛":"ㄊㄨㄥˋ","瘦":"ㄕㄡˋ","發":"ㄈㄚ","白":"ㄅㄞˊ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皆":"ㄐㄧㄝ","皇":"ㄏㄨㄤˊ","皮":"ㄆㄧˊ","盆":"ㄆㄣˊ","盒":"ㄏㄜˊ","盤":"ㄆㄢˊ","目":"ㄇㄨˋ","直":"ㄓˊ","相":"ㄒㄧㄤ","省":"ㄕㄥˇ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","睡":"ㄕㄨㄟˋ","矣":"ㄧˇ","知":"ㄓ","短":"ㄉㄨㄢˇ","矮":"ㄞˇ","石":"ㄕˊ","破":"ㄆㄛˋ","硬":"ㄧㄥˋ","碎":"ㄙㄨㄟˋ","碗":"ㄨㄢˇ","碰":"ㄆㄥˋ","確":"ㄑㄩㄝˋ","碼":"ㄇㄚˇ","磁":"ㄘˊ","示":"ㄕˋ","祕":"ㄇㄧˋ","神":"ㄕㄣˊ","福":"ㄈㄨˊ","禮":"ㄌㄧˇ","秋":"ㄑㄧㄡ","科":"ㄎㄜ","秒":"ㄇㄧㄠˇ","秤":"ㄔㄥˋ","程":"ㄔㄥˊ","種":"ㄓㄨㄥˇ","積":"ㄐㄧ","穩":"ㄨㄣˇ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","窗":"ㄔㄨㄤ","立":"ㄌㄧˋ","站":"ㄓㄢˋ","章":"ㄓㄤ","端":"ㄉㄨㄢ","笑":"ㄒㄧㄠˋ","符":"ㄈㄨˊ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","筒":"ㄊㄨㄥˇ","答":"ㄉㄚˊ","箏":"ㄓㄥ","算":"ㄙㄨㄢˋ","節":"ㄐㄧㄝˊ","篇":"ㄆㄧㄢ","築":"ㄓㄨˋ","簡":"ㄐㄧㄢˇ","籠":"ㄌㄨㄥˊ","米":"ㄇㄧˇ","粉":"ㄈㄣˇ","粗":"ㄘㄨ","糕":"ㄍㄠ","糖":"ㄊㄤˊ","紀":"ㄐㄧˋ","約":"ㄩㄝ","紅":"ㄏㄨㄥˊ","紋":"ㄨㄣˊ","紙":"ㄓˇ","級":"ㄐㄧˊ","紫":"ㄗˇ","累":"ㄌㄟˋ","細":"ㄒㄧˋ","終":"ㄓㄨㄥ","組":"ㄗㄨˇ","結":"ㄐㄧㄝˊ","絕":"ㄐㄩㄝˊ","給":"ㄍㄟˇ","絨":"ㄖㄨㄥˊ","統":"ㄊㄨㄥˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綜":"ㄗㄨㄥ","綠":"ㄌㄩˋ","網":"ㄨㄤˇ","緊":"ㄐㄧㄣˇ","線":"ㄒㄧㄢˋ","緞":"ㄉㄨㄢˋ","練":"ㄌㄧㄢˋ","總":"ㄗㄨㄥˇ","繞":"ㄖㄠˋ","繩":"ㄕㄥˊ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","纏":"ㄔㄢˊ","缸":"ㄍㄤ","缺":"ㄑㄩㄝ","罐":"ㄍㄨㄢˋ","置":"ㄓˋ","羊":"ㄧㄤˊ","美":"ㄇㄟˇ","義":"ㄧˋ","羽":"ㄩˇ","翅":"ㄔˋ","習":"ㄒㄧˊ","翔":"ㄒㄧㄤˊ","翻":"ㄈㄢ","老":"ㄌㄠˇ","考":"ㄎㄠˇ","者":"ㄓㄜˇ","而":"ㄦˊ","耐":"ㄋㄞˋ","耳":"ㄦˇ","聊":"ㄌㄧㄠˊ","聚":"ㄐㄩˋ","聞":"ㄨㄣˊ","聰":"ㄘㄨㄥ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肉":"ㄖㄡˋ","肚":"ㄉㄨˇ","肢":"ㄓ","肥":"ㄈㄟˊ","肺":"ㄈㄟˋ","胃":"ㄨㄟˋ","背":"ㄅㄟˋ","胖":"ㄆㄤˋ","胸":"ㄒㄩㄥ","能":"ㄋㄥˊ","脫":"ㄊㄨㄛ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","腸":"ㄔㄤˊ","腹":"ㄈㄨˋ","膀":"ㄅㄤˇ","膚":"ㄈㄨ","膠":"ㄐㄧㄠ","臉":"ㄌㄧㄢˇ","臟":"ㄗㄤˋ","自":"ㄗˋ","與":"ㄩˇ","興":"ㄒㄧㄥˋ","舊":"ㄐㄧㄡˋ","舌":"ㄕㄜˊ","般":"ㄅㄢ","船":"ㄔㄨㄢˊ","良":"ㄌㄧㄤˊ","色":"ㄙㄜˋ","艸":"ㄘㄠˇ","艹":"ㄘㄠˇ","芬":"ㄈㄣ","花":"ㄏㄨㄚ","芸":"ㄩㄣˊ","芽":"ㄧㄚˊ","苗":"ㄇㄧㄠˊ","苦":"ㄎㄨˇ","英":"ㄧㄥ","茶":"ㄔㄚˊ","茸":"ㄖㄨㄥˊ","草":"ㄘㄠˇ","莓":"ㄇㄟˊ","莖":"ㄐㄧㄥ","菜":"ㄘㄞˋ","華":"ㄏㄨㄚˊ","萄":"ㄊㄠˊ","萍":"ㄆㄧㄥˊ","萬":"ㄨㄢˋ","萱":"ㄒㄩㄢ","落":"ㄌㄨㄛˋ","葉":"ㄧㄝˋ","著":"ㄓㄨˋ","葡":"ㄆㄨˊ","蒲":"ㄆㄨˊ","蒸":"ㄓㄥ","蓉":"ㄖㄨㄥˊ","蔔":"ㄅㄛˊ","蔬":"ㄕㄨ","蕉":"ㄐㄧㄠ","薄":"ㄅㄠˊ","薩":"ㄙㄚˋ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蘋":"ㄆㄧㄥˊ","蘿":"ㄌㄨㄛˊ","虎":"ㄏㄨˇ","處":"ㄔㄨˋ","號":"ㄏㄠˋ","虹":"ㄏㄨㄥˊ","蚪":"ㄉㄡˇ","蛇":"ㄕㄜˊ","蛋":"ㄉㄢˋ","蛙":"ㄨㄚ","蛛":"ㄓㄨ","蛹":"ㄩㄥˇ","蛾":"ㄜˊ","蜂":"ㄈㄥ","蜘":"ㄓ","蜜":"ㄇㄧˋ","蝌":"ㄎㄜ","蝦":"ㄒㄧㄚ","蝴":"ㄏㄨˊ","蝶":"ㄉㄧㄝˊ","融":"ㄖㄨㄥˊ","螞":"ㄇㄚˇ","螺":"ㄌㄨㄛˊ","蟲":"ㄔㄨㄥˊ","蟻":"ㄧˇ","血":"ㄒㄧㄝˇ","行":"ㄒㄧㄥˊ","術":"ㄕㄨˋ","衣":"ㄧ","表":"ㄅㄧㄠˇ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裂":"ㄌㄧㄝˋ","補":"ㄅㄨˇ","裝":"ㄓㄨㄤ","裡":"ㄌㄧˇ","製":"ㄓˋ","複":"ㄈㄨˋ","褲":"ㄎㄨˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","規":"ㄍㄨㄟ","視":"ㄕˋ","覺":"ㄐㄩㄝˊ","覽":"ㄌㄢˇ","觀":"ㄍㄨㄢ","角":"ㄐㄧㄠˇ","解":"ㄐㄧㄝˇ","觸":"ㄔㄨˋ","言":"ㄧㄢˊ","訂":"ㄉㄧㄥˋ","計":"ㄐㄧˋ","記":"ㄐㄧˋ","訝":"ㄧㄚˋ","訣":"ㄐㄩㄝˊ","設":"ㄕㄜˋ","許":"ㄒㄩˇ","訴":"ㄙㄨˋ","詞":"ㄘˊ","試":"ㄕˋ","詩":"ㄕ","話":"ㄏㄨㄚˋ","該":"ㄍㄞ","認":"ㄖㄣˋ","語":"ㄩˇ","誤":"ㄨˋ","誦":"ㄙㄨㄥˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","課":"ㄎㄜˋ","調":"ㄉㄧㄠˋ","請":"ㄑㄧㄥˇ","諒":"ㄌㄧㄤˋ","論":"ㄌㄨㄣˋ","謝":"ㄒㄧㄝˋ","識":"ㄕˊ","警":"ㄐㄧㄥˇ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","變":"ㄅㄧㄢˋ","讓":"ㄖㄤˋ","豆":"ㄉㄡˋ","豐":"ㄈㄥ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豪":"ㄏㄠˊ","豬":"ㄓㄨ","貓":"ㄇㄠ","負":"ㄈㄨˋ","責":"ㄗㄜˊ","買":"ㄇㄞˇ","費":"ㄈㄟˋ","貼":"ㄊㄧㄝ","資":"ㄗ","賣":"ㄇㄞˋ","質":"ㄓˋ","購":"ㄍㄡˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","越":"ㄩㄝˋ","足":"ㄗㄨˊ","趴":"ㄆㄚ","跑":"ㄆㄠˇ","距":"ㄐㄩˋ","跟":"ㄍㄣ","跨":"ㄎㄨㄚˋ","路":"ㄌㄨˋ","跳":"ㄊㄧㄠˋ","踏":"ㄊㄚˋ","身":"ㄕㄣ","躲":"ㄉㄨㄛˇ","車":"ㄔㄜ","軒":"ㄒㄩㄢ","軟":"ㄖㄨㄢˇ","較":"ㄐㄧㄠˋ","載":"ㄗㄞˋ","輔":"ㄈㄨˇ","輕":"ㄑㄧㄥ","輛":"ㄌㄧㄤˋ","輩":"ㄅㄟˋ","輪":"ㄌㄨㄣˊ","輯":"ㄐㄧˊ","輸":"ㄕㄨ","轉":"ㄓㄨㄢˇ","辦":"ㄅㄢˋ","辨":"ㄅㄧㄢˋ","農":"ㄋㄨㄥˊ","近":"ㄐㄧㄣˋ","迴":"ㄏㄨㄟˊ","追":"ㄓㄨㄟ","退":"ㄊㄨㄟˋ","送":"ㄙㄨㄥˋ","透":"ㄊㄡˋ","這":"ㄓㄜˋ","通":"ㄊㄨㄥ","速":"ㄙㄨˋ","造":"ㄗㄠˋ","連":"ㄌㄧㄢˊ","週":"ㄓㄡ","進":"ㄐㄧㄣˋ","遇":"ㄩˋ","遊":"ㄧㄡˊ","運":"ㄩㄣˋ","遍":"ㄅㄧㄢˋ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","達":"ㄉㄚˊ","遛":"ㄌㄧㄡˊ","遠":"ㄩㄢˇ","適":"ㄕˋ","遮":"ㄓㄜ","選":"ㄒㄩㄢˇ","避":"ㄅㄧˋ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","邏":"ㄌㄨㄛˊ","那":"ㄋㄚˋ","部":"ㄅㄨˋ","都":"ㄉㄡ","鄰":"ㄌㄧㄣˊ","配":"ㄆㄟˋ","酸":"ㄙㄨㄢ","醒":"ㄒㄧㄥˇ","醫":"ㄧ","釋":"ㄕˋ","里":"ㄌㄧˇ","重":"ㄓㄨㄥˋ","量":"ㄌㄧㄤˋ","金":"ㄐㄧㄣ","釘":"ㄉㄧㄥ","針":"ㄓㄣ","鈍":"ㄉㄨㄣˋ","鉛":"ㄑㄧㄢ","銅":"ㄊㄨㄥˊ","銳":"ㄖㄨㄟˋ","鋁":"ㄌㄩˇ","鋼":"ㄍㄤ","錄":"ㄌㄨˋ","錢":"ㄑㄧㄢˊ","錯":"ㄘㄨㄛˋ","鎖":"ㄙㄨㄛˇ","鏡":"ㄐㄧㄥˋ","鐘":"ㄓㄨㄥ","鐵":"ㄊㄧㄝˇ","鑽":"ㄗㄨㄢ","長":"ㄓㄤˇ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","開":"ㄎㄞ","間":"ㄐㄧㄢ","閱":"ㄩㄝˋ","關":"ㄍㄨㄢ","防":"ㄈㄤˊ","阿":"ㄚ","陀":"ㄊㄨㄛˊ","降":"ㄐㄧㄤˋ","院":"ㄩㄢˋ","除":"ㄔㄨˊ","陪":"ㄆㄟˊ","陸":"ㄌㄨˋ","陽":"ㄧㄤˊ","隊":"ㄉㄨㄟˋ","階":"ㄐㄧㄝ","隔":"ㄍㄜˊ","際":"ㄐㄧˋ","隨":"ㄙㄨㄟˊ","隻":"ㄓ","集":"ㄐㄧˊ","雖":"ㄙㄨㄟ","雙":"ㄕㄨㄤ","雞":"ㄐㄧ","離":"ㄌㄧˊ","難":"ㄋㄢˊ","雨":"ㄩˇ","雪":"ㄒㄩㄝˇ","雲":"ㄩㄣˊ","零":"ㄌㄧㄥˊ","雷":"ㄌㄟˊ","電":"ㄉㄧㄢˋ","需":"ㄒㄩ","震":"ㄓㄣˋ","霧":"ㄨˋ","青":"ㄑㄧㄥ","靜":"ㄐㄧㄥˋ","非":"ㄈㄟ","靠":"ㄎㄠˋ","面":"ㄇㄧㄢˋ","鞋":"ㄒㄧㄝˊ","音":"ㄧㄣ","韻":"ㄩㄣˋ","頁":"ㄧㄝˋ","頂":"ㄉㄧㄥˇ","項":"ㄒㄧㄤˋ","順":"ㄕㄨㄣˋ","預":"ㄩˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","顏":"ㄧㄢˊ","願":"ㄩㄢˋ","類":"ㄌㄟˋ","顯":"ㄒㄧㄢˇ","風":"ㄈㄥ","颱":"ㄊㄞˊ","颳":"ㄍㄨㄚ","飄":"ㄆㄧㄠ","飛":"ㄈㄟ","食":"ㄕˊ","飲":"ㄧㄣˇ","餅":"ㄅㄧㄥˇ","養":"ㄧㄤˇ","餐":"ㄘㄢ","餓":"ㄜˋ","餘":"ㄩˊ","首":"ㄕㄡˇ","香":"ㄒㄧㄤ","馬":"ㄇㄚˇ","騎":"ㄑㄧˊ","驗":"ㄧㄢˋ","驚":"ㄐㄧㄥ","驟":"ㄓㄡˋ","骨":"ㄍㄨˇ","體":"ㄊㄧˇ","高":"ㄍㄠ","髮":"ㄈㄚˋ","鬆":"ㄙㄨㄥ","鬧":"ㄋㄠˋ","鬼":"ㄍㄨㄟˇ","魔":"ㄇㄛˊ","魚":"ㄩˊ","鯊":"ㄕㄚ","鯨":"ㄐㄧㄥ","鰓":"ㄙㄞ","鰭":"ㄑㄧˊ","鳥":"ㄋㄧㄠˇ","鴨":"ㄧㄚ","鴿":"ㄍㄜ","鵝":"ㄜˊ","鹹":"ㄒㄧㄢˊ","鹽":"ㄧㄢˊ","麗":"ㄌㄧˋ","麵":"ㄇㄧㄢˋ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","黏":"ㄋㄧㄢˊ","黑":"ㄏㄟ","點":"ㄉㄧㄢˇ","鼠":"ㄕㄨˇ","鼻":"ㄅㄧˊ","齊":"ㄑㄧˊ","齒":"ㄔˇ","齡":"ㄌㄧㄥˊ","龍":"ㄌㄨㄥˊ","龜":"ㄍㄨㄟ"};
+const ZY_WORDS={"數一數":["ㄕㄨˇ", "ㄧ", "ㄕㄨˇ"],"數數看":["ㄕㄨˇ", "ㄕㄨˇ", "ㄎㄢˋ"],"數字":["ㄕㄨˋ", "ㄗˋ"],"個數":["ㄍㄜˋ", "ㄕㄨˋ"],"分數":["ㄈㄣ", "ㄕㄨˋ"],"數量":["ㄕㄨˋ", "ㄌㄧㄤˋ"],"長大":["ㄓㄤˇ", "ㄉㄚˋ"],"長方形":["ㄔㄤˊ", "ㄈㄤ", "ㄒㄧㄥˊ"],"長短":["ㄔㄤˊ", "ㄉㄨㄢˇ"],"快樂":["ㄎㄨㄞˋ", "ㄌㄜˋ"],"睡覺":["ㄕㄨㄟˋ", "ㄐㄧㄠˋ"],"覺得":["ㄐㄩㄝˊ", "˙ㄉㄜ"],"石頭":["ㄕˊ", "˙ㄊㄡ"],"木頭":["ㄇㄨˋ", "˙ㄊㄡ"],"頭髮":["ㄊㄡˊ", "ㄈㄚˋ"],"種子":["ㄓㄨㄥˇ", "ㄗˇ"],"地方":["ㄉㄧˋ", "ㄈㄤ"],"教室":["ㄐㄧㄠˋ", "ㄕˋ"],"得到":["ㄉㄜˊ", "ㄉㄠˋ"],"還是":["ㄏㄞˊ", "ㄕˋ"],"還有":["ㄏㄞˊ", "ㄧㄡˇ"],"多少":["ㄉㄨㄛ", "ㄕㄠˇ"],"分鐘":["ㄈㄣ", "ㄓㄨㄥ"],"中間":["ㄓㄨㄥ", "ㄐㄧㄢ"],"回答":["ㄏㄨㄟˊ", "ㄉㄚˊ"],"答對":["ㄉㄚˊ", "ㄉㄨㄟˋ"],"答錯":["ㄉㄚˊ", "ㄘㄨㄛˋ"],"星期":["ㄒㄧㄥ", "ㄑㄧˊ"],"蘿蔔":["ㄌㄨㄛˊ", "˙ㄅㄛ"],"東西":["ㄉㄨㄥ", "˙ㄒㄧ"],"朋友":["ㄆㄥˊ", "ㄧㄡˇ"],"眼睛":["ㄧㄢˇ", "ㄐㄧㄥ"],"月亮":["ㄩㄝˋ", "ㄌㄧㄤˋ"],"星星":["ㄒㄧㄥ", "ㄒㄧㄥ"],"聰明":["ㄘㄨㄥ", "ㄇㄧㄥˊ"],"漂亮":["ㄆㄧㄠˋ", "ㄌㄧㄤˋ"],"告訴":["ㄍㄠˋ", "ㄙㄨˋ"],"葡萄":["ㄆㄨˊ", "˙ㄊㄠ"],"耳朵":["ㄦˇ", "˙ㄉㄨㄛ"],"窗戶":["ㄔㄨㄤ", "ㄏㄨˋ"],"垃圾":["ㄌㄜˋ", "ㄙㄜˋ"],"排隊":["ㄆㄞˊ", "ㄉㄨㄟˋ"],"前面":["ㄑㄧㄢˊ", "ㄇㄧㄢˋ"],"後面":["ㄏㄡˋ", "ㄇㄧㄢˋ"],"第一":["ㄉㄧˋ", "ㄧ"],"幾個":["ㄐㄧˇ", "ㄍㄜˋ"],"加法":["ㄐㄧㄚ", "ㄈㄚˇ"],"減法":["ㄐㄧㄢˇ", "ㄈㄚˇ"]};
+const ZY_WLIST=Object.keys(ZY_WORDS).sort((a,b)=>b.length-a.length);
+
+/* ================= 注音標示（小孩看不懂國字時，題目自動標注音） ================= */
+function zyOn(){ return SET.zy!==false; }
+function zyParts(text){
+  const out=[]; let plain='';
+  const flush=()=>{ if(plain){ out.push({t:plain}); plain=''; } };
+  let i=0;
+  while(i<text.length){
+    let hit=null;
+    for(const w of ZY_WLIST){ if(text.startsWith(w,i)){ hit=w; break; } }
+    if(hit){ flush(); const rs=ZY_WORDS[hit]; for(let j=0;j<hit.length;j++) out.push({ch:hit[j], zy:rs[j]}); i+=hit.length; continue; }
+    const ch=text[i], zy=ZY_MAP[ch];
+    if(zy){ flush(); out.push({ch, zy}); } else plain+=ch;
+    i++;
+  }
+  flush(); return out;
+}
+function zyEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function zyHTML(text){
+  return zyParts(String(text)).map(p=>p.zy?'<ruby>'+zyEsc(p.ch)+'<rt>'+p.zy+'</rt></ruby>':zyEsc(p.t)).join('');
+}
+function plainText(node){           // 取純文字（跳過注音 rt），給朗讀與答案比對用
+  if(!node) return '';
+  if(node.nodeType===3) return node.textContent;
+  let s='';
+  node.childNodes.forEach(n=>{ if(n.tagName!=='RT') s+=plainText(n); });
+  return s;
+}
+function rubyizeEl(root){
+  if(!root || !zyOn()) return;
+  const skip=new Set(['RUBY','RT','SCRIPT','STYLE','SVG','INPUT','SELECT','TEXTAREA','OPTION']);
+  const walk=node=>{
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType===3){
+        if(/[一-鿿]/.test(ch.textContent)){
+          const frag=document.createDocumentFragment();
+          zyParts(ch.textContent).forEach(p=>{
+            if(p.zy){ const r=document.createElement('ruby'); r.appendChild(document.createTextNode(p.ch)); const rt=document.createElement('rt'); rt.textContent=p.zy; r.appendChild(rt); frag.appendChild(r); }
+            else frag.appendChild(document.createTextNode(p.t));
+          });
+          node.replaceChild(frag, ch);
+        }
+      } else if(ch.nodeType===1){
+        if(skip.has(ch.tagName)) return;
+        if(ch.classList && ch.classList.contains('nozy')) return;
+        walk(ch);
+      }
+    });
+  };
+  walk(root);
+}
+
 const CN = ['零','一','二','三','四','五','六','七','八','九'];
 function koujue(a,b){           // 九九乘法口訣
   const p=a*b, head=CN[a]+CN[b];
@@ -968,6 +1034,7 @@ function next(){
   if(q.flash) runFlash(q);
   if(q.autoSay && q.say) setTimeout(()=>speakLang(q.say.text,q.say.lang),300);
   if(S.preset){ updLabel(); clearInterval(tick); tick=setInterval(updLabel,1000); }
+  if(zyOn()){ rubyizeEl($('eq')); rubyizeEl($('story')); rubyizeEl($('choices')); rubyizeEl($('lvname')); }
 }
 function runFlash(q){
   const eq=$('eq'), box=$('choices'), token={}; S.flashTok=token;
@@ -1009,7 +1076,7 @@ function answer(btn,v){
       S.wrong.push({q, pick:v}); track(q,false); if(q.mid) reviewResult(q,false); else addMistake(q,v);
       if(!S.daily && S.extra<3){ S.extra++; S.queue.push({q, at:S.i+2}); }   // 兩題後再考一次
     }
-    $('hint').innerHTML=q.hint(); toast('再想想看 🤔');
+    $('hint').innerHTML=q.hint(); rubyizeEl($('hint')); toast('再想想看 🤔');
   }
 }
 function progress(){
@@ -1018,7 +1085,7 @@ function progress(){
   $('bunny').style.left=`calc(${p} * (100% - 30px))`;
 }
 function toast(t){
-  const el=$('toast'); el.textContent=t; el.classList.add('show');
+  const el=$('toast'); if(zyOn()) el.innerHTML=zyHTML(t); else el.textContent=t; el.classList.add('show');
   clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),800);
 }
 function finish(){
@@ -1043,7 +1110,7 @@ function finish(){
   saveAll(); checkBadges();
   show('result');
   if(stars>=2){ beep('win'); confetti(); }
-  logPlay({lv:S.level.name, first:n, total:S.total, at:new Date().toTimeString().slice(0,5)});
+  logPlay({lv:S.level.name, sj:subjNameOf(S.level), first:n, total:S.total, at:new Date().toTimeString().slice(0,5)});
 }
 function wrongList(items){
   const seen=new Set();
@@ -1958,6 +2025,7 @@ function pathOf(s,grade){ if(s==='math') return BOOKS[normGrade(grade||SET.grade
 function curOf(s,grade){ const P=pathOf(s,grade); return P.find(k=>!passedU(k)) || P[P.length-1]; }
 function reviewOf(s,grade){ const P=pathOf(s,grade), c=curOf(s,grade), d=P.filter(k=>passedU(k)&&k!==c); return d.length?pick(d):c; }
 function subjOf(k){ return /^rd_/.test(k)?'read':/^zh_/.test(k)?'zh':/^en_/.test(k)?'en':/^sci_/.test(k)?'sci':'math'; }
+function subjNameOf(level){ if(!level) return ''; if(level.read) return '閱讀'; if(level.id==='queue') return '數學'; if(level.id==='review') return '錯題複習'; if(level.id==='daily') return '每日任務'; return ({zh:'國語',math:'數學',en:'英文',sci:'自然',read:'閱讀'})[subjOf(level.id)]||''; }
 function todayCount(){ const t=todayStr(); if(!STATS.today||STATS.today.date!==t) STATS.today={date:t,math:0,zh:0,en:0,sci:0}; return STATS.today; }
 function unitLabel(k){ return (UNIT_NAME[k]||k).replace(/^(國語|英文|自然)・/,'').replace(/^\d+\. /,''); }
 function pathHeader(s){
@@ -2290,7 +2358,7 @@ function buildDaily(dateStr, grade, mode='normal'){
 }
 
 /* ================= 紀錄（雲端，失敗時存本機） ================= */
-let DB=null, cloud='checking', SET={name:'',grade:'1a',pin:'0000'}, todayRec=null;
+let DB=null, cloud='checking', SET=Object.assign({name:'',grade:'1a',pin:'0000'}, store.get('db:settings/main')||{}), todayRec=null;
 const timeout=(p,ms=10000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 async function dget(path){
   if(DB){ try{ const s=await timeout(DB.doc(path).get()); if(s.exists) return s.data(); }catch(e){} }
@@ -2436,7 +2504,7 @@ async function openParent(){
   show('parent');
   $('parTitle').textContent = (SET.name?SET.name+'的':'')+'學習紀錄';
   $('parSync').textContent = '讀取中…';
-  $('setName').value=SET.name||''; $('setPin').value=SET.pin||'';
+  $('setName').value=SET.name||''; $('setPin').value=SET.pin||''; $('setZY').value=SET.zy===false?'off':'on';
   $('setGrade').innerHTML=BOOK_KEYS.map(k=>`<option value="${k}" ${k===normGrade(SET.grade)?'selected':''}>${BOOKS[k].name}</option>`).join('');
   drawExtra();
   $('setMsg').textContent='';
@@ -2468,6 +2536,53 @@ function drawParent(){
   $('cal').innerHTML=h;
   $('cal').querySelectorAll('.d:not(.future)').forEach(el=>el.onclick=()=>{ selDay=el.dataset.k; drawParent(); });
   drawDetail();
+  drawOverview();
+}
+function drawOverview(){
+  const el=$('parOverview'); if(!el) return;
+  const SUBJS=[['zh','國語'],['math','數學'],['en','英文'],['sci','自然']];
+  const SNAME={math:'數學',zh:'國語',en:'英文',sci:'自然',read:'閱讀'};
+  const tstr=todayStr();
+  const t=(STATS.today&&STATS.today.date===tstr)?STATS.today:{};
+  const answered=['math','zh','en','sci','read'].reduce((a,k)=>a+(t[k]||0),0);
+  const roundsToday=(PLAYS[tstr]&&PLAYS[tstr].rounds)||[];
+  let rf=0, rt2=0; roundsToday.forEach(r=>{ rf+=r.first||0; rt2+=r.total||0; });
+  const recT=REC[tstr];
+  const played=new Set();
+  roundsToday.forEach(r=>{ if(r.sj) played.add(r.sj); });
+  ['math','zh','en','sci','read'].forEach(k=>{ if(t[k]>0) played.add(SNAME[k]); });
+  if(recT) played.add('每日任務');
+  let todayHTML;
+  if(!answered && !roundsToday.length && !recT){
+    todayHTML='<p style="font-size:20px;margin:4px 0">🌙 <b>今天還沒練習</b></p>';
+  } else {
+    todayHTML='<p style="font-size:20px;margin:4px 0">✅ <b>今天有練習</b></p>'
+      +'<p style="margin:4px 0;line-height:1.7">回答了 <b>'+answered+'</b> 題'
+      +(rt2?('，完成了 <b>'+roundsToday.length+'</b> 輪練習，一次答對 <b>'+rf+'/'+rt2+'</b> 題（'+Math.round(rf/rt2*100)+'%）'):'')
+      +'<br>每日任務：'+(recT?(recT.status==='done'?'✅ 已完成':'⏳ 有開始，還沒做完'):'還沒開始')
+      +'<br>玩了哪幾科：<b>'+([...played].join('、')||'—')+'</b></p>';
+  }
+  let wk=0; for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); const k=todayStr(d); if(REC[k]||(PLAYS[k]&&PLAYS[k].rounds&&PLAYS[k].rounds.length)) wk++; }
+  const agg={}; Object.entries(STATS.units||{}).forEach(([k,u])=>{ const s=subjOf(k); agg[s]=agg[s]||{r:0,w:0}; agg[s].r+=u.r||0; agg[s].w+=u.w||0; });
+  const bar=(done,total)=>{ const p=total?Math.round(done/total*100):0; return '<div class="obar"><i style="width:'+p+'%"></i></div>'; };
+  let subjHTML=SUBJS.map(([s,name])=>{
+    const P=pathOf(s, SET.grade), done=P.filter(passedU).length, a=agg[s], acc=a&&(a.r+a.w)?Math.round(a.r/(a.r+a.w)*100):null;
+    return '<div class="orow"><span class="oname">'+name+'</span>'+bar(done,P.length)+'<span class="onum">'+done+'/'+P.length+' 關'+(acc===null?'・還沒練過':'・正確率 '+acc+'%')+'</span></div>';
+  }).join('');
+  const rdTotal=Object.keys(RD_ALL).length, rdDone=Object.keys(STATS.reads||{}).length, ar=agg.read;
+  const rdAcc=ar&&(ar.r+ar.w)?Math.round(ar.r/(ar.r+ar.w)*100):null;
+  subjHTML+='<div class="orow"><span class="oname">閱讀</span>'+bar(rdDone,rdTotal)+'<span class="onum">讀完 '+rdDone+'/'+rdTotal+' 篇'+(rdAcc===null?'':'・正確率 '+rdAcc+'%')+'</span></div>';
+  const all=[]; Object.keys(PLAYS).sort().reverse().forEach(d=>{ const rs=PLAYS[d].rounds||[]; for(let i=rs.length-1;i>=0;i--) all.push({d, r:rs[i]}); });
+  const last5=all.slice(0,5);
+  const lastHTML=last5.length
+    ? '<ul>'+last5.map(({d,r})=>{ const pp=d.split('-'); return '<li>'+(+pp[1])+'/'+(+pp[2])+' '+(r.at||'')+'　'+(r.sj?r.sj+'・':'')+r.lv+'：共 '+r.total+' 題，第一次答對 '+r.first+' 題</li>'; }).join('')+'</ul>'
+    : '<p class="muted">還沒有完成的練習紀錄（完成一輪 10 題就會記在這裡）。</p>';
+  el.innerHTML='<h3>👀 總覽：有沒有練習、程度在哪</h3>'
+    + todayHTML
+    + '<p style="margin:4px 0">📅 本週（最近 7 天）練習了 <b>'+wk+'</b> 天</p>'
+    + '<h3 style="margin-top:14px">📚 各科進度</h3>'+subjHTML
+    + '<h3 style="margin-top:14px">🕐 最近 5 次練習</h3>'+lastHTML
+    + '<p style="margin:4px 0">📕 錯題本還有 <b>'+MIST.items.length+'</b> 題沒訂正・📖 單字本已收集 <b>'+wbCollected().length+'</b> 字</p>';
 }
 function drawDetail(){
   const r=REC[selDay], p=PLAYS[selDay], [y,m,dd]=selDay.split('-');
@@ -2503,7 +2618,7 @@ function drawExtra(){
 $('saveSet').onclick=async()=>{
   const pin=$('setPin').value.trim();
   if(!/^\d{4}$/.test(pin)){ $('setMsg').textContent='密碼要是 4 位數字'; return; }
-  SET={name:$('setName').value.trim().slice(0,12), grade:$('setGrade').value, pin};
+  SET={name:$('setName').value.trim().slice(0,12), grade:$('setGrade').value, pin, zy:$('setZY').value!=='off'};
   $('setMsg').textContent='儲存中…';
   const ok=await dset('settings/main',SET);
   $('setMsg').textContent= ok?'✅ 已儲存（還沒開始的任務會用新的程度）':'✅ 已儲存在這台裝置';
@@ -2602,6 +2717,7 @@ function drawStep(){
   const s=A.q.steps[A.step];
   $('abStep').textContent=s.label; $('abHint').innerHTML='';
   $('abOk').disabled=false; drawAbacus(false);
+  rubyizeEl($('abacus'));
 }
 function showRule(){
   const q=A.q;
@@ -2610,7 +2726,7 @@ function showRule(){
   $('abHint').innerHTML=`<div class="rule">口訣：<b>${q.rule.k}</b><br>${q.rule.why}<br><button class="btn soft" id="abDemo" style="margin-top:8px;font-size:16px;padding:10px">👀 看答案的珠子</button></div>`;
   $('abDemo').onclick=()=>{ A.tried=true; const t=q.steps[A.step].target; AB=[Math.floor(t/10),t%10]; drawAbacus(true); };
 }
-$('abRule').onclick=showRule;
+$('abRule').onclick=()=>{ showRule(); rubyizeEl($('abHint')); };
 $('abClear').onclick=()=>{ AB = A.step>0 ? (t=>[Math.floor(t/10),t%10])(A.q.steps[0].target) : [0,0]; drawAbacus(false); $('abHint').innerHTML=''; };
 $('abOk').onclick=()=>{
   const s=A.q.steps[A.step], v=abVal();
@@ -2618,7 +2734,7 @@ $('abOk').onclick=()=>{
     beep('ok'); drawAbacus(true);
     if(A.step<A.q.steps.length-1){
       toast('撥對了！👍'); A.step++; $('abOk').disabled=true;
-      setTimeout(()=>{ drawStep(); if(A.q.rule && A.step===1 && A.i<3) showRule(); }, 700);
+      setTimeout(()=>{ drawStep(); if(A.q.rule && A.step===1 && A.i<3){ showRule(); rubyizeEl($('abHint')); } }, 700);
     } else {
       if(!A.tried) A.first++;
       toast(A.tried?'改對了，很棒！👍':pick(['撥對了！🎉','好厲害！🧮','真聰明！✨']));
@@ -2646,7 +2762,7 @@ function finishAb(){
   saveAll(); checkBadges();
   show('result');
   if(stars>=2){ beep('win'); confetti(); }
-  logPlay({lv:A.level.name, first:n, total:A.total, at:new Date().toTimeString().slice(0,5)});
+  logPlay({lv:A.level.name, sj:'珠算', first:n, total:A.total, at:new Date().toTimeString().slice(0,5)});
 }
 function drawKJ(){
   const row=(t,items)=>`<tr><td>${t}</td><td>${items.join('、')}</td></tr>`;
@@ -2831,7 +2947,7 @@ function wbRender(){
     card.innerHTML = wbFilter==='review' && n
       ? '<div class="wbemo">🎉</div><div class="wbzh">沒有要複習的字</div><div class="wbflip">答錯過的單字會出現在這裡</div>'
       : '<div class="wbemo">📖</div><div class="wbzh">單字本是空的</div><div class="wbflip">去玩英文關卡，單字會自己跑進來</div>';
-    $('wbPos').textContent=''; return;
+    $('wbPos').textContent=''; rubyizeEl($('wordbook')); return;
   }
   const w=WBVIEW[wbIdx], e=wbEntry(w), rec=WB.words[w];
   $('wbPos').textContent=`第 ${wbIdx+1} / ${WBVIEW.length} 個`;
@@ -2844,6 +2960,7 @@ function wbRender(){
        <div class="wbflip">👆 點我翻面看中文</div>`;
   const sayBtn=card.querySelector('.wbSay');
   if(sayBtn) sayBtn.onclick=ev=>{ ev.stopPropagation(); speakLang(w,'en-US'); };
+  rubyizeEl($('wordbook'));
 }
 $('wbCard').onclick=()=>{ if(!WBVIEW.length) return; wbFlipped=!wbFlipped; wbRender(); };
 $('wbFlip').onclick=()=>{ if(!WBVIEW.length) return; wbFlipped=!wbFlipped; wbRender(); };
@@ -2886,6 +3003,7 @@ function wbQuizNext(){
     });
     setTimeout(()=>{ if(WBQ&&WBQ.word===w) speakLang(w,'en-US'); },350);
   }
+  rubyizeEl($('wbQuiz'));
 }
 function wbQuizAnswer(btn, v){
   if(!WBQ || WBQ.lock) return;
@@ -2898,10 +3016,10 @@ function wbQuizAnswer(btn, v){
     else $('wbQuizMsg').innerHTML='答對了！🎉';
   } else {
     btn.classList.add('no'); beep('no'); e.rev=true;
-    document.querySelectorAll('#wbQuizChoices .ch').forEach(b=>{ if(b.textContent===String(WBQ.ans)) b.classList.add('ok'); });
+    document.querySelectorAll('#wbQuizChoices .ch').forEach(b=>{ if(plainText(b)===String(WBQ.ans)) b.classList.add('ok'); });
     $('wbQuizMsg').innerHTML=`再記一下：「${WBQ.word}」是「${EW_ZH[WBQ.word]||''}」，先留在 ⭐ 要複習裡。`;
   }
-  wbSave(); wbRenderSumOnly();
+  wbSave(); wbRenderSumOnly(); rubyizeEl($('wbSum')); rubyizeEl($('wbQuizMsg'));
   $('wbQuizNext').style.display='';
 }
 function wbRenderSumOnly(){   // 測驗中只更新上方統計，不重畫卡片區
@@ -3117,12 +3235,13 @@ function show(id){
   if(id!=='game') clearInterval(tick);
   if(id==='home'){ renderHome(); renderDaily(); }
   window.scrollTo(0,0);
+  if(id!=='parent'&&id!=='pin') rubyizeEl(document.getElementById(id));
 }
 $('back').onclick=()=>show('home');
 $('rHome').onclick=()=>show('home');
 $('rAgain').onclick=()=>start(S.level);  // 珠算關卡會在 finishAb 改寫
 $('replayBtn').onclick=()=>{ if(S&&S.q&&S.q.flash){ $('hint').innerHTML=''; runFlash(S.q);} };
-$('hintBtn').onclick=()=>{ if(!$('hint').innerHTML) S.hints++; $('hint').innerHTML=S.q.hint(); };
+$('hintBtn').onclick=()=>{ if(!$('hint').innerHTML) S.hints++; $('hint').innerHTML=S.q.hint(); rubyizeEl($('hint')); };
 $('say').onclick=()=>{ if(S.q.say) speakLang(S.q.say.text,S.q.say.lang); else speak(S.q.story || qText(S.q)); };
 
 /* ---- 閱讀區：畫面與流程 ---- */
@@ -3157,7 +3276,7 @@ function rdSpeak(spans){
   document.querySelectorAll('.sent').forEach(x=>x.classList.remove('now'));
   if(!TTS.ok){ ttsWarn('這個 App 裡沒辦法發音，請改用 Safari 或 Chrome 開啟網址 🔊'); return; }
   setTimeout(()=>spans.forEach((sp,i)=>{
-    const u=new SpeechSynthesisUtterance(sp.textContent), v=ttsVoice(lang); u.lang=lang; if(v) u.voice=v;
+    const u=new SpeechSynthesisUtterance(plainText(sp)), v=ttsVoice(lang); u.lang=lang; if(v) u.voice=v;
     u.rate = lang==='en-US' ? (RD.slow?.6:.82) : .9;
     u.onstart=()=>{ document.querySelectorAll('.sent').forEach(x=>x.classList.remove('now')); sp.classList.add('now'); };
     if(i===spans.length-1) u.onend=()=>setTimeout(()=>sp.classList.remove('now'),600);
@@ -3200,7 +3319,7 @@ function renderReadGroup(){
   READ_SCI.forEach(r=>g.appendChild(btn(RD_ALL[r.id])));
 }
 
-renderHome(); renderDaily(); initCloud();
+renderHome(); renderDaily(); initCloud(); rubyizeEl(document.getElementById('home'));
 const savedTab=store.get('tab'); if(savedTab){ const t=document.querySelector(`.tab[data-g="${savedTab}"]`); if(t) t.click(); }
 setSubject(store.get('subj')||'math');
 </script>
