@@ -139,6 +139,7 @@ td.k{text-align:center;font-weight:700}
   <div id="bigvol" style="margin-top:6px;font-size:13.5px"></div>
   <div id="vpinfo" style="margin-top:6px;font-size:13.5px"></div>
   <div id="obk" style="margin-top:12px"></div>
+  <div id="obflow" style="margin-top:12px"></div>
   <div id="opforce" style="margin-top:12px"></div>
   <div class="mut">標示說明：🔥 大量K（量 ≥ 前 20 根均量 2 倍）｜▼ 假突破／▲ 破底翻（衝破前 10 根高／低、收盤又收回）｜★ 趨勢線突破（收盤站上壓力線＋量 ≥ 1.5 倍均量，開「★ 趨勢線」圖層才顯示，並畫出壓力／支撐趨勢線）。分價量圖（右側水平量柱）沿用舊頁口徑：可視範圍 40 檔分價、每根量依其高低範圍均分到各檔；量最大檔＝POC（主力密集成本），高量密集連續區間標為「主力區」。型態只作標示與分級，進場照兩條線規則（回測：型態單獨進場是虧的）。布林軌道＝20 期±2σ（中軌＝20MA，圖層開關、期貨預設關）；✏️ 畫我的線（亮黃）可自己畫趨勢線（按住拖曳放開成線，或點兩根 K；吸附最近的高／低／收），以週期分開存在這台裝置的瀏覽器，與自動 ★ 趨勢線（紅＝壓力、綠＝支撐）並存；紫色帶＝OD 兩平價成本區（轉折區），白色點線＝法人主力成本；點 K 時圖上藍虛線＝該棒收盤價、右軸有標價，雙擊清除並回最新。</div>
 </div>
@@ -543,8 +544,10 @@ function renderOB(){var el=$('obk');if(!el)return;var L=D&&D.latest;var key=L?St
  var sb=bk[1].reduce(function(a,b){return a+(b||0)},0),sa=bk[3].reduce(function(a,b){return a+(b||0)},0),rt=sa?sb/sa:0;
  h+='</table><div style="font-size:13.5px;margin-top:4px">五檔委買 <b class="red">'+fm(sb)+'</b> 口 vs 委賣 <b class="grn">'+fm(sa)+'</b> 口｜比值 <b class="'+(rt>1.2?'red':rt<0.83?'grn':'yel')+'">'+rt.toFixed(2)+'</b>'+(rt>1.2?'（買方掛單較厚）':rt<0.83?'（賣方掛單較厚）':'（均衡）')+'<span class="mut">｜'+esc(String(L.time||'').slice(5))+' 推送</span></div>';
  el.innerHTML=h}
-// ===== 選擇權力道消長（Call／Put 主買－主賣，本盤累計曲線＋近 30 分消長）=====
-var OPFT='';
+// ===== 選擇權力道消長（Call／Put 主買－主賣，本盤累計曲線＋消長視窗 5/15 分切換，預設 15 分）=====
+// 定案（2026-12-29）：15 分為主（5 分太敏感、單筆大單就翻面），5 分當先行輔助；綜合判斷照「5 分先動、15 分確認」。
+var OPFT='',OPFW=15;
+function opfWin(w){OPFW=w;OPFT='';renderOPForce()}
 function renderOPForce(){var el=$('opforce');if(!el)return;var L=D&&D.latest;var key=L?String(L.time):'';
  if(key===OPFT)return;OPFT=key;
  var rows=(D&&D.bars||[]).filter(function(b){return b&&b[0]&&b[6]!=null});
@@ -552,12 +555,23 @@ function renderOPForce(){var el=$('opforce');if(!el)return;var L=D&&D.latest;var
  var sk=sessOf(String(rows[rows.length-1][0])),ses=rows.filter(function(b){return sessOf(String(b[0]))===sk});
  var cn=[],pn=[],cc=0,pp=0;
  ses.forEach(function(b){cc+=(+b[6]||0)-(+b[7]||0);pp+=(+b[8]||0)-(+b[9]||0);cn.push(cc);pn.push(pp)});
- function d30(a,off){var s=0;for(var i=Math.max(0,a.length-30-off);i<a.length-off;i++)s+=a[i]-(i>0?a[i-1]:0);return s}
- var c30=d30(cn,0),cPr=d30(cn,30),p30=d30(pn,0),pPr=d30(pn,30);
+ function dW(a,w,off){var s=0;for(var i=Math.max(0,a.length-w-off);i<a.length-off;i++)s+=a[i]-(i>0?a[i-1]:0);return s}
  function trend(cur,prev){if(Math.abs(cur)<1&&Math.abs(prev)<1)return'持平';if(Math.abs(cur)>Math.abs(prev)*1.15)return'增強';if(Math.abs(cur)<Math.abs(prev)*0.85)return'減弱';return'持平'}
+ var CW=OPFW,cW=dW(cn,CW,0),cWp=dW(cn,CW,CW),pW=dW(pn,CW,0),pWp=dW(pn,CW,CW);
+ var c5=dW(cn,5,0),c5p=dW(cn,5,5),c15=dW(cn,15,0),c15p=dW(cn,15,15),p5=dW(pn,5,0),p5p=dW(pn,5,5),p15=dW(pn,15,0),p15p=dW(pn,15,15);
+ function sgn(v){return Math.abs(v)<1?0:(v>0?1:-1)}
+ function judge(a5,a5p,a15,a15p){var s5=sgn(a5),s15=sgn(a15),e5=trend(a5,a5p)==='增強',e15=trend(a15,a15p)==='增強';
+  if(s5&&s15&&s5!==s15)return'力道反覆，先別追';
+  if(s5&&s5===s15&&e5&&e15)return(s15>0?'買':'賣')+'力道轉強（5分、15分同向）';
+  if(s5&&e5)return'5分先動，等15分確認';
+  if(s15&&e15)return'15分力道'+(s15>0?'偏買':'偏賣')+'延續，5分還沒跟上';
+  return'雙窗未同向，先觀察'}
+ var jC=judge(c5,c5p,c15,c15p),jP=judge(p5,p5p,p15,p15p);
  var verdict=(cc>0&&pp<0)?'Call 偏買、Put 偏賣 → 力道偏多':(cc<0&&pp>0)?'Call 偏賣、Put 偏買 → 力道偏空':(cc>0&&pp>0)?'Call、Put 都偏買 → 雙邊升溫':'力道混合，方向未明';
  el.innerHTML='<h3 style="margin:0 0 6px">⚡ 選擇權力道消長（Call／Put 主買賣，本盤累計）</h3>'
- +'<div style="font-size:13.5px">Call 淨力道 <b class="'+(cc>=0?'red':'grn')+'">'+(cc>=0?'+':'')+f(Math.round(cc))+'</b>（近 30 分 '+(c30>=0?'+':'')+f(Math.round(c30))+'，'+trend(c30,cPr)+'）｜Put 淨力道 <b class="'+(pp>=0?'red':'grn')+'">'+(pp>=0?'+':'')+f(Math.round(pp))+'</b>（近 30 分 '+(p30>=0?'+':'')+f(Math.round(p30))+'，'+trend(p30,pPr)+'）｜<b>'+verdict+'</b></div>'
+ +'<div style="margin:0 0 4px">消長視窗：<button type="button" class="kbtn'+(OPFW===5?' on':'')+'" onclick="opfWin(5)">5分</button> <button type="button" class="kbtn'+(OPFW===15?' on':'')+'" onclick="opfWin(15)">15分</button><span class="mut">（15 分為主、5 分先行輔助；下面判斷同時看兩窗）</span></div>'
+ +'<div style="font-size:13.5px">Call 淨力道 <b class="'+(cc>=0?'red':'grn')+'">'+(cc>=0?'+':'')+f(Math.round(cc))+'</b>（近 '+CW+' 分 '+(cW>=0?'+':'')+f(Math.round(cW))+'，'+trend(cW,cWp)+'）｜Put 淨力道 <b class="'+(pp>=0?'red':'grn')+'">'+(pp>=0?'+':'')+f(Math.round(pp))+'</b>（近 '+CW+' 分 '+(pW>=0?'+':'')+f(Math.round(pW))+'，'+trend(pW,pWp)+'）｜<b>'+verdict+'</b></div>'
+ +'<div style="font-size:13.5px;margin-top:2px">Call 判斷：<b>'+jC+'</b><br>Put 判斷：<b>'+jP+'</b></div>'
  +'<canvas id="opfc" height="92" style="margin-top:4px"></canvas>'
  +'<div class="mut"><span style="color:#ff4d4f">━ Call 累計淨力道</span>｜<span style="color:#22c55e">━ Put 累計淨力道</span>（每分鐘主買－主賣累計；往上＝買力道累積、往下＝賣力道累積。資料：bars 選擇權主買／主賣欄，本盤 '+ses.length+' 分鐘）</div>';
  var c2=$('opfc');if(!c2)return;var g=c2.getContext('2d');var W=c2.clientWidth,H=92;if(!W)return;var dpr=window.devicePixelRatio||1;
@@ -569,6 +583,33 @@ function renderOPForce(){var el=$('opforce');if(!el)return;var L=D&&D.latest;var
  function line(a,col){g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();a.forEach(function(v,i){var x=X(i),y=Y(v);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1}
  line(cn,'#ff4d4f');line(pn,'#22c55e');
  g.fillStyle='#8b949e';g.font='10px sans-serif';g.fillText('+'+f(Math.round(mx)),4,10);g.fillText('-'+f(Math.round(mx)),4,H-3)}
+// ===== 委買委賣消長圖（五檔合計時間序列；資料＝bars 20/21 欄，2026-12-29 21:11 起才有值，只畫有資料的段落、不往前補線）=====
+var OBFT='';var OBF_DOM=0.20; // 占上風門檻：買賣差÷較大的一邊 > OBF_DOM(20%) 才算占上風，否則兩邊拉鋸
+function renderOBFlow(){var el=$('obflow');if(!el)return;var L=D&&D.latest;var key=L?String(L.time):'';
+ if(key===OBFT)return;OBFT=key;
+ var H3='<h3 style="margin:0 0 6px">📊 委買委賣消長（五檔合計，本盤）</h3>';
+ var rows=(D&&D.bars||[]).filter(function(b){return b&&b[0]&&b[20]!=null&&b[21]!=null});
+ if(!rows.length){el.innerHTML=H3+'<div class="mut">暫無資料：五檔合計（bars 20/21 欄）目前沒在流——要等 Excel PushFeed 送值（2026-12-29 21:11 起才開始累積），有資料就會自己畫出來，不會補假線。</div>';return}
+ var sk=sessOf(String(rows[rows.length-1][0])),ses=rows.filter(function(b){return sessOf(String(b[0]))===sk});
+ var bs=ses.map(function(b){return +b[20]||0}),as=ses.map(function(b){return +b[21]||0});
+ var X=bs[bs.length-1],Y=as[as.length-1],df=X-Y,rt=Math.abs(df)/Math.max(X,Y,1);
+ var who=df>0&&rt>OBF_DOM?'<b class="red">買方占上風</b>':df<0&&rt>OBF_DOM?'<b class="grn">賣方占上風</b>':'<b class="yel">兩邊拉鋸</b>';
+ var h=H3+'<div style="font-size:13.5px">現在委買 <b class="red">'+f(X)+'</b> 口 vs 委賣 <b class="grn">'+f(Y)+'</b> 口｜差 '+(df>=0?'+':'')+f(df)+' 口 → '+who+'<span class="mut">（差超過較大邊的 20% 才算占上風）</span></div>';
+ if(ses.length<2){el.innerHTML=h+'<div class="mut">本盤五檔合計才剛開始累積（目前 '+ses.length+' 分鐘），點太少先不畫線，再幾分鐘就會連成線。</div>';return}
+ h+='<canvas id="obfc" height="92" style="margin-top:4px"></canvas>'
+ +'<div class="mut"><span style="color:#ff4d4f">━ 委買合計</span>｜<span style="color:#22c55e">━ 委賣合計</span>（每分鐘五檔委買／委賣總口數；資料自 '+esc(String(ses[0][0]).slice(5,16))+' 起，本盤 '+ses.length+' 分鐘；21:11 之前此欄是空的，照實不補線）</div>';
+ el.innerHTML=h;
+ var c2=$('obfc');if(!c2)return;var g=c2.getContext('2d');var W=c2.clientWidth,H=92;if(!W)return;var dpr=window.devicePixelRatio||1;
+ if(c2.width!==Math.round(W*dpr)){c2.width=Math.round(W*dpr);c2.height=Math.round(H*dpr)}
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ var mx=1;bs.concat(as).forEach(function(v){mx=Math.max(mx,v)});var np=bs.length;
+ var XX=function(i){return 4+(np>1?i/(np-1):0)*(W-8)},YY=function(v){return H-14-(v/mx)*(H-24)};
+ g.strokeStyle='#30363d';g.beginPath();g.moveTo(0,H-14);g.lineTo(W,H-14);g.stroke();
+ function line(a,col){g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();a.forEach(function(v,i){var x=XX(i),y=YY(v);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1}
+ line(bs,'#ff4d4f');line(as,'#22c55e');
+ g.fillStyle='#8b949e';g.font='10px sans-serif';g.fillText('最大 '+f(Math.round(mx))+' 口',4,10);
+ var t0=String(ses[0][0]).slice(11,16),t1=String(ses[ses.length-1][0]).slice(11,16);
+ g.fillText(t0,4,H-2);g.fillText(t1,W-4-g.measureText(t1).width,H-2)}
 function draw(){var W=cv.clientWidth,H=440;if(!W)return;var dpr=window.devicePixelRatio||1;
  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -669,6 +710,7 @@ function draw(){var W=cv.clientWidth,H=440;if(!W)return;var dpr=window.devicePix
  updCtl();
  try{updTurnFut()}catch(e){console.log('turn',e)}
  try{renderOB()}catch(e){console.log('ob',e)}
+ try{renderOBFlow()}catch(e){console.log('obf',e)}
  try{renderOPForce()}catch(e){console.log('opf',e)}
  var bv=$('bigvol');var hits=[];
  for(var i=B.length-1;i>=0&&hits.length<3;i--)if(B[i].big)hits.push(i);
