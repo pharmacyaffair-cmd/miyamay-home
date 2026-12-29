@@ -77,6 +77,23 @@
   .dot{width:14px;height:14px;border-radius:50%;background:var(--purple)}
   .grow small{width:28px;text-align:right;color:var(--muted);font-size:13px;margin-left:6px}
   .hinttxt{font-size:16px;color:#6B5848;margin-top:10px;line-height:1.6}
+  .queue{display:flex;flex-direction:column;gap:8px;width:100%;max-width:560px;margin:0 auto}
+  .qcap{font-size:16px;font-weight:700;color:#B3541E;text-align:left}
+  .qrow{display:flex;align-items:flex-end;gap:2px;flex-wrap:wrap}
+  .qstall{font-size:34px;line-height:1;background:#FFF1E4;border:3px solid var(--orange);border-radius:14px;padding:5px 7px;margin-right:4px}
+  .qp{display:flex;flex-direction:column;align-items:center;width:42px;padding:3px 0 1px;border-radius:14px}
+  .qp .face{font-size:30px;line-height:1.15}
+  .qp .nm{font-size:12px;color:var(--muted);line-height:1.2}
+  .qp.me{background:#FFE9F2;outline:3px solid #E75480}
+  .qp.me .nm{color:#C2185B;font-weight:800}
+  .qp.me .face{transform:scale(1.18)}
+  .queue.sm .qp{width:33px}
+  .queue.sm .qp .face{font-size:24px}
+  .queue.sm .qp .nm{font-size:11px}
+  .queue.sm .qstall{font-size:27px}
+  .qask{font-size:27px;font-weight:800;text-align:center;margin-top:10px;line-height:1.5}
+  .qask .blank{display:inline-flex;align-items:center;justify-content:center;min-width:60px;height:56px;padding:0 6px;border:4px dashed var(--orange);border-radius:16px;color:var(--orange);vertical-align:middle}
+  .qask .blank.fill{border-style:solid;background:#FFF1E4}
 
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
   .choices.three{grid-template-columns:1fr 1fr 1fr}
@@ -512,7 +529,8 @@ const G0 = [
   {id:'mix10', ico:'🍇', name:'10 以內加減混合', desc:'加法、減法都會出現'},
   {id:'mix20', ico:'🚗', name:'20 以內加減', desc:'例如 8 + 6、15 − 7'},
   {id:'blank', ico:'🧩', name:'找出不見的數', desc:'例如 □ − 3 = 5'},
-  {id:'story', ico:'📖', name:'生活應用題', desc:'讀故事、算算看'}
+  {id:'story', ico:'📖', name:'生活應用題', desc:'讀故事、算算看'},
+  {id:'queue', ico:'🍦', name:'排位（排隊順序）', desc:'排隊第幾個、前面有幾個人'}
 ];
 const G1 = [
   {id:'chain', ico:'🔗', name:'連加連減', desc:'例如 6 + 5 − 3'},
@@ -728,6 +746,9 @@ function makeQRaw(kind){
         hint:()=>tx(`想兩次：<br>① 先算拿到後有幾${t[0]}：${a} + ${b} = ${mid}<br>② 再算分出去後剩幾${t[0]}：${mid} − ${c} = ?`)};
     }
 
+    /* ---- 排位（排隊順序） ---- */
+    case 'queue': return queueQ();
+
     /* ---- 九九乘法 ---- */
     case 'mulmix': { const a=rnd(2,9), b=rnd(1,9); return mulQ(a,b,'c'); }
     case 'mulblank': { const a=rnd(2,9), b=rnd(2,9); return mulQ(a,b,Math.random()<.5?'b':'a'); }
@@ -751,6 +772,71 @@ function makeQRaw(kind){
     if(!ORDER.length) ORDER=shuffle([1,2,3,4,5,6,7,8,9]);
     return mulQ(n,ORDER.pop(),'c');
   }
+}
+/* ================= 排位（排隊順序） ================= */
+const QNAMES=['小美','小明','阿寶','小華','妹妹','哥哥','小安','小琪','阿哲','小萱','小宇','阿翔','小彤','阿凱','小蓉','小傑','阿玲','小豪','小萍','阿宏','小芬','小龍','阿珠','小婷','阿國','小春','小秋','阿明','小月','小星'];
+const QFACES=['👧','👦','🧒','👩','🧑','🐰','🐱','🐶','🐻','🐷','🐸','🦊','🐥','🐼','🐨','🦁','🐯','🐮','🐵','🦄'];
+function queueHTML(people, perRow, target){
+  let h=`<div class="queue${perRow>8?' sm':''}"><div class="qcap">🍦 冰淇淋攤在最前面，排隊從這裡開始 ➡️</div>`;
+  for(let r=0;r<people.length;r+=perRow){
+    h+='<div class="qrow">';
+    if(r===0) h+='<div class="qstall">🍦</div>';
+    for(let i=r;i<Math.min(r+perRow,people.length);i++)
+      h+=`<div class="qp${i===target?' me':''}"><span class="face">${people[i].face}</span><span class="nm">${people[i].name}</span></div>`;
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function queueQ(){
+  const adv = Math.random()<.5;                 // 進階：兩三排接著排，總人數 12～30
+  let total, perRow;
+  if(adv){ const rows=pick([2,3]); perRow=rnd(6,10); total=rnd(Math.max(12,perRow*(rows-1)+2), Math.min(30,perRow*rows)); }
+  else { total=rnd(5,10); perRow=total; }
+  const names=shuffle(QNAMES).slice(0,total);
+  const faces=shuffle(QFACES);
+  const people=names.map((name,i)=>({name, face:faces[i%faces.length]}));
+  const ti=rnd(0,total-1);                       // 被問到的人（0 起算）
+  const me=people[ti], pos=ti+1;                 // pos＝從前面數第幾個
+  const front=ti, back=total-pos;                // 前面人數、後面人數
+  const rowsBefore=Math.floor(ti/perRow), colOf=ti%perRow+1;
+  let type=pick(adv?['pos','front','next']:['pos','front','back','who','fromback']);
+  if((type==='who'||type==='next') && ti>=total-1) type='pos';
+  const pic=queueHTML(people, perRow, ti);
+  const advCount = rowsBefore===0
+    ? `${me.name}就在第一排，從前面一個一個數，第 ${colOf} 個就是${me.name}，所以${me.name}排在第 ${pos} 個。`
+    : `${me.name}前面有 ${rowsBefore} 整排，一排有 ${perRow} 個人，先數到 ${rowsBefore*perRow} 個人；${me.name}是這一排的第 ${colOf} 個，${rowsBefore*perRow} + ${colOf} = ${pos}，所以${me.name}排在第 ${pos} 個。`;
+  let ask, ans, text, hint, choices=null;
+  if(type==='pos'){
+    ask=`${me.name}排在第幾個？`; ans=pos;
+    text=`排隊買冰淇淋（共 ${total} 人）：${me.name}排在第 □ 個`;
+    hint=adv?advCount:`從冰淇淋攤開始，一個一個往後數：第 1 個、第 2 個……數到${me.name}，是第 ${pos} 個。`;
+  }else if(type==='front'){
+    ask=`${me.name}前面有幾個人？`; ans=front;
+    text=`排隊買冰淇淋（共 ${total} 人）：${me.name}前面有 □ 個人`;
+    hint=`先找${me.name}排在第幾個：${adv?advCount.replace(`所以${me.name}排在第 ${pos} 個`,`${me.name}排在第 ${pos} 個`):`從前面數到${me.name}，是第 ${pos} 個`}。排第 1 個的人前面是 0 個人，所以前面的人數就是 ${pos} − 1 = ${front} 個人。`;
+  }else if(type==='back'){
+    ask=`${me.name}後面有幾個人？`; ans=back;
+    text=`排隊買冰淇淋（共 ${total} 人）：${me.name}後面有 □ 個人`;
+    hint=`一共有 ${total} 個人，${me.name}排在第 ${pos} 個。把${me.name}和${me.name}前面的人都去掉，剩下的就是後面的人：${total} − ${pos} = ${back} 個人。`;
+  }else if(type==='who'){
+    const nx=people[ti+1];
+    ask=`排在${me.name}後面的是誰？`; ans=nx.name;
+    choices=shuffle([nx.name, ...shuffle(people.filter((p,i)=>i!==ti+1).map(p=>p.name)).slice(0,3)]);
+    text=`排隊買冰淇淋（共 ${total} 人）：排在${me.name}後面的是 □`;
+    hint=`先找到${me.name}（排在第 ${pos} 個），緊跟在${me.name}後面、下一個就是${nx.name}。`;
+  }else if(type==='fromback'){
+    ask=`從後面數，${me.name}是第幾個？`; ans=back+1;
+    text=`排隊買冰淇淋（共 ${total} 人）：從後面數，${me.name}是第 □ 個`;
+    hint=`換一個方向，從最後面開始數：最後一個是第 1 個。${me.name}後面有 ${back} 個人，再加上${me.name}自己，${back} + 1 = ${back+1}，所以從後面數，${me.name}是第 ${back+1} 個。`;
+  }else{ /* next */
+    ask=`${me.name}的後一個排在第幾個？`; ans=pos+1;
+    text=`排隊買冰淇淋（共 ${total} 人）：${me.name}的後一個排在第 □ 個`;
+    hint=`${adv?advCount.replace(`所以${me.name}排在第 ${pos} 個`,`${me.name}排在第 ${pos} 個`):`從前面數到${me.name}，是第 ${pos} 個`}。後一個就緊接在後面，所以是第 ${pos} + 1 = ${pos+1} 個，就是${people[ti+1].name}。`;
+  }
+  const q={html:pic+`<div class="qask">${ask} <span class="blank" id="blank">?</span></div>`,
+           ans, max:total, text, hint:()=>tx(hint)};
+  if(choices) q.choices=choices; else q.near=[ans-1,ans+1,ans-2,ans+2,ans-10,ans+10];
+  return q;
 }
 function mulQ(a,b,miss){
   const c=a*b, v={a,b,c}; v[miss]='?';
