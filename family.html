@@ -5,218 +5,309 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>家用生活｜我們家的網頁</title>
 <style>
-  :root{
-    --bg:#FAF2E3; --card:#FFFDF7; --ink:#43302A; --muted:#9A7B6D;
-    --brick:#B6492F; --brick-d:#9C3A24; --brick-soft:#F6DFD2;
-    --gold:#E3A857; --line:#EBDCC4; --green:#4C9A6C;
-    --shadow:0 4px 18px rgba(150,90,50,.12);
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-    padding:0 14px 48px}
-  header{text-align:center;padding:26px 0 8px}
-  header h1{margin:0;font-size:30px;letter-spacing:2px}
-  header p{margin:6px 0 0;color:var(--muted);font-size:14px}
-  .tabs{display:flex;gap:8px;justify-content:center;margin:16px auto 20px;max-width:560px}
-  .tab{flex:1;padding:12px 4px;border-radius:999px;border:2px solid var(--line);
-    background:var(--card);font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
-  .tab.on{background:var(--brick);border-color:var(--brick);color:#fff}
-  section{display:none;max-width:560px;margin:0 auto}
-  section.on{display:block}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
-  .card h2{margin:0 0 12px;font-size:19px}
-  label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
-  select,input[type=text],input[type=date]{
-    width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;
-    font-size:16px;background:#fff;color:var(--ink)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
-    background:#fff;font-size:14px;cursor:pointer}
-  .chip.on{background:var(--brick-soft);border-color:var(--brick);color:var(--brick-d);font-weight:700}
-  .btn{display:block;width:100%;padding:14px;border:none;border-radius:14px;
-    font-size:17px;font-weight:800;cursor:pointer;margin-top:14px}
-  .btn-main{background:var(--brick);color:#fff}
-  .btn-main:active{background:var(--brick-d)}
-  .btn-sub{background:#fff;border:2px solid var(--brick);color:var(--brick)}
-  .btn-gold{background:var(--gold);color:#fff}
-  .row{display:flex;gap:8px}
-  .row>*{flex:1}
-  .note{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
-  ul.list{list-style:none;margin:10px 0 0;padding:0}
-  ul.list li{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px dashed var(--line)}
-  ul.list li:last-child{border-bottom:none}
-  ul.list .nm{flex:1;font-size:16px}
-  ul.list li.done .nm{text-decoration:line-through;color:var(--muted)}
-  .del{border:none;background:none;color:var(--brick);font-size:18px;cursor:pointer;padding:2px 6px}
-  .maplink{border:none;background:var(--brick-soft);color:var(--brick-d);border-radius:8px;
-    font-size:13px;padding:5px 10px;cursor:pointer;font-weight:700}
-  .pick{min-height:64px;display:flex;align-items:center;justify-content:center;
-    font-size:24px;font-weight:800;color:var(--brick-d);text-align:center;
-    background:var(--brick-soft);border-radius:14px;padding:14px;margin-top:12px}
-  .pick:empty{display:none}
-  .overdue{color:#C22F2F;font-weight:700;font-size:13px}
-  .due{color:var(--muted);font-size:13px}
-  .bunny{display:block;text-decoration:none;text-align:center;background:linear-gradient(135deg,#FFB25E,#FF8A3D);
-    color:#fff;border-radius:18px;padding:22px 16px;font-size:22px;font-weight:900;box-shadow:var(--shadow)}
-  .bunny small{display:block;font-size:14px;font-weight:600;margin-top:6px;opacity:.95}
-  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px;line-height:1.7}
+:root{--bg:#faf3e7;--card:#fffaf1;--ink:#4a3527;--muted:#9a8570;--red:#b5502f;--red-d:#96401f;--line:#ead9c2;--chip:#f3e5cf}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:16px 14px 40px;max-width:640px;margin:0 auto}
+header{text-align:center;padding:14px 0 6px}
+header h1{font-size:26px;letter-spacing:1px}
+header p{color:var(--muted);font-size:13px;margin-top:4px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tab{flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 4px;font-size:15px;cursor:pointer}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(150,90,40,.08)}
+.card h2{font-size:17px;margin-bottom:10px}
+label.lbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+select,input[type=text],input[type=date]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.primary{width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+button.primary:active{background:var(--red-d)}
+button.ghost{width:100%;background:#fff;color:var(--red);border:2px solid var(--red);border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.status{font-size:14px;color:var(--muted);padding:10px 2px;min-height:20px}
+.status.err{color:var(--red-d)}
+.spin{display:inline-block;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.3}}
+.rc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;margin-bottom:10px}
+.rc .nm{font-size:17px;font-weight:700}
+.rc .meta{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.55}
+.rc .meta b{color:var(--ink)}
+.rc .acts{display:flex;gap:8px;margin-top:9px}
+.rc .acts a,.rc .acts button{flex:1;text-align:center;text-decoration:none;border-radius:8px;padding:8px 4px;font-size:14px;cursor:pointer}
+.rc .acts a{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.rc .acts button{background:var(--red);color:#fff;border:none;font-weight:700}
+.rc .acts button.added{background:#8a9a5b}
+ul.list{list-style:none}
+ul.list li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+ul.list li:last-child{border-bottom:none}
+ul.list .nm{flex:1;font-size:15px}
+ul.list .addr{display:block;font-size:12px;color:var(--muted)}
+button.maplink{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+button.del{background:none;border:none;color:var(--red);font-size:16px;cursor:pointer;padding:4px 6px}
+.pick{font-size:18px;font-weight:700;text-align:center;min-height:26px;padding:8px 0;color:var(--red-d)}
+li.done .nm{text-decoration:line-through;color:var(--muted)}
+.due{font-size:12px;color:var(--muted)}
+.overdue{font-size:12px;color:#c0272d;font-weight:700}
+.bunny{display:block;text-decoration:none;background:linear-gradient(135deg,#fdf0dc,#fbe3c8);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--ink)}
+.bunny .t{font-size:19px;font-weight:700}
+.bunny .s{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
 </style>
 </head>
 <body>
 <header>
-  <h1>🏠 家用生活</h1>
-  <p>我們家的網頁：吃什麼、去哪玩、看功課，一頁搞定</p>
+<h1>🏠 家用生活</h1>
+<p>找吃的、遛小孩、看功課，一頁搞定</p>
 </header>
 
-<nav class="tabs">
-  <button class="tab on" data-t="food">🍜 肚子餓了嗎？</button>
-  <button class="tab" data-t="play">🛝 遛小孩</button>
-  <button class="tab" data-t="hw">📚 小孩功課</button>
-</nav>
+<div class="tabs">
+<button type="button" class="tab on" data-t="sec-food">🍜 肚子餓了嗎？</button>
+<button type="button" class="tab" data-t="sec-play">🛝 遛小孩</button>
+<button type="button" class="tab" data-t="sec-hw">📚 小孩功課</button>
+</div>
 
-<!-- ===== 肚子餓了嗎 ===== -->
-<section id="food" class="on">
-  <div class="card">
-    <h2>找餐廳</h2>
-    <label>縣市</label>
-    <select id="f-city"></select>
-    <label>餐別</label>
-    <div class="chips" id="f-meal"></div>
-    <label>想吃什麼（分類）</label>
-    <div class="chips" id="f-cat"></div>
-    <label>或自己輸入關鍵字</label>
-    <input type="text" id="f-kw" placeholder="例：牛肉麵、巷口那家…">
-    <button class="btn btn-main" id="f-search">🔍 在 Google 地圖搜尋</button>
-    <button class="btn btn-sub" id="f-near">📍 用我附近找（定位）</button>
-    <p class="note">搜尋會打開 Google 地圖，上面有真實的評價、營業時間、菜單照片與訂位／電話，看到喜歡的店可以直接在地圖上訂位或打電話。本頁不編造店家資料。</p>
-  </div>
+<!-- ══════════ 肚子餓了嗎 ══════════ -->
+<section id="sec-food" class="on">
+<div class="card">
+<h2>🍜 找餐廳</h2>
+<label class="lbl">餐別（早餐、甜點飲料會幫忙縮小範圍）</label>
+<div class="chips" id="f-meal"></div>
+<label class="lbl">想吃什麼料理</label>
+<div class="chips" id="f-cat"></div>
+<label class="lbl">或直接打店名、關鍵字（可不填）</label>
+<input type="text" id="f-kw" placeholder="例：牛肉麵、拉麵、麥當勞">
+<label class="lbl">找法一：用我附近（選範圍）</label>
+<div class="chips" id="f-radius"></div>
+<button type="button" class="primary" id="f-near">📍 用我附近找餐廳</button>
+<label class="lbl">找法二：選縣市（行政區可不填）</label>
+<div class="row">
+<select id="f-city"></select>
+<input type="text" id="f-dist" placeholder="行政區，例：中壢區">
+</div>
+<button type="button" class="ghost" id="f-search">🔎 在這個縣市找</button>
+<div class="status" id="f-status"></div>
+<div id="f-results"></div>
+<button type="button" class="ghost" id="f-draw2" style="display:none">🎲 從這次結果抽一家</button>
+<div class="pick" id="f-pick2"></div>
+<p class="note">資料來源：OpenStreetMap 地圖資料，大家共同維護，所以有些店可能還沒被收錄、或沒有登記營業時間，找不到時可換個分類或放大範圍再試。</p>
+</div>
 
-  <div class="card">
-    <h2>🍀 命運抽選</h2>
-    <p class="note" style="margin-top:0">不知道吃哪家？從你的口袋名單隨機抽一家，抽到就去，不用傷腦筋。</p>
-    <div class="pick" id="f-pick"></div>
-    <button class="btn btn-gold" id="f-draw">🎲 抽一家！</button>
-  </div>
-
-  <div class="card">
-    <h2>❤️ 餐廳口袋名單</h2>
-    <div class="row">
-      <input type="text" id="f-add" placeholder="輸入店名，按加入">
-      <button class="btn btn-sub" id="f-addbtn" style="margin-top:0;flex:0 0 92px">加入</button>
-    </div>
-    <ul class="list" id="f-list"></ul>
-  </div>
+<div class="card">
+<h2>⭐ 我的口袋名單</h2>
+<ul class="list" id="f-list"></ul>
+<label class="lbl">自己加一家（打店名）</label>
+<div class="row">
+<input type="text" id="f-add" placeholder="想收藏的餐廳">
+<button type="button" class="maplink" id="f-addbtn" style="flex:0 0 64px">加入</button>
+</div>
+<button type="button" class="primary" id="f-draw">🎲 命運抽選：今天吃哪家？</button>
+<div class="pick" id="f-pick"></div>
+</div>
 </section>
 
-<!-- ===== 遛小孩 ===== -->
-<section id="play">
-  <div class="card">
-    <h2>找公園・遊樂設施</h2>
-    <label>縣市</label>
-    <select id="p-city"></select>
-    <label>類型</label>
-    <div class="chips" id="p-cat"></div>
-    <label>或自己輸入關鍵字</label>
-    <input type="text" id="p-kw" placeholder="例：溜滑梯公園、共融遊戲場…">
-    <button class="btn btn-main" id="p-search">🔍 在 Google 地圖搜尋</button>
-    <button class="btn btn-sub" id="p-near">📍 用我附近找（定位）</button>
-    <p class="note">搜尋會打開 Google 地圖，可看評價、開放時間、照片與導航。</p>
-  </div>
+<!-- ══════════ 遛小孩 ══════════ -->
+<section id="sec-play">
+<div class="card">
+<h2>🛝 找玩的地方</h2>
+<label class="lbl">想去哪一種</label>
+<div class="chips" id="p-cat"></div>
+<label class="lbl">或直接打名稱、關鍵字（可不填）</label>
+<input type="text" id="p-kw" placeholder="例：觀光工廠、親子館">
+<label class="lbl">找法一：用我附近（選範圍）</label>
+<div class="chips" id="p-radius"></div>
+<button type="button" class="primary" id="p-near">📍 用我附近找</button>
+<label class="lbl">找法二：選縣市（行政區可不填）</label>
+<div class="row">
+<select id="p-city"></select>
+<input type="text" id="p-dist" placeholder="行政區，例：中壢區">
+</div>
+<button type="button" class="ghost" id="p-search">🔎 在這個縣市找</button>
+<div class="status" id="p-status"></div>
+<div id="p-results"></div>
+<button type="button" class="ghost" id="p-draw2" style="display:none">🎲 從這次結果抽一個</button>
+<div class="pick" id="p-pick2"></div>
+<p class="note">資料來源：OpenStreetMap 地圖資料。公園、遊戲場大多有收錄；親子館、觀光工廠是用名稱找的，數量會比較少。</p>
+</div>
 
-  <div class="card">
-    <h2>🍀 命運抽選</h2>
-    <div class="pick" id="p-pick"></div>
-    <button class="btn btn-gold" id="p-draw">🎲 抽一個地方！</button>
-  </div>
-
-  <div class="card">
-    <h2>❤️ 遊樂口袋名單</h2>
-    <div class="row">
-      <input type="text" id="p-add" placeholder="輸入地點名稱，按加入">
-      <button class="btn btn-sub" id="p-addbtn" style="margin-top:0;flex:0 0 92px">加入</button>
-    </div>
-    <ul class="list" id="p-list"></ul>
-  </div>
+<div class="card">
+<h2>⭐ 我的遊樂口袋名單</h2>
+<ul class="list" id="p-list"></ul>
+<label class="lbl">自己加一個（打名稱）</label>
+<div class="row">
+<input type="text" id="p-add" placeholder="想收藏的地點">
+<button type="button" class="maplink" id="p-addbtn" style="flex:0 0 64px">加入</button>
+</div>
+<button type="button" class="primary" id="p-draw">🎲 命運抽選：今天去哪玩？</button>
+<div class="pick" id="p-pick"></div>
+</div>
 </section>
 
-<!-- ===== 小孩功課 ===== -->
-<section id="hw">
-  <div class="card">
-    <h2>🥕 小兔子採蘿蔔</h2>
-    <a class="bunny" href="bunny.html">🐰 開始玩小兔子採蘿蔔<small>國語・數學・英文・自然・閱讀闖關練習</small></a>
-    <p class="note">預設：楊明國小一年級（國語 康軒版／數學 翰林版／自然 翰林版；英文與閱讀為延伸練習）。練習紀錄存在這台裝置的瀏覽器裡。</p>
-  </div>
-
-  <div class="card">
-    <h2>📒 聯絡簿功課清單</h2>
-    <label>孩子名字</label>
-    <input type="text" id="h-kid" placeholder="例：小寶">
-    <label>科目</label>
-    <div class="chips" id="h-sub"></div>
-    <label>功課內容</label>
-    <input type="text" id="h-what" placeholder="例：國語習作第 12 頁">
-    <label>期限</label>
-    <input type="date" id="h-due">
-    <button class="btn btn-main" id="h-addbtn">＋ 加入清單</button>
-    <ul class="list" id="h-list"></ul>
-  </div>
+<!-- ══════════ 小孩功課 ══════════ -->
+<section id="sec-hw">
+<a class="bunny" href="bunny.html">
+<div class="t">🐰🥕 小兔子採蘿蔔（點我開始玩）</div>
+<div class="s">國語・數學・英文・自然・閱讀闖關練習<br>預設：楊明國小一年級（國語 康軒／數學 翰林／自然 翰林）</div>
+</a>
+<div class="card" style="margin-top:14px">
+<h2>📚 聯絡簿功課清單</h2>
+<label class="lbl">科目</label>
+<div class="chips" id="h-sub"></div>
+<label class="lbl">孩子名字（可不填）</label>
+<input type="text" id="h-kid" placeholder="例：小明">
+<label class="lbl">功課內容</label>
+<input type="text" id="h-what" placeholder="例：國語習作第 5 頁">
+<label class="lbl">期限（可不填）</label>
+<input type="date" id="h-due">
+<button type="button" class="primary" id="h-addbtn">＋ 加入清單</button>
+<ul class="list" id="h-list" style="margin-top:8px"></ul>
+</div>
 </section>
-
-<footer>
-  家用生活（獨立版）｜口袋名單與功課清單存在你這台裝置的瀏覽器，不會跨裝置同步。<br>
-  餐廳與景點搜尋由 Google 地圖提供真實資料。
-</footer>
 
 <script>
 "use strict";
 var CITIES=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市","基隆市","新竹市","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣","嘉義市","嘉義縣","屏東縣","宜蘭縣","花蓮縣","臺東縣","澎湖縣","金門縣","連江縣"];
 var MEALS=["早餐","午餐","晚餐","宵夜","甜點飲料"];
-var FCATS=["便當","麵食","小吃","火鍋","燒肉","日式","韓式","美式","義式","素食","早午餐","咖啡甜點"];
-var PCATS=["公園","兒童遊樂場","親子館","室內遊樂場","遊樂園","觀光工廠"];
 var SUBS=["國語","數學","英文","自然","生活","其他"];
+var RADII=[1,3,5,10];
+
+/* 料理分類 → OSM 標籤（對應表經 Overpass 實測，中壢 10km 內有資料才列入） */
+var FCATS=[
+ {label:"全部",parts:null},
+ {label:"火鍋",cuisine:"hotpot|hot_pot|shabu"},
+ {label:"燒肉",cuisine:"barbecue"},
+ {label:"日式",cuisine:"japanese|sushi|ramen"},
+ {label:"牛排",cuisine:"steak"},
+ {label:"麵食",cuisine:"noodle|dumpling"},
+ {label:"台菜小吃",cuisine:"taiwanese"},
+ {label:"韓式",cuisine:"korean"},
+ {label:"美式",cuisine:"american|burger"},
+ {label:"義式",cuisine:"italian|pizza"},
+ {label:"泰式",cuisine:"thai"},
+ {label:"海鮮",cuisine:"seafood"},
+ {label:"素食",cuisine:"vegetarian|vegan"},
+ {label:"早餐",cuisine:"breakfast|brunch"},
+ {label:"咖啡甜點",parts:["cafe"]},
+ {label:"速食",parts:["fast_food"]}
+];
+var MEAL_FILT={"早餐":"breakfast|brunch","甜點飲料":"coffee_shop|bubble_tea|dessert|cake|donut|ice_cream"};
+/* 遛小孩類型 → OSM 標籤（實測：公園/遊樂場/景點用標籤，親子館/觀光工廠用名稱找） */
+var PCATS=[
+ {label:"公園",q:'nwr["leisure"="park"]["name"]'},
+ {label:"兒童遊樂場",q:'nwr["leisure"="playground"]'},
+ {label:"親子館",q:'nwr["name"~"親子"]'},
+ {label:"室內遊樂場",q:'nwr["name"~"遊樂場|遊戲場|遊戲區"]'},
+ {label:"遊樂園",q:'nwr["tourism"="theme_park"]["name"]'},
+ {label:"觀光工廠",q:'nwr["name"~"觀光工廠"]'},
+ {label:"景點",q:'nwr["tourism"="attraction"]["name"]'}
+];
+var CUISINE_ZH={hotpot:"火鍋",hot_pot:"火鍋",shabu:"涮涮鍋",barbecue:"燒肉・烤肉",japanese:"日本料理",sushi:"壽司",ramen:"拉麵",steak_house:"牛排",steak:"牛排",breakfast:"早餐",brunch:"早午餐",coffee_shop:"咖啡",bubble_tea:"手搖飲",dessert:"甜點",cake:"蛋糕",donut:"甜甜圈",ice_cream:"冰品",taiwanese:"台菜",chinese:"中式",dumplings:"餃子",noodle:"麵食",beef_noodle:"牛肉麵",korean:"韓式",italian:"義式",pizza:"披薩",american:"美式",burger:"漢堡",thai:"泰式",seafood:"海鮮",vegetarian:"素食",vegan:"素食",chicken:"雞肉料理",sandwich:"三明治",vietnamese:"越式",curry:"咖哩",taiwanese_food:"台菜"};
+var AMENITY_ZH={restaurant:"餐廳",fast_food:"速食",cafe:"咖啡館"};
 
 function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function fillCities(sel){CITIES.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;sel.appendChild(o);});}
-function chips(box,items,def){
-  items.forEach(function(t,i){
-    var b=document.createElement("button");b.type="button";b.className="chip"+((def===undefined?i===0:t===def)?" on":"");b.textContent=t;
+function chips(box,items,defLabel){
+  items.forEach(function(t){
+    var label=typeof t==="string"?t:t.label;
+    var b=document.createElement("button");b.type="button";b.className="chip"+(label===defLabel?" on":"");b.textContent=label;
     b.onclick=function(){box.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on");});b.classList.add("on");};
     box.appendChild(b);
   });
 }
 function chipVal(box){var el=box.querySelector(".chip.on");return el?el.textContent:"";}
-function mapsSearch(q,lat,lng){
-  var url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
-  if(lat!=null){url="https://www.google.com/maps/search/"+encodeURIComponent(q)+"/@"+lat+","+lng+",14z";}
-  window.open(url,"_blank");
-}
-function near(btn,kw){
-  if(!navigator.geolocation){alert("這台裝置不支援定位，請改用選縣市搜尋");return;}
-  btn.textContent="定位中…";
-  navigator.geolocation.getCurrentPosition(function(pos){
-    btn.textContent="📍 用我附近找（定位）";
-    mapsSearch(kw,pos.coords.latitude,pos.coords.longitude);
-  },function(){
-    btn.textContent="📍 用我附近找（定位）";
-    alert("沒有取得定位授權，請改用選縣市搜尋");
-  },{timeout:10000});
-}
 function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function haversine(a,b,c,d){var R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t*Math.cos((a+c)/2*t);return R*Math.sqrt(x*x+y*y);}
+function fmtDist(km){return km<1?Math.round(km*1000)+" 公尺":km.toFixed(1)+" 公里";}
+function addrOf(t){
+  if(t["addr:full"])return t["addr:full"];
+  var s=((t["addr:city"]||"")+(t["addr:district"]||"")+(t["addr:street"]||"")+(t["addr:housenumber"]||"")).trim();
+  return s||"";
+}
+function cuisineZh(t){
+  var out=[];
+  (t.cuisine||"").split(";").forEach(function(c){c=c.trim();if(c&&CUISINE_ZH[c]&&out.indexOf(CUISINE_ZH[c])<0)out.push(CUISINE_ZH[c]);});
+  if(!out.length&&AMENITY_ZH[t.amenity])out.push(AMENITY_ZH[t.amenity]);
+  return out.join("、");
+}
+function mapsUrl(it){
+  if(it.lat!=null)return "https://www.google.com/maps/search/"+encodeURIComponent(it.name)+"/@"+it.lat+","+it.lng+",16z";
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.name+" "+(it.addr||""));
+}
+function mapsSearchUrl(q){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);}
 
-/* 口袋名單（餐廳/遊樂共用） */
+/* ── Overpass 查詢（主站失敗自動換備用站） ── */
+var OP_ENDPOINTS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+function overpass(query){
+  var body="data="+encodeURIComponent(query);
+  function tryEp(i){
+    return fetch(OP_ENDPOINTS[i],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      .catch(function(e){if(i+1<OP_ENDPOINTS.length)return tryEp(i+1);throw e;});
+  }
+  return tryEp(0);
+}
+function runQuery(center,radiusM,parts){
+  var inner=parts.map(function(p){return p+"(around:"+radiusM+","+center.lat+","+center.lng+");";}).join("");
+  return overpass("[out:json][timeout:30];("+inner+");out center 3000;").then(function(d){
+    var seen={},out=[];
+    (d.elements||[]).forEach(function(el){
+      var t=el.tags||{};if(!t.name)return;
+      var lat=el.lat!=null?el.lat:(el.center?el.center.lat:null);
+      var lng=el.lon!=null?el.lon:(el.center?el.center.lon:null);
+      if(lat==null)return;
+      var key=el.type+el.id;if(seen[key])return;seen[key]=1;
+      out.push({name:t.name,addr:addrOf(t),lat:lat,lng:lng,cuisine:cuisineZh(t),
+        hours:t.opening_hours||"",phone:t.phone||t["contact:phone"]||"",web:t.website||t["contact:website"]||"",
+        dist:haversine(center.lat,center.lng,lat,lng)});
+    });
+    out.sort(function(a,b){return a.dist-b.dist;});
+    return out;
+  });
+}
+function geocode(city,dist){
+  var q=(city||"")+" "+(dist||"");
+  return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tw&q="+encodeURIComponent(q.trim()))
+    .then(function(r){return r.json();})
+    .then(function(a){
+      if(!a||!a.length)throw new Error("找不到這個地方");
+      var bb=a[0].boundingbox,r=8000;
+      if(bb){var dLat=(+bb[1]-+bb[0])*111320,dLng=(+bb[3]-+bb[2])*100000;r=Math.round(Math.sqrt(dLat*dLat+dLng*dLng)/2*0.6);r=Math.max(4000,Math.min(20000,r));}
+      return {lat:+a[0].lat,lng:+a[0].lon,radius:r};
+    });
+}
+function getPos(){
+  return new Promise(function(res,rej){
+    if(!navigator.geolocation){rej(new Error("這台裝置不支援定位"));return;}
+    navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude});},
+      function(){rej(new Error("沒有取得定位授權"));},{timeout:12000});
+  });
+}
+function drawInto(box,items){
+  if(!items.length){box.textContent="名單是空的，先加幾家再抽！";return;}
+  var n=0,timer=setInterval(function(){
+    box.textContent=items[Math.floor(Math.random()*items.length)];
+    if(++n>12){clearInterval(timer);box.textContent="🎉 就決定是："+items[Math.floor(Math.random()*items.length)];}
+  },70);
+}
+
+/* ── 口袋名單（存真實店家資料；舊版純文字自動轉換） ── */
 function pocket(cfg){
-  var items=load(cfg.key,[]);
+  var raw=load(cfg.key,[]);
+  var items=raw.map(function(x){return typeof x==="string"?{name:x,addr:"",lat:null,lng:null}:x;});
   function render(){
     var ul=$(cfg.list);ul.innerHTML="";
     if(!items.length){ul.innerHTML='<li><span class="nm" style="color:var(--muted)">還沒有口袋名單，先加幾家吧</span></li>';return;}
-    items.forEach(function(name,i){
+    items.forEach(function(it,i){
       var li=document.createElement("li");
-      var nm=document.createElement("span");nm.className="nm";nm.textContent=name;
+      var nm=document.createElement("span");nm.className="nm";nm.textContent=it.name;
+      if(it.addr){var ad=document.createElement("span");ad.className="addr";ad.textContent=it.addr;nm.appendChild(ad);}
       var mp=document.createElement("button");mp.className="maplink";mp.textContent="地圖";
-      mp.onclick=function(){mapsSearch(name);};
+      mp.onclick=function(){window.open(mapsUrl(it),"_blank");};
       var del=document.createElement("button");del.className="del";del.textContent="✕";
       del.onclick=function(){items.splice(i,1);save(cfg.key,items);render();};
       li.appendChild(nm);li.appendChild(mp);li.appendChild(del);ul.appendChild(li);
@@ -224,17 +315,72 @@ function pocket(cfg){
   }
   $(cfg.addbtn).onclick=function(){
     var v=$(cfg.add).value.trim();if(!v)return;
-    items.push(v);save(cfg.key,items);$(cfg.add).value="";render();
+    items.push({name:v,addr:"",lat:null,lng:null});save(cfg.key,items);$(cfg.add).value="";render();
   };
-  $(cfg.draw).onclick=function(){
-    var box=$(cfg.pick);
-    if(!items.length){box.textContent="口袋名單是空的，先加幾家再抽！";return;}
-    var n=0,timer=setInterval(function(){
-      box.textContent=items[Math.floor(Math.random()*items.length)];
-      if(++n>12){clearInterval(timer);box.textContent="🎉 就決定是："+items[Math.floor(Math.random()*items.length)];}
-    },70);
-  };
+  $(cfg.draw).onclick=function(){drawInto($(cfg.pick),items.map(function(x){return x.name;}));};
   render();
+  return {add:function(it){
+    for(var i=0;i<items.length;i++){if(items[i].name===it.name&&items[i].addr===it.addr)return false;}
+    items.push(it);save(cfg.key,items);render();return true;
+  }};
+}
+
+/* ── 搜尋區塊（餐廳/遛小孩共用） ── */
+function qesc(s){return s.replace(/\\/g,"\\\\").replace(/"/g,'\\"');}
+function makeSearch(cfg){
+  function render(list){
+    var box=$(cfg.results);box.innerHTML="";
+    list.slice(0,60).forEach(function(it){
+      var d=document.createElement("div");d.className="rc";
+      var h='<div class="nm">'+esc(it.name)+'</div><div class="meta">';
+      var line1=[];
+      if(it.cuisine)line1.push("<b>"+esc(it.cuisine)+"</b>");
+      line1.push("距離約 <b>"+fmtDist(it.dist)+"</b>");
+      h+=line1.join("・");
+      if(it.addr)h+="<br>📍 "+esc(it.addr);else h+="<br>📍 地址：地圖未提供";
+      if(cfg.showHours)h+="<br>🕐 "+(it.hours?esc(it.hours):"營業時間：地圖未提供");
+      if(it.phone)h+='<br>📞 <a href="tel:'+esc(it.phone.replace(/\s/g,""))+'">'+esc(it.phone)+"</a>";
+      if(it.web)h+='<br>🌐 <a href="'+esc(it.web)+'" target="_blank" rel="noopener">店家網站</a>';
+      h+='</div><div class="acts"><a href="'+mapsUrl(it)+'" target="_blank" rel="noopener">📍 看位置</a></div>';
+      d.innerHTML=h;
+      var btn=document.createElement("button");btn.type="button";btn.textContent="⭐ 加入口袋名單";
+      btn.onclick=function(){
+        if(cfg.pocket.add({name:it.name,addr:it.addr,lat:it.lat,lng:it.lng})){btn.textContent="✓ 已加入";}
+        else{btn.textContent="已在口袋名單";}
+        btn.classList.add("added");
+      };
+      d.querySelector(".acts").appendChild(btn);
+      box.appendChild(d);
+    });
+    var draw=$(cfg.draw2);
+    if(list.length){draw.style.display="";draw.onclick=function(){drawInto($(cfg.pick2),list.slice(0,60).map(function(x){return x.name;}));};}
+    else{draw.style.display="none";}
+  }
+  function fail(st,placeLabel,msg){
+    st.className="status err";
+    st.innerHTML=msg+'<br><a href="'+mapsSearchUrl(placeLabel+" "+cfg.fallbackKw())+'" target="_blank" rel="noopener">改用 Google 地圖搜尋看看 →</a>';
+  }
+  function doSearch(center,radiusM,placeLabel){
+    var st=$(cfg.status);st.className="status";
+    st.innerHTML='<span class="spin">⏳</span> 正在找'+esc(placeLabel)+"的好地方…（查地圖資料，約需幾秒）";
+    $(cfg.results).innerHTML="";$(cfg.draw2).style.display="none";$(cfg.pick2).textContent="";
+    runQuery(center,radiusM,cfg.parts()).then(function(list){
+      if(!list.length){fail(st,placeLabel,"這附近在地圖資料裡找不到符合的，先換個分類或放大範圍試試。");return;}
+      st.textContent="找到 "+list.length+" 個（由近到遠"+(list.length>60?"，顯示最近 60 個":"")+"）：";
+      render(list);
+    }).catch(function(){fail(st,placeLabel,"查詢失敗，可能是網路不穩或地圖伺服器忙碌，請等一下再按一次。");});
+  }
+  $(cfg.nearBtn).onclick=function(){
+    var st=$(cfg.status);st.className="status";st.textContent="定位中…請允許使用位置";
+    getPos().then(function(c){doSearch(c,cfg.radius()*1000,"我附近");})
+    .catch(function(e){st.className="status err";st.textContent=e.message+"，請改用「選縣市」找。";});
+  };
+  $(cfg.searchBtn).onclick=function(){
+    var city=$(cfg.city).value,dist=$(cfg.dist).value.trim();
+    var st=$(cfg.status);st.className="status";st.textContent="正在查 "+city+(dist?" "+dist:"")+" 的位置…";
+    geocode(city,dist).then(function(g){doSearch({lat:g.lat,lng:g.lng},g.radius,city+" "+dist);})
+    .catch(function(){st.className="status err";st.textContent="找不到這個縣市或行政區，請確認打法再試一次。";});
+  };
 }
 
 /* tabs */
@@ -247,20 +393,46 @@ document.querySelectorAll(".tab").forEach(function(t){
 });
 
 /* 食物 */
-fillCities($("f-city"));chips($("f-meal"),MEALS,"晚餐");chips($("f-cat"),FCATS);
-function foodKw(){var kw=$("f-kw").value.trim();return kw||(chipVal($("f-cat"))+" "+chipVal($("f-meal")));}
-$("f-search").onclick=function(){mapsSearch($("f-city").value+" "+foodKw());};
-$("f-near").onclick=function(){near(this,foodKw()+" 餐廳");};
-pocket({key:"family_food_pocket",list:"f-list",add:"f-add",addbtn:"f-addbtn",draw:"f-draw",pick:"f-pick"});
+fillCities($("f-city"));
+chips($("f-meal"),MEALS,"晚餐");
+chips($("f-cat"),FCATS,"全部");
+chips($("f-radius"),RADII.map(function(r){return r+" 公里";}),"10 公里");
+var foodPocket=pocket({key:"family_food_pocket",list:"f-list",add:"f-add",addbtn:"f-addbtn",draw:"f-draw",pick:"f-pick"});
+function foodParts(){
+  var kw=$("f-kw").value.trim();
+  var base='nwr["amenity"~"^(restaurant|fast_food|cafe)$"]';
+  if(kw)return [base+'["name"~"'+qesc(kw)+'",i]'];
+  var cat=null;FCATS.forEach(function(c){if(c.label===chipVal($("f-cat")))cat=c;});
+  if(cat&&cat.parts){
+    if(cat.parts[0]==="cafe")return ['nwr["amenity"="cafe"]','nwr["amenity"~"^(restaurant|fast_food)$"]["cuisine"~"coffee_shop|bubble_tea|dessert|cake|donut|ice_cream",i]'];
+    return ['nwr["amenity"="fast_food"]'];
+  }
+  var cz=cat?cat.cuisine:null;
+  if(!cz){var mf=MEAL_FILT[chipVal($("f-meal"))];if(mf)cz=mf;}
+  return [base+(cz?'["cuisine"~"'+cz+'",i]':'')];
+}
+makeSearch({status:"f-status",results:"f-results",draw2:"f-draw2",pick2:"f-pick2",nearBtn:"f-near",searchBtn:"f-search",
+  city:"f-city",dist:"f-dist",showHours:true,parts:foodParts,pocket:foodPocket,
+  radius:function(){return parseInt(chipVal($("f-radius")),10)||10;},
+  fallbackKw:function(){return $("f-kw").value.trim()||chipVal($("f-cat"))+" 餐廳";}});
 
 /* 遛小孩 */
-fillCities($("p-city"));chips($("p-cat"),PCATS);
-function playKw(){var kw=$("p-kw").value.trim();return kw||chipVal($("p-cat"));}
-$("p-search").onclick=function(){mapsSearch($("p-city").value+" "+playKw());};
-$("p-near").onclick=function(){near(this,playKw());};
-pocket({key:"family_play_pocket",list:"p-list",add:"p-add",addbtn:"p-addbtn",draw:"p-draw",pick:"p-pick"});
+fillCities($("p-city"));
+chips($("p-cat"),PCATS,"公園");
+chips($("p-radius"),RADII.map(function(r){return r+" 公里";}),"10 公里");
+var playPocket=pocket({key:"family_play_pocket",list:"p-list",add:"p-add",addbtn:"p-addbtn",draw:"p-draw",pick:"p-pick"});
+function playParts(){
+  var kw=$("p-kw").value.trim();
+  if(kw)return ['nwr["name"~"'+qesc(kw)+'",i]'];
+  var cat=null;PCATS.forEach(function(c){if(c.label===chipVal($("p-cat")))cat=c;});
+  return [cat?cat.q:PCATS[0].q];
+}
+makeSearch({status:"p-status",results:"p-results",draw2:"p-draw2",pick2:"p-pick2",nearBtn:"p-near",searchBtn:"p-search",
+  city:"p-city",dist:"p-dist",showHours:false,parts:playParts,pocket:playPocket,
+  radius:function(){return parseInt(chipVal($("p-radius")),10)||10;},
+  fallbackKw:function(){return $("p-kw").value.trim()||chipVal($("p-cat"));}});
 
-/* 功課 */
+/* 功課（沿用原邏輯） */
 chips($("h-sub"),SUBS);
 var hw=load("family_homework",[]);
 function renderHw(){
