@@ -94,6 +94,15 @@
   .qask{font-size:27px;font-weight:800;text-align:center;margin-top:10px;line-height:1.5}
   .qask .blank{display:inline-flex;align-items:center;justify-content:center;min-width:60px;height:56px;padding:0 6px;border:4px dashed var(--orange);border-radius:16px;color:var(--orange);vertical-align:middle}
   .qask .blank.fill{border-style:solid;background:#FFF1E4}
+  .wbcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:26px 16px;text-align:center;cursor:pointer;max-width:420px;margin:14px auto 0;box-shadow:0 4px 0 var(--line)}
+  .wbcard:active{transform:scale(.99)}
+  .wbemo{font-size:84px;line-height:1.2}
+  .wbword{font-size:44px;font-weight:800;letter-spacing:1px;margin:6px 0}
+  .wbzh{font-size:40px;font-weight:800;margin:6px 0}
+  .wbword2{font-size:22px;color:var(--muted);font-weight:700;letter-spacing:1px}
+  .wbstat{margin-top:12px;color:var(--muted);font-size:15px}
+  .wbrev{background:#FFE1EC;color:#C2185B;border-radius:999px;padding:2px 10px;font-weight:800}
+  .wbflip{margin-top:10px;color:var(--muted);font-size:14px}
 
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
   .choices.three{grid-template-columns:1fr 1fr 1fr}
@@ -403,6 +412,36 @@
     <div class="pcard"><h3>📝 收進來的題目</h3><ul class="mklist" id="mkList"></ul></div>
   </section>
 
+  <!-- 我的單字本 -->
+  <section class="screen" id="wordbook">
+    <div class="top"><button class="iconbtn" id="wbBack" aria-label="回首頁">🏠</button><div class="ttitle">📖 我的單字本</div><div style="width:46px"></div></div>
+    <div class="pcard"><p id="wbSum" style="margin:0;font-size:17px;line-height:1.6"></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn soft" id="wbFilterAll">全部單字</button>
+        <button class="btn soft" id="wbFilterRev">⭐ 要複習的</button>
+        <button class="btn" id="wbQuizBtn">🎯 單字小測驗</button>
+      </div></div>
+    <div id="wbMain">
+      <div class="wbcard" id="wbCard"></div>
+      <p class="sub" id="wbPos" style="margin:8px 0"></p>
+      <div class="row">
+        <button class="btn soft" id="wbPrev">⬅️ 上一個</button>
+        <button class="btn soft" id="wbFlip">🔄 翻面</button>
+        <button class="btn soft" id="wbNext">下一個 ➡️</button>
+      </div>
+      <p class="sub">點卡片或按「翻面」看中文意思；按 🔊 可以聽發音。</p>
+    </div>
+    <div id="wbQuiz" style="display:none">
+      <div class="pcard" style="text-align:center">
+        <div id="wbQuizQ" style="font-size:24px;font-weight:700;line-height:1.6"></div>
+        <div class="row" style="justify-content:center;margin-top:8px"><button class="btn soft" id="wbQuizSay">🔊 再聽一次</button></div>
+      </div>
+      <div class="choices" id="wbQuizChoices"></div>
+      <p class="sub" id="wbQuizMsg" style="min-height:24px"></p>
+      <div class="row"><button class="btn soft" id="wbQuizNext" style="display:none">下一題 ➡️</button><button class="btn soft" id="wbQuizExit">結束測驗</button></div>
+    </div>
+  </section>
+
   <!-- 徽章 -->
   <section class="screen" id="badges">
     <div class="top"><button class="iconbtn" id="bdBack" aria-label="回首頁">🏠</button><div class="ttitle">🏅 我的徽章</div><div style="width:46px"></div></div>
@@ -673,7 +712,7 @@ function placeHint(a,op,b){     // 二位數：分十位、個位
 const NAMES=['小明','小美','阿寶','妹妹','哥哥','小華'];
 const THINGS=[['顆','蘋果','🍎'],['隻','小鳥','🐦'],['顆','糖果','🍬'],['朵','花','🌸'],['個','氣球','🎈'],['張','貼紙','⭐']];
 
-function makeQRaw(kind){
+function makeQRaw(kind, srcHint){
   if(/^k\d/.test(kind)) return gen(kind);
   if(/^sci_/.test(kind)) return genSci(kind);
   if(/^(zh|en)_/.test(kind)) return genEnUS(kind)||genLang(kind);
@@ -747,7 +786,8 @@ function makeQRaw(kind){
     }
 
     /* ---- 排位（排隊順序） ---- */
-    case 'queue': return queueQ();
+    case 'queue': { const slot = (srcHint && srcHint.qslot!=null) ? srcHint.qslot : queueTakeSlot();
+      const qq=queueQ(slot); if(slot!=null) qq.qslot=slot; return qq; }
 
     /* ---- 九九乘法 ---- */
     case 'mulmix': { const a=rnd(2,9), b=rnd(1,9); return mulQ(a,b,'c'); }
@@ -787,19 +827,34 @@ function queueHTML(people, perRow, target){
   }
   return h+'</div>';
 }
-function queueQ(){
-  const adv = Math.random()<.5;                 // 進階：兩三排接著排，總人數 12～30
+let QSLOT=null;   // 排位關卡在本輪的題號（0 起算）：start() 進入排位關卡時重設、回首頁時清除；不在關卡中為 null
+function queueTakeSlot(){
+  if(QSLOT==null) return null;
+  if(!S || !S.level || S.level.id!=='queue' || S.preset) return null;
+  return QSLOT++;
+}
+function queueQ(slot){
+  const advRoll = Math.random()<.5;             // 第一抽固定保留：沒有題號時（舊錯題重現）照舊版規則，種子可重現
+  const adv = slot!=null ? slot>=2 : advRoll;   // 本輪第 1、2 題（slot 0、1）入門；第 3 題起進階
   let total, perRow;
-  if(adv){ const rows=pick([2,3]); perRow=rnd(6,10); total=rnd(Math.max(12,perRow*(rows-1)+2), Math.min(30,perRow*rows)); }
+  if(adv && slot!=null){                        // 新版進階：2～3 排接著排，總人數 16～30（比照考卷 30 人排隊題）
+    const rows=pick([2,3]);
+    if(rows===2){ perRow=rnd(8,10); total=rnd(16, Math.min(30,perRow*2)); }
+    else { perRow=rnd(6,10); total=rnd(Math.max(16,perRow*2+2), Math.min(30,perRow*3)); }
+  }
+  else if(adv){ const rows=pick([2,3]); perRow=rnd(6,10); total=rnd(Math.max(12,perRow*(rows-1)+2), Math.min(30,perRow*rows)); }
   else { total=rnd(5,10); perRow=total; }
   const names=shuffle(QNAMES).slice(0,total);
   const faces=shuffle(QFACES);
   const people=names.map((name,i)=>({name, face:faces[i%faces.length]}));
-  const ti=rnd(0,total-1);                       // 被問到的人（0 起算）
+  let ti;                                        // 被問到的人（0 起算）
+  if(adv && slot!=null && Math.random()<.6) ti=rnd(perRow,total-1);   // 進階題多問後面排的人，要跨排數
+  else ti=rnd(0,total-1);
   const me=people[ti], pos=ti+1;                 // pos＝從前面數第幾個
   const front=ti, back=total-pos;                // 前面人數、後面人數
   const rowsBefore=Math.floor(ti/perRow), colOf=ti%perRow+1;
-  let type=pick(adv?['pos','front','next']:['pos','front','back','who','fromback']);
+  let type = (adv && slot!=null) ? pick(['pos','pos','front','front','next','fromback'])
+           : pick(adv?['pos','front','next']:['pos','front','back','who','fromback']);
   if((type==='who'||type==='next') && ti>=total-1) type='pos';
   const pic=queueHTML(people, perRow, ti);
   const advCount = rowsBefore===0
@@ -866,6 +921,7 @@ function start(level, daily){
   ORDER=[];
   S={level, i:0, score:0, streak:0, firstTry:0, wrong:[], q:null, tried:false, extra:0, queue:[], order:[],
      total: daily?daily.list.length:10, daily:(daily&&daily.daily)?daily:null, preset:daily||null, hints:0, t0:Date.now()};
+  QSLOT = (level && level.id==='queue' && !daily) ? 0 : null;   // 排位關卡：重新計算本輪題號
   $('qt').textContent=S.total;
   $('lvname').textContent=level.ico+' '+level.name;
   show('game'); next();
@@ -1462,6 +1518,13 @@ const EW=[['apple','🍎'],['banana','🍌'],['grapes','🍇'],['orange','🍊']
   ['bus','🚌'],['bike','🚲'],['train','🚆'],['ball','⚽'],['book','📖'],['pencil','✏️'],['bag','🎒'],['hat','🎩'],['shoe','👟'],
   ['house','🏠'],['bed','🛏️'],['cup','☕'],['clock','⏰'],['hand','✋'],['ear','👂'],['nose','👃'],['umbrella','☂️'],['kite','🪁'],
   ['juice','🧃'],['pizza','🍕'],['robot','🤖'],['zebra','🦓'],['violin','🎻'],['queen','👸']];
+/* EW 的中文意思（和上面 EW 同一個單字、同一份清單，給「我的單字本」翻面看中文用） */
+const EW_ZH={apple:'蘋果',banana:'香蕉',grapes:'葡萄',orange:'橘子',milk:'牛奶',bread:'麵包',egg:'蛋',cake:'蛋糕',
+  dog:'狗',cat:'貓',bird:'鳥',fish:'魚',rabbit:'兔子',bear:'熊',lion:'獅子',pig:'豬',cow:'牛',
+  duck:'鴨子',frog:'青蛙',monkey:'猴子',sun:'太陽',moon:'月亮',star:'星星',tree:'樹',flower:'花',car:'車子',
+  bus:'公車',bike:'腳踏車',train:'火車',ball:'球',book:'書',pencil:'鉛筆',bag:'書包',hat:'帽子',shoe:'鞋子',
+  house:'房子',bed:'床',cup:'杯子',clock:'時鐘',hand:'手',ear:'耳朵',nose:'鼻子',umbrella:'雨傘',kite:'風箏',
+  juice:'果汁',pizza:'披薩',robot:'機器人',zebra:'斑馬',violin:'小提琴',queen:'皇后'};
 const E_GRAM=[['I ___ a student.','am',['is','are']],['She ___ a red bag.','has',['have','having']],['They ___ playing soccer.','are',['is','am']],
   ['There ___ three apples on the table.','are',['is','am']],['He ___ to school every day.','goes',['go','going']],['I ___ breakfast at seven.','eat',['eats','eating']],
   ['We ___ happy yesterday.','were',['was','are']],['Tom ___ his homework last night.','did',['does','do']],['Can you ___ fast?','run',['runs','running']],
@@ -1552,14 +1615,14 @@ function genLang(kind){
   /* ---- 英文 ---- */
   case 'en_listen': { const w=pick(EW), others=shuffle(EW.filter(x=>x!==w)).slice(0,3);
     return {html:'<div class="pz">👂</div><div class="muted">Listen and choose. 按右上角 🔊 再聽一次</div>', story:'聽一聽，選出聽到的東西：',
-      ans:w[1], choices:shuffle([w[1],...others.map(x=>x[1])]), text:`Listen: ${w[0]}`, say:{text:w[0],lang:'en-US'}, autoSay:true,
+      ans:w[1], choices:shuffle([w[1],...others.map(x=>x[1])]), text:`Listen: ${w[0]}`, say:{text:w[0],lang:'en-US'}, autoSay:true, word:w[0],
       hint:()=>tx(`再聽一次。答案的英文是「${w[0]}」。`)}; }
   case 'en_pic': { const w=pick(EW), others=shuffle(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[0]);
     return {html:`<div class="pz" style="font-size:80px">${w[1]}</div>`, story:'What is it? 選出正確的英文：', ans:w[0], choices:shuffle([w[0],...others]),
-      text:`${w[1]} = ?`, say:{text:w[0],lang:'en-US'}, hint:()=>tx('按 🔊 聽聽看它的英文怎麼唸，再找開頭字母一樣的。')}; }
+      text:`${w[1]} = ?`, say:{text:w[0],lang:'en-US'}, word:w[0], hint:()=>tx('按 🔊 聽聽看它的英文怎麼唸，再找開頭字母一樣的。')}; }
   case 'en_phonics': { const w=pick(EW), L=w[0][0].toUpperCase(), others=shuffle(EW.filter(x=>x[0][0]!==w[0][0])).slice(0,3).map(x=>x[0]);
     return {html:`<div class="pz" style="font-size:80px">${L}${L.toLowerCase()}</div>`, story:`Which word starts with ${L}?`, ans:w[0], choices:shuffle([w[0],...others]),
-      text:`Starts with ${L}`, say:{text:`${L}. ${w[0]}`,lang:'en-US'}, hint:()=>tx(`找第一個字母是「${L.toLowerCase()}」的單字。`)}; }
+      text:`Starts with ${L}`, say:{text:`${L}. ${w[0]}`,lang:'en-US'}, word:w[0], hint:()=>tx(`找第一個字母是「${L.toLowerCase()}」的單字。`)}; }
   case 'en_dialog': { const [qq,a,w]=pick(E_DIALOG);
     return {html:`<div class="bubble">💬 ${qq}</div>`, story:'Choose the best answer. 選出最適合的回答：', ans:a, choices:shuffle([a,...w]), text:`"${qq}" → ?`,
       say:{text:qq,lang:'en-US'}, hint:()=>tx('想想對方在問什麼：問名字、年紀、時間、天氣，還是在道謝？')}; }
@@ -2251,6 +2314,7 @@ async function initCloud(){
   const s=await dget('settings/main'); if(s) SET={...SET,...s}; SET.grade=normGrade(SET.grade);
   const st=await dget('kv/stats'); if(st) STATS=Object.assign(STATS,st);
   const mk=await dget('kv/mistakes'); if(mk&&mk.items) MIST=mk;
+  const wbk=await dget('kv/wordbook'); if(wbk&&wbk.words) WB=wbk;
   renderHome();
   todayRec = await dget('daily/'+todayStr());
   renderDaily();
@@ -2432,6 +2496,7 @@ function drawExtra(){
   const nb=Object.keys(STATS.badges||{}).length, due=dueItems().length;
   $('parExtra').innerHTML=`<h3>📊 學習狀況</h3>
     <p>📕 錯題本：今天待複習 <b>${due}</b> 題／共 <b>${MIST.items.length}</b> 題（已訂正畢業 ${STATS.mastered||0} 題）</p>
+    <p>📖 英文單字本：已收集 <b>${wbCollected().length}</b> / ${EW.length} 字，還有 <b>${wbReviewWords().length}</b> 字要複習</p>
     <p>🏅 徽章 <b>${nb}</b> 個・🥕 累積答對 <b>${STATS.carrots||0}</b> 題・目前每日任務：${dailyMode()==='up'?'📈 加挑戰題':dailyMode()==='down'?'🌱 多複習':'一般'}</p>
     ${weak.length?'<p><b>⚠️ 比較需要加強的單元</b>（一次答對率）</p><ul>'+weak.map(([k,p])=>`<li>${lvName(k)}：${Math.round(p*100)}%</li>`).join('')+'</ul>':'<p class="muted">練習幾天之後，這裡會列出比較需要加強的單元。</p>'}`;
 }
@@ -2608,6 +2673,7 @@ function makeQ(kind){
   const seed=Math.floor(Math.random()*2147483647);
   const q=withSeed(seed,()=>makeQRaw(kind));
   q.src={t:'q',kind,seed};
+  if(q.qslot!=null) q.src.qslot=q.qslot;   // 排位題記住本輪題號，錯題本重現時用同一個難度
   return q;
 }
 function puzzle(kind,g){
@@ -2619,7 +2685,7 @@ function puzzle(kind,g){
 function regen(src){
   ORDER=[];
   if(src.t==='rd') return rdQ(src.id,src.qi);
-  return withSeed(src.seed, ()=> src.t==='pz' ? puzzleRaw(src.kind,src.g) : makeQRaw(src.kind));
+  return withSeed(src.seed, ()=> src.t==='pz' ? puzzleRaw(src.kind,src.g) : makeQRaw(src.kind, src));
 }
 function lvName(id){
   if(UNIT_NAME[id]) return UNIT_NAME[id];
@@ -2636,7 +2702,7 @@ function setBest(id,stars){ if(stars>getBest(id)){ store.set('best_'+id,stars); 
 let saveTimer=null;
 function saveAll(){ store.set('db:kv/stats',STATS); store.set('db:kv/mistakes',MIST);
   clearTimeout(saveTimer); saveTimer=setTimeout(async()=>{ await dset('kv/stats',STATS); await dset('kv/mistakes',MIST); }, 400); }
-function track(q, ok){ const k=q.src&&q.src.kind; if(!k||k==='review') return; const u=STATS.units[k]||(STATS.units[k]={r:0,w:0}); ok?u.r++:u.w++; const t=todayCount(), sj=subjOf(k); if(sj!=='read') t[sj]=(t[sj]||0)+1; trackLogic(q,ok); }
+function track(q, ok){ const k=q.src&&q.src.kind; if(!k||k==='review') return; const u=STATS.units[k]||(STATS.units[k]={r:0,w:0}); ok?u.r++:u.w++; const t=todayCount(), sj=subjOf(k); if(sj!=='read') t[sj]=(t[sj]||0)+1; trackLogic(q,ok); if(q.word) wbRecord(q.word, ok); }
 function addMistake(q,pickv){
   if(!q.src) return;
   const text=qText(q);
@@ -2721,6 +2787,131 @@ $('mkGo').onclick=()=>{
   const list=items.map(m=>{ const q=regen(m.src); q.src=m.src; q.mid=m.id; return q; });
   start({id:'review',ico:'📕',name:'錯題本複習'}, {list, labels:list.map((q,i)=>`📕 錯題本複習 ${i+1}/${list.length}`), daily:false});
 };
+
+/* ================= 我的單字本（英文） ================= */
+/* 資料來源：EW 單字表（en_listen／en_pic／en_phonics 出題時會在 q.word 標記是哪個字，track() 順手收進來） */
+/* 存檔：WB.words[word] = {s:答過次數, r:第一次就答對, w:第一次答錯, rev:要複習}；key 用 db:kv/wordbook，跟 stats/mistakes 同一套 */
+let WB = store.get('db:kv/wordbook') || {words:{}};
+if(!WB.words) WB={words:{}};
+let wbTimer=null;
+function wbSave(){ store.set('db:kv/wordbook',WB); clearTimeout(wbTimer); wbTimer=setTimeout(()=>{ dset('kv/wordbook',WB); },400); }
+function wbRecord(word, ok){
+  if(!EW.some(e=>e[0]===word)) return;
+  const e=WB.words[word]||(WB.words[word]={s:0,r:0,w:0,rev:false});
+  e.s++; if(ok) e.r++; else { e.w++; e.rev=true; }
+  wbSave();
+}
+const wbEntry = w => EW.find(e=>e[0]===w);
+const wbCollected = () => Object.keys(WB.words);
+const wbReviewWords = () => wbCollected().filter(w=>WB.words[w].rev);
+function wbSummaryText(){
+  const n=wbCollected().length, rev=wbReviewWords().length;
+  return n ? `已收集 ${n} 個單字${rev?`，${rev} 個要複習`:''}` : '玩英文關卡，答過的單字會自動收進來';
+}
+let wbFilter='all', wbIdx=0, wbFlipped=false, WBVIEW=[];
+function wbList(){ const idx=w=>EW.findIndex(e=>e[0]===w);
+  return wbCollected().filter(w=>wbFilter!=='review'||WB.words[w].rev).sort((a,b)=>idx(a)-idx(b)); }
+function openWordbook(){
+  wbFilter='all'; wbIdx=0; wbFlipped=false; WBQ=null;
+  $('wbQuiz').style.display='none'; $('wbMain').style.display='';
+  wbRender(); show('wordbook');
+}
+function wbRender(){
+  WBVIEW=wbList();
+  if(wbIdx>=WBVIEW.length) wbIdx=Math.max(0,WBVIEW.length-1);
+  const n=wbCollected().length, rev=wbReviewWords().length;
+  $('wbSum').innerHTML = n
+    ? `已經收集 <b>${n}</b> / ${EW.length} 個單字，還有 <b>${rev}</b> 個標了「⭐ 要複習」。<br><span class="muted">在英文關卡答過的單字會自動收進來；答錯過的會標 ⭐，用小測驗答對就可以把 ⭐ 拿掉。</span>`
+    : '還沒有收集到單字。<br><span class="muted">先去玩英文關卡（🔤 聽音選圖、看圖選字），答過的單字會自動收進來！</span>';
+  $('wbFilterAll').className = wbFilter==='all' ? 'btn' : 'btn soft';
+  $('wbFilterRev').className = wbFilter==='review' ? 'btn' : 'btn soft';
+  $('wbQuizBtn').style.display = n ? '' : 'none';
+  const card=$('wbCard');
+  if(!WBVIEW.length){
+    card.innerHTML = wbFilter==='review' && n
+      ? '<div class="wbemo">🎉</div><div class="wbzh">沒有要複習的字</div><div class="wbflip">答錯過的單字會出現在這裡</div>'
+      : '<div class="wbemo">📖</div><div class="wbzh">單字本是空的</div><div class="wbflip">去玩英文關卡，單字會自己跑進來</div>';
+    $('wbPos').textContent=''; return;
+  }
+  const w=WBVIEW[wbIdx], e=wbEntry(w), rec=WB.words[w];
+  $('wbPos').textContent=`第 ${wbIdx+1} / ${WBVIEW.length} 個`;
+  card.innerHTML = wbFlipped
+    ? `<div class="wbemo" style="font-size:44px">${e[1]}</div><div class="wbzh">${EW_ZH[w]||''}</div><div class="wbword2">${w}</div>
+       <button class="btn soft wbSay">🔊 唸給我聽</button><div class="wbflip">👆 點我翻回去</div>`
+    : `<div class="wbemo">${e[1]}</div><div class="wbword">${w}</div>
+       <button class="btn soft wbSay">🔊 唸給我聽</button>
+       <div class="wbstat">${rec.rev?'<span class="wbrev">⭐ 要複習</span> ':''}答對 ${rec.r} 次・答錯 ${rec.w} 次</div>
+       <div class="wbflip">👆 點我翻面看中文</div>`;
+  const sayBtn=card.querySelector('.wbSay');
+  if(sayBtn) sayBtn.onclick=ev=>{ ev.stopPropagation(); speakLang(w,'en-US'); };
+}
+$('wbCard').onclick=()=>{ if(!WBVIEW.length) return; wbFlipped=!wbFlipped; wbRender(); };
+$('wbFlip').onclick=()=>{ if(!WBVIEW.length) return; wbFlipped=!wbFlipped; wbRender(); };
+$('wbPrev').onclick=()=>{ if(!WBVIEW.length) return; wbIdx=(wbIdx-1+WBVIEW.length)%WBVIEW.length; wbFlipped=false; wbRender(); };
+$('wbNext').onclick=()=>{ if(!WBVIEW.length) return; wbIdx=(wbIdx+1)%WBVIEW.length; wbFlipped=false; wbRender(); };
+$('wbFilterAll').onclick=()=>{ wbFilter='all'; wbIdx=0; wbFlipped=false; wbRender(); };
+$('wbFilterRev').onclick=()=>{ wbFilter='review'; wbIdx=0; wbFlipped=false; wbRender(); };
+$('wbBack').onclick=()=>show('home');
+
+/* ---------- 單字小測驗 ---------- */
+let WBQ=null;
+function wbQuizStart(){
+  if(!wbCollected().length){ toast('先去玩英文關卡，收集單字後再來測驗'); return; }
+  $('wbMain').style.display='none'; $('wbQuiz').style.display='';
+  WBQ={n:0, right:0, lock:false, word:null, ans:null, type:'zh'};
+  wbQuizNext();
+}
+function wbQuizNext(){
+  const rev=wbReviewWords(), all=wbCollected();
+  const pool = (rev.length && (WBQ.n%2===1 || Math.random()<.6)) ? rev : all;   // 多抽要複習的字
+  const w=pick(pool), e=wbEntry(w);
+  WBQ.word=w; WBQ.lock=false; WBQ.type = WBQ.n%2===0 ? 'zh' : 'listen';
+  $('wbQuizNext').style.display='none'; $('wbQuizMsg').textContent='';
+  const box=$('wbQuizChoices'); box.innerHTML='';
+  if(WBQ.type==='zh'){           // 看英文（＋圖）選中文
+    WBQ.ans=EW_ZH[w];
+    $('wbQuizQ').innerHTML=`<div style="font-size:56px">${e[1]}</div><div style="font-size:36px">${w}</div><div class="muted" style="font-size:17px">這個單字是什麼意思？</div>`;
+    const others=shuffle(EW.filter(x=>x[0]!==w)).slice(0,3).map(x=>EW_ZH[x[0]]);
+    shuffle([WBQ.ans,...others]).forEach(v=>{
+      const b=document.createElement('button'); b.className='ch txt'; b.textContent=v;
+      b.onclick=()=>wbQuizAnswer(b,v); box.appendChild(b);
+    });
+  } else {                        // 聽發音選英文
+    WBQ.ans=w;
+    $('wbQuizQ').innerHTML=`<div style="font-size:56px">👂</div><div class="muted" style="font-size:17px">聽一聽，選出你聽到的單字</div>`;
+    const others=shuffle(EW.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[0]);
+    shuffle([w,...others]).forEach(v=>{
+      const b=document.createElement('button'); b.className='ch txt'; b.textContent=v;
+      b.onclick=()=>wbQuizAnswer(b,v); box.appendChild(b);
+    });
+    setTimeout(()=>{ if(WBQ&&WBQ.word===w) speakLang(w,'en-US'); },350);
+  }
+}
+function wbQuizAnswer(btn, v){
+  if(!WBQ || WBQ.lock) return;
+  WBQ.lock=true;
+  const e=WB.words[WBQ.word]||(WB.words[WBQ.word]={s:0,r:0,w:0,rev:false});
+  document.querySelectorAll('#wbQuizChoices .ch').forEach(b=>b.disabled=true);
+  if(v===WBQ.ans){
+    btn.classList.add('ok'); beep('ok'); WBQ.right++;
+    if(e.rev){ e.rev=false; $('wbQuizMsg').innerHTML=`答對了！🎉「${WBQ.word}」的 ⭐ 要複習拿掉了！`; }
+    else $('wbQuizMsg').innerHTML='答對了！🎉';
+  } else {
+    btn.classList.add('no'); beep('no'); e.rev=true;
+    document.querySelectorAll('#wbQuizChoices .ch').forEach(b=>{ if(b.textContent===String(WBQ.ans)) b.classList.add('ok'); });
+    $('wbQuizMsg').innerHTML=`再記一下：「${WBQ.word}」是「${EW_ZH[WBQ.word]||''}」，先留在 ⭐ 要複習裡。`;
+  }
+  wbSave(); wbRenderSumOnly();
+  $('wbQuizNext').style.display='';
+}
+function wbRenderSumOnly(){   // 測驗中只更新上方統計，不重畫卡片區
+  const n=wbCollected().length, rev=wbReviewWords().length;
+  $('wbSum').innerHTML=`已經收集 <b>${n}</b> / ${EW.length} 個單字，還有 <b>${rev}</b> 個標了「⭐ 要複習」。<br><span class="muted">在英文關卡答過的單字會自動收進來；答錯過的會標 ⭐，用小測驗答對就可以把 ⭐ 拿掉。</span>`;
+}
+$('wbQuizBtn').onclick=wbQuizStart;
+$('wbQuizSay').onclick=()=>{ if(WBQ&&WBQ.word) speakLang(WBQ.word,'en-US'); };
+$('wbQuizNext').onclick=()=>{ if(!WBQ) return; WBQ.n++; wbQuizNext(); };
+$('wbQuizExit').onclick=()=>{ WBQ=null; $('wbQuiz').style.display='none'; $('wbMain').style.display=''; wbFlipped=false; wbRender(); };
 
 /* ================= A4 練習單 ================= */
 let PR={book:'1a', unit:'', n:24, vert:true, ans:false, qs:[]};
@@ -2896,6 +3087,10 @@ function setSubject(s){
 document.querySelectorAll('#subj button').forEach(b=>b.onclick=()=>setSubject(b.dataset.s));
 function renderHome(){
   renderBooks(); renderLangGroup('g5',ZH_UNITS); renderLangGroup('g6',EN_UNITS); renderLangGroup('g7',SCI_UNITS); renderReadGroup(); renderToday();
+  { const t=document.createElement('div'); t.className='gtitle'; t.textContent='📚 複習小幫手'; $('g6').appendChild(t);
+    const b=document.createElement('button'); b.className='lv';
+    b.innerHTML=`<div class="ico">📖</div><div><b>我的單字本</b><span>${wbSummaryText()}</span></div><div class="best">${wbReviewWords().length?'⭐':''}</div>`;
+    b.onclick=openWordbook; $('g6').appendChild(b); }
   const due=dueItems().length; $('qkMist').innerHTML=`📕 錯題本${due?` <b>${due}</b>`:''}`;
   $('qkBadge').innerHTML=`🏅 徽章 ${Object.keys(STATS.badges||{}).length}`;
   $('g0').innerHTML=''; G0.forEach(l=>$('g0').appendChild(lvBtn(l)));
@@ -2918,6 +3113,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 });
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  if(id==='home') QSLOT=null;   // 離開關卡回首頁，排位題號作廢（避免其他流程誤用）
   if(id!=='game') clearInterval(tick);
   if(id==='home'){ renderHome(); renderDaily(); }
   window.scrollTo(0,0);
