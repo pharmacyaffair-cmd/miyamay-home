@@ -1005,6 +1005,7 @@ function next(){
   if(S.preset) S.q=S.preset.list[S.i];
   else if(k>=0){ S.q=S.queue[k].q; S.queue.splice(k,1); } else S.q=makeQ(S.level.id);
   S.tried=false;
+  S.qT0=Date.now(); S.qTimed=false;   // 本題計時開始（給家長看的「想最久的題目」用）
   const q=S.q;
   const eq=$('eq');
   if(q.html || !q.tokens){ eq.className='eq puzzle'; eq.innerHTML=q.html || '<span class="blank" id="blank">?</span>'; }
@@ -1061,6 +1062,7 @@ function qText(q){
 }
 function answer(btn,v){
   const q=S.q;
+  if(!S.qTimed){ S.qTimed=true; if(S.qT0){ const sec=Math.round((Date.now()-S.qT0)/1000); if(sec>30) logSlow(sec, v===q.ans); } }
   if(v===q.ans){
     btn.classList.add('ok'); beep('ok');
     document.querySelectorAll('.ch').forEach(b=>b.disabled=true);
@@ -2383,6 +2385,7 @@ async function initCloud(){
   const st=await dget('kv/stats'); if(st) STATS=Object.assign(STATS,st);
   const mk=await dget('kv/mistakes'); if(mk&&mk.items) MIST=mk;
   const wbk=await dget('kv/wordbook'); if(wbk&&wbk.words) WB=wbk;
+  const sq=await dget('kv/slowq'); if(sq&&Array.isArray(sq.items)) SLOWQ=sq;
   renderHome();
   todayRec = await dget('daily/'+todayStr());
   renderDaily();
@@ -2577,11 +2580,18 @@ function drawOverview(){
   const lastHTML=last5.length
     ? '<ul>'+last5.map(({d,r})=>{ const pp=d.split('-'); return '<li>'+(+pp[1])+'/'+(+pp[2])+' '+(r.at||'')+'　'+(r.sj?r.sj+'・':'')+r.lv+'：共 '+r.total+' 題，第一次答對 '+r.first+' 題</li>'; }).join('')+'</ul>'
     : '<p class="muted">還沒有完成的練習紀錄（完成一輪 10 題就會記在這裡）。</p>';
+  const slows=(SLOWQ.items||[]).slice(-10).reverse();
+  const secTxt=s=> s>=60 ? Math.floor(s/60)+' 分'+(s%60?' '+s%60+' 秒':'') : s+' 秒';
+  const slowHTML=slows.length
+    ? '<ul>'+slows.map(it=>{ const d=new Date(it.at); const ds=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+        return '<li>'+ds+'　'+(it.sj?zyEsc(it.sj)+'・':'')+zyEsc(it.lv)+'<br>「'+zyEsc(it.text)+'」<br>想了 <b>'+secTxt(it.sec)+'</b>，'+(it.ok?'最後答對 ✅':'答錯了 ❌')+'</li>'; }).join('')+'</ul>'
+    : '<p class="muted">目前沒有卡很久的題目（想超過 30 秒的題目會記在這裡）。</p>';
   el.innerHTML='<h3>👀 總覽：有沒有練習、程度在哪</h3>'
     + todayHTML
     + '<p style="margin:4px 0">📅 本週（最近 7 天）練習了 <b>'+wk+'</b> 天</p>'
     + '<h3 style="margin-top:14px">📚 各科進度</h3>'+subjHTML
     + '<h3 style="margin-top:14px">🕐 最近 5 次練習</h3>'+lastHTML
+    + '<h3 style="margin-top:14px">⏳ 想最久的題目</h3>'+slowHTML
     + '<p style="margin:4px 0">📕 錯題本還有 <b>'+MIST.items.length+'</b> 題沒訂正・📖 單字本已收集 <b>'+wbCollected().length+'</b> 字</p>';
 }
 function drawDetail(){
@@ -2903,6 +2913,25 @@ $('mkGo').onclick=()=>{
   const list=items.map(m=>{ const q=regen(m.src); q.src=m.src; q.mid=m.id; return q; });
   start({id:'review',ico:'📕',name:'錯題本複習'}, {list, labels:list.map((q,i)=>`📕 錯題本複習 ${i+1}/${list.length}`), daily:false});
 };
+
+/* ================= 想最久的題目（給家長看小孩卡在哪） ================= */
+/* 每題從出現到第一次按下答案計時；超過 30 秒就記一筆（純文字題目、秒數、對錯），最多留最近 50 筆 */
+/* 存檔 key：db:kv/slowq，跟 wordbook 同一套（本機＋雲端同步） */
+let SLOWQ = store.get('db:kv/slowq') || {items:[]};
+if(!Array.isArray(SLOWQ.items)) SLOWQ={items:[]};
+let slowTimer=null;
+function slowSave(){ store.set('db:kv/slowq',SLOWQ); clearTimeout(slowTimer); slowTimer=setTimeout(()=>{ dset('kv/slowq',SLOWQ); },400); }
+function slowQText(q){
+  try{ let t=qText(q); if(q.story) t=q.story+' '+t; return String(t).slice(0,120); }catch(e){}
+  if(q.html) return q.html.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().slice(0,120);
+  return String(q.text||'').slice(0,120);
+}
+function logSlow(sec, ok){
+  if(!S || !S.q) return;
+  SLOWQ.items.push({at:Date.now(), sj:subjNameOf(S.level), lv:(S.level&&S.level.name)||'', text:slowQText(S.q), sec, ok:!!ok});
+  if(SLOWQ.items.length>50) SLOWQ.items=SLOWQ.items.slice(-50);
+  slowSave();
+}
 
 /* ================= 我的單字本（英文） ================= */
 /* 資料來源：EW 單字表（en_listen／en_pic／en_phonics 出題時會在 q.word 標記是哪個字，track() 順手收進來） */
