@@ -3377,6 +3377,23 @@ function askUpgrade(p, idx, cost){
     $('btnPass').onclick = function(){ setActions({}); res(false); };
   });
 }
+function ask(msg, yesLabel, noLabel){
+  return new Promise(function(res){
+    say(msg);
+    setActions({ buy: true, buyLabel: yesLabel, pass: true, passLabel: noLabel });
+    var done = false;
+    function finish(v){
+      if(done) return;
+      done = true;
+      $('btnBuy').onclick = null;
+      $('btnPass').onclick = null;
+      setActions({});
+      res(v);
+    }
+    $('btnBuy').onclick = function(){ finish(true); };
+    $('btnPass').onclick = function(){ finish(false); };
+  });
+}
 
 async function doTurn(p){
   S.busy = true;
