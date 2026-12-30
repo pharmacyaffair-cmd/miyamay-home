@@ -109,6 +109,15 @@
   .kwn{background:#FFE082;border-radius:8px;padding:0 4px;font-weight:900}
   .kww{color:#C9403D;font-weight:900;text-decoration:underline wavy #F0605D 2px;text-underline-offset:4px}
   .cluehl{background:#FFF59D;border-radius:8px;padding:1px 6px;font-weight:800}
+  .eqpick{display:block;width:100%;margin:8px auto;max-width:420px;font-size:24px;font-weight:800;padding:12px 10px;border-radius:14px;border:3px solid var(--line);background:#FFFCF6;cursor:pointer}
+  .eqpick.no{border-color:#E0655F;background:#FDECEA;color:#B03A36}
+  .eqmsg{display:none;margin-top:10px;font-size:19px;font-weight:700;line-height:1.6;color:#B03A36;background:#FDECEA;border-radius:12px;padding:10px 12px;text-align:center}
+  .msgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px auto;max-width:460px}
+  .msel{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;padding:10px 4px;font-size:40px;border-radius:16px;border:3px solid var(--line);background:#FFFCF6;cursor:pointer}
+  .msel span{font-size:17px;font-weight:700}
+  .msel.sel{border-color:#E75480;background:#FFE9F2;box-shadow:0 0 0 3px #F5A9C4}
+  .msel.bad{border-color:#E0655F;background:#FDECEA}
+  .msmsg{min-height:26px;font-size:18px;font-weight:700;color:#B03A36;text-align:center;margin-top:8px}
   .wbcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:26px 16px;text-align:center;cursor:pointer;max-width:420px;margin:14px auto 0;box-shadow:0 4px 0 var(--line)}
   .wbcard:active{transform:scale(.99)}
   .wbemo{font-size:84px;line-height:1.2}
@@ -627,7 +636,9 @@ const G0 = [
   {id:'blank', ico:'🧩', name:'找出不見的數', desc:'例如 □ − 3 = 5'},
   {id:'story', ico:'📖', name:'生活應用題', desc:'讀故事、算算看'},
   {id:'wordstep', ico:'🔍', name:'看懂題目', desc:'唸題目、圈重點、看圖算'},
-  {id:'queue', ico:'🍦', name:'排位（排隊順序）', desc:'排隊第幾個、前面有幾個人'}
+  {id:'queue', ico:'🍦', name:'排位（排隊順序）', desc:'排隊第幾個、前面有幾個人'},
+  {id:'subthink', ico:'🧠', name:'減法想清楚', desc:'先選對的算式，再算還剩幾個'},
+  {id:'shapes', ico:'🔷', name:'數形狀', desc:'數一數圖裡有幾個形狀、找出像某形狀的東西'}
 ];
 const G1 = [
   {id:'chain', ico:'🔗', name:'連加連減', desc:'例如 6 + 5 − 3'},
@@ -664,6 +675,7 @@ const ZY_MAP={"一":"ㄧ","七":"ㄑㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"
 const ZY_WORDS={"數一數":["ㄕㄨˇ", "ㄧ", "ㄕㄨˇ"],"數數看":["ㄕㄨˇ", "ㄕㄨˇ", "ㄎㄢˋ"],"從後面數":["ㄘㄨㄥˊ", "ㄏㄡˋ", "ㄇㄧㄢˋ", "ㄕㄨˇ"],"從前面數":["ㄘㄨㄥˊ", "ㄑㄧㄢˊ", "ㄇㄧㄢˋ", "ㄕㄨˇ"],"數到":["ㄕㄨˇ", "ㄉㄠˋ"],"數完":["ㄕㄨˇ", "ㄨㄢˊ"],"慢慢數":["ㄇㄢˋ", "ㄇㄢˋ", "ㄕㄨˇ"],"再數一次":["ㄗㄞˋ", "ㄕㄨˇ", "ㄧ", "ㄘˋ"],"再數":["ㄗㄞˋ", "ㄕㄨˇ"],"往上數":["ㄨㄤˇ", "ㄕㄤˋ", "ㄕㄨˇ"],"往後數":["ㄨㄤˇ", "ㄏㄡˋ", "ㄕㄨˇ"],"開始數":["ㄎㄞ", "ㄕˇ", "ㄕㄨˇ"],"先數":["ㄒㄧㄢ", "ㄕㄨˇ"],"數過來":["ㄕㄨˇ", "ㄍㄨㄛˋ", "ㄌㄞˊ"],"數過的":["ㄕㄨˇ", "ㄍㄨㄛˋ", "˙ㄉㄜ"],"點著數":["ㄉㄧㄢˇ", "ㄓㄜ", "ㄕㄨˇ"],"數一個":["ㄕㄨˇ", "ㄧ", "ㄍㄜˋ"],"數幾下":["ㄕㄨˇ", "ㄐㄧˇ", "ㄒㄧㄚˋ"],"數第":["ㄕㄨˇ", "ㄉㄧˋ"],"一個一個數":["ㄧ", "ㄍㄜˋ", "ㄧ", "ㄍㄜˋ", "ㄕㄨˇ"],"幾個一數":["ㄐㄧˇ", "ㄍㄜˋ", "ㄧ", "ㄕㄨˇ"],"數手指":["ㄕㄨˇ", "ㄕㄡˇ", "ㄓˇ"],"數字":["ㄕㄨˋ", "ㄗˋ"],"個數":["ㄍㄜˋ", "ㄕㄨˋ"],"分數":["ㄈㄣ", "ㄕㄨˋ"],"數量":["ㄕㄨˋ", "ㄌㄧㄤˋ"],"長大":["ㄓㄤˇ", "ㄉㄚˋ"],"長方形":["ㄔㄤˊ", "ㄈㄤ", "ㄒㄧㄥˊ"],"長短":["ㄔㄤˊ", "ㄉㄨㄢˇ"],"快樂":["ㄎㄨㄞˋ", "ㄌㄜˋ"],"睡覺":["ㄕㄨㄟˋ", "ㄐㄧㄠˋ"],"覺得":["ㄐㄩㄝˊ", "˙ㄉㄜ"],"石頭":["ㄕˊ", "˙ㄊㄡ"],"木頭":["ㄇㄨˋ", "˙ㄊㄡ"],"頭髮":["ㄊㄡˊ", "ㄈㄚˋ"],"種子":["ㄓㄨㄥˇ", "ㄗˇ"],"地方":["ㄉㄧˋ", "ㄈㄤ"],"教室":["ㄐㄧㄠˋ", "ㄕˋ"],"得到":["ㄉㄜˊ", "ㄉㄠˋ"],"還是":["ㄏㄞˊ", "ㄕˋ"],"還有":["ㄏㄞˊ", "ㄧㄡˇ"],"多少":["ㄉㄨㄛ", "ㄕㄠˇ"],"分鐘":["ㄈㄣ", "ㄓㄨㄥ"],"中間":["ㄓㄨㄥ", "ㄐㄧㄢ"],"回答":["ㄏㄨㄟˊ", "ㄉㄚˊ"],"答對":["ㄉㄚˊ", "ㄉㄨㄟˋ"],"答錯":["ㄉㄚˊ", "ㄘㄨㄛˋ"],"星期":["ㄒㄧㄥ", "ㄑㄧˊ"],"蘿蔔":["ㄌㄨㄛˊ", "˙ㄅㄛ"],"東西":["ㄉㄨㄥ", "˙ㄒㄧ"],"朋友":["ㄆㄥˊ", "ㄧㄡˇ"],"眼睛":["ㄧㄢˇ", "ㄐㄧㄥ"],"月亮":["ㄩㄝˋ", "ㄌㄧㄤˋ"],"星星":["ㄒㄧㄥ", "ㄒㄧㄥ"],"聰明":["ㄘㄨㄥ", "ㄇㄧㄥˊ"],"漂亮":["ㄆㄧㄠˋ", "ㄌㄧㄤˋ"],"告訴":["ㄍㄠˋ", "ㄙㄨˋ"],"葡萄":["ㄆㄨˊ", "˙ㄊㄠ"],"耳朵":["ㄦˇ", "˙ㄉㄨㄛ"],"窗戶":["ㄔㄨㄤ", "ㄏㄨˋ"],"垃圾":["ㄌㄜˋ", "ㄙㄜˋ"],"排隊":["ㄆㄞˊ", "ㄉㄨㄟˋ"],"前面":["ㄑㄧㄢˊ", "ㄇㄧㄢˋ"],"後面":["ㄏㄡˋ", "ㄇㄧㄢˋ"],"第一":["ㄉㄧˋ", "ㄧ"],"幾個":["ㄐㄧˇ", "ㄍㄜˋ"],"加法":["ㄐㄧㄚ", "ㄈㄚˇ"],"減法":["ㄐㄧㄢˇ", "ㄈㄚˇ"],"便宜":["ㄆㄧㄢˊ", "ㄧˊ"],"太空":["ㄊㄞˋ", "ㄎㄨㄥˋ"],"阿嬤":["ㄚ", "ㄇㄚˊ"]};
 const ZY_WLIST=Object.keys(ZY_WORDS).sort((a,b)=>b.length-a.length);
 Object.assign(ZY_MAP,{"睭":"ㄐㄧㄡ","喙":"ㄏㄨㄟˋ","娘":"ㄋㄧㄤˊ","飽":"ㄅㄠˇ","溪":"ㄒㄧ","勢":"ㄕˋ","參":"ㄘㄢ"});   // 台語／阿美語新區補字
+Object.assign(ZY_MAP,{"陷":"ㄒㄧㄢˋ","阱":"ㄐㄧㄥˇ","管":"ㄍㄨㄢˇ","籃":"ㄌㄢˊ","弄":"ㄋㄨㄥˋ","磚":"ㄓㄨㄢ","帳":"ㄓㄤˋ","篷":"ㄆㄥˊ","糰":"ㄊㄨㄢˊ","司":"ㄙ","箭":"ㄐㄧㄢˋ","楚":"ㄔㄨˇ","某":"ㄇㄡˇ"});   // 數字陷阱／減法想清楚／數形狀補字
 
 /* ================= 注音標示（小孩看不懂國字時，題目自動標注音） ================= */
 function zyOn(){ return SET.zy!==false; }
@@ -902,6 +914,8 @@ function makeQRaw(kind, srcHint){
 
     /* ---- 看懂題目（三步驟應用題） ---- */
     case 'wordstep': return wordstepQ();
+    case 'subthink': return subthinkQ();
+    case 'shapes': return shapesQ();
 
     /* ---- 排位（排隊順序） ---- */
     case 'queue': { const slot = (srcHint && srcHint.qslot!=null) ? srcHint.qslot : queueTakeSlot();
@@ -945,11 +959,11 @@ function wsBuild(o){
     +`<div class="wsp" style="display:none"><div class="wslabel">第 3 步 🖼️ 看圖想一想</div><div class="wspic">${o.pic}</div><div class="wsask">${o.guide}</div><div class="wsrow"><button class="btn wgo">我想好了，來回答！</button></div></div>`
     +`</div>`;
   const q=QQ({story:plain, html, ans:o.ans, near:o.near, text:plain+' □', say:{text:plain, lang:'zh-TW'}, hint:()=>tx(o.hint)});
-  q.stepFlow=true; q.picCheck=o.picCheck||null;
+  q.stepFlow=true; q.picCheck=o.picCheck||null; if(o.chk) q.chk=o.chk;
   return q;
 }
 function wordstepQ(){
-  const t=pick(['add','sub','eat','more','less','diff','queue','money']);
+  const t=pick(['add','sub','eat','more','less','diff','queue','money','trap1','trap2','trap3','trapall']);
   const n=pick(NAMES), N_=v=>[String(v),'n'], K_=s=>[s,'k'], P_=s=>[s,''];
   if(t==='add'||t==='sub'||t==='eat'){
     const [u,item,e]=pick(t==='eat'?WS_FOODS:WS_THINGS), T=pick([20,20,20,30]);
@@ -1009,6 +1023,49 @@ function wordstepQ(){
       guide:`前面的人、${n}自己、後面的人，全部加起來。戴圈圈的就是${n}。`,
       hint:`看上面的圖：前面有 ${a} 個人，加上${n}自己 1 個人，再加後面 ${b} 個人，一共是 ${a} + 1 + ${b} = ${ans} 個人。`, ans, near:[ans+1,ans-1,a+b,ans+2]});
   }
+  if(t==='trap1'||t==='trap2'||t==='trap3'||t==='trapall'){
+    if(t==='trap1'){
+      const [place,A,B]=pick([['公園','小朋友','大人'],['教室','小朋友','大人'],['公園','男生','女生'],['圖書館','小朋友','大人']]);
+      const big=Math.random()<.25;
+      const a=big?rnd(8,12):rnd(3,9), b=rnd(2,9), c=big?rnd(3,20-a):rnd(2,10-a), ans=a+c;
+      const eA = A==='男生'?'👦':'🧒', eB = B==='大人'?'🧑':(B==='女生'?'👧':'🧒');
+      return wsBuild({segs:[P_(`${place}裡有 `),N_(a),P_(` 個${A}、`),N_(b),P_(` 個${B}，`),K_('又來了'),P_(' '),N_(c),P_(` 個${A}，`),K_('一共'),P_(`有幾個${A}？`)],
+        ask:`${place}裡一共有幾個${A}`, chk:{type:'trap1',a,b,c,ans},
+        pic:`<div class="wsline">${A}：${wsItems(eA,a)}<span class="wsplus"> ➕ </span>${wsItems(eA,c)}</div><div class="wsline">${B}（不用數）：${wsItems(eB,b,0)}</div>`,
+        picCheck:{total:a+c,gone:0},
+        guide:`題目問的是「${A}」有幾個，${B}不用加進去，只數${A}就好。`,
+        hint:`小心陷阱：題目問的是${A}，${B}的 ${b} 個不用加。${A}本來有 ${a} 個，又來了 ${c} 個，所以是 ${a} + ${c} = ${ans}。`, ans, near:[a+b+c,a+b,ans+1,ans-1,a]});
+    }
+    if(t==='trap2'){
+      const [scene,A,B,eA,eB,verb]=pick([['花園裡','蜜蜂','蝴蝶','🐝','🦋','飛來'],['樹上','小鳥','蝴蝶','🐦','🦋','飛來'],['池塘裡','青蛙','小魚','🐸','🐟','游來'],['花園裡','螞蟻','蝴蝶','🐜','🦋','飛來']]);
+      const a=rnd(3,9), b=rnd(1,6), c=rnd(1,10-a), ans=a+c;
+      return wsBuild({segs:[P_(`${scene}有 `),N_(a),P_(` 隻${A}，`),K_('又'+verb+'了'),P_(' '),N_(b),P_(` 隻${B}和 `),N_(c),P_(` 隻${A}，`),K_('一共'),P_(`有幾隻${A}？`)],
+        ask:`一共有幾隻${A}`, chk:{type:'trap2',a,b,c,ans},
+        pic:`<div class="wsline">${A}：${wsItems(eA,a)}<span class="wsplus"> ➕ </span>${wsItems(eA,c)}</div><div class="wsline">${B}（不用數）：${wsItems(eB,b,0)}</div>`,
+        picCheck:{total:a+c,gone:0},
+        guide:`題目問的是「${A}」有幾隻，${B}不用加進去，只數${A}就好。`,
+        hint:`小心陷阱：題目問的是${A}，${B}的 ${b} 隻不用加。${A}本來有 ${a} 隻，又${verb}了 ${c} 隻，所以是 ${a} + ${c} = ${ans}。`, ans, near:[a+b+c,a+b,ans+1,ans-1,a]});
+    }
+    if(t==='trap3'){
+      const [place,A,B,eA,eB,uA,uB,who,verb]=pick([['桌上','草莓','蘋果','🍓','🍎','顆','顆','弟弟','吃掉'],['籃子裡','蘿蔔','地瓜','🥕','🍠','根','顆','小白兔','吃掉'],['盒子裡','貼紙','彈珠','⭐','🔵','張','顆','小安','送給好朋友'],['盤子裡','餅乾','糖果','🍪','🍬','片','顆','妹妹','吃掉']]);
+      const a=rnd(5,10), b=rnd(2,9), c=rnd(1,a-1), ans=a-c;
+      return wsBuild({segs:[P_(`${place}有 `),N_(a),P_(` ${uA}${A}和 `),N_(b),P_(` ${uB}${B}，${who}`),K_(verb==='吃掉'?'吃掉':'送給'),P_(verb==='吃掉'?`了 `:`好朋友 `),N_(c),P_(` ${uA}${A}，`),K_('還剩'),P_(`下幾${uA}${A}？`)],
+        ask:`還剩下幾${uA}${A}`, chk:{type:'trap3',a,b,c,ans},
+        pic:`<div class="wsline">${A}：${wsItems(eA,a,a-c)}</div><div class="wsline">${B}（不用管）：${wsItems(eB,b,0)}</div>`,
+        picCheck:{total:a,gone:c},
+        guide:`題目問的是「${A}」剩下幾個，${B}不用管。從${A}的 ${a} ${uA}開始減。`,
+        hint:`小心陷阱：題目問的是${A}，${B}的 ${b} ${uB}不用管。${A}本來有 ${a} ${uA}，少了 ${c} ${uA}，所以是 ${a} − ${c} = ${ans}。`, ans, near:[a+b-c,ans+1,ans-1,a+b,b]});
+    }
+    /* trapall：問總數，兩種都要加（對照組） */
+    const [place,A,B,unit,askW,eA,eB]=pick([['公園','小朋友','大人','個','幾個人','🧒','🧑'],['籃子裡','蘋果','橘子','顆','幾顆水果','🍎','🍊'],['桌上','鉛筆','彩色筆','枝','幾枝筆','✏️','🖍️']]);
+    const a=rnd(3,9), b=rnd(2,9), ans=a+b;
+    return wsBuild({segs:[P_(`${place}有 `),N_(a),P_(` ${unit}${A}和 `),N_(b),P_(` ${unit}${B}，`),K_('一共'),P_(`有${askW}？`)],
+      ask:`一共有${askW}`, chk:{type:'trapall',a,b,ans},
+      pic:`<div class="wsline">${A}：${wsItems(eA,a)}</div><div class="wsline">${B}：${wsItems(eB,b)}</div>`,
+      picCheck:{total:a+b,gone:0},
+      guide:`這題問的是「一共」，${A}和${B}兩種都要加進去。`,
+      hint:`這題問的是一共有${askW}，兩種都要算：${a} + ${b} = ${ans}。`, ans, near:[a,b,ans+1,ans-1]});
+  }
   /* money */
   const a=rnd(10,30), [item,e]=pick(WS_BUY), b=rnd(2,a-2), ans=a-b;
   return wsBuild({segs:[P_(`${n}有 `),N_(a),P_(' 元，'),K_('買了'),P_('一個 '),N_(b),P_(` 元的${item}，`),K_('還剩'),P_('下幾元？')],
@@ -1016,6 +1073,113 @@ function wordstepQ(){
     guide:'變淡的是花掉的錢，數一數還亮著的有幾個，就是還剩幾元。',
     hint:`看上面的圖：本來有 ${a} 元，花掉 ${b} 元（變淡的），還亮著的是 ${ans} 元，所以 ${a} − ${b} = ${ans} 元。`, ans, near:[ans+1,ans-1,ans+2,b]});
 }
+
+
+/* ================= 減法想清楚（先選對的算式，再算還剩幾個） ================= */
+const SUBTHINK_ITEMS=[['顆','糖果','🍬','吃掉'],['片','餅乾','🍪','吃掉'],['顆','蘋果','🍎','吃掉'],['顆','草莓','🍓','吃掉'],['顆','橘子','🍊','吃掉'],['張','貼紙','⭐','送給好朋友'],['顆','彈珠','🔵','送給好朋友'],['本','故事書','📖','借給好朋友'],['枝','鉛筆','✏️','送給好朋友'],['個','氣球','🎈','弄破']];
+function subthinkQ(){
+  const [u,item,e,verb]=pick(SUBTHINK_ITEMS), n=pick(NAMES);
+  const N=rnd(5,10), K=rnd(1,N-1), rem=N-K;
+  const story=`${n}有 ${N} ${u}${item}，${verb}了 ${K} ${u}，還剩下幾${u}？`;
+  const eqs=[{t:`${N} − ${K} = ?`, ok:1, msg:''}];
+  if(rem-K>0) eqs.push({t:`${rem} − ${K} = ?`, ok:0, msg:`這個算式是從「剩下的 ${rem} 個」開始減，會減錯喔！要從全部的 ${N} 個開始減。`});
+  eqs.push({t:`${N} + ${K} = ?`, ok:0, msg:`這是加法。東西變少了，要用減法，從全部的 ${N} 個開始減。`});
+  if(eqs.length<3) eqs.push({t:`${N} − ${rem} = ?`, ok:0, msg:`這是減掉「剩下的數量」，不對喔。要減掉${verb}的 ${K} 個。`});
+  const pic=wsItems(e,N,rem);
+  const html=`<div class="wsteps">`
+    +`<div class="wsp"><div class="wslabel">第 1 步 👀 看圖讀題目</div><div class="wsstory">${story}</div><div class="wspic">${pic}</div><div class="wsrow"><button class="btn soft wsay">🔊 聽題目</button><button class="btn wnext">下一步 ➡️</button></div></div>`
+    +`<div class="wsp" style="display:none"><div class="wslabel">第 2 步 🧠 先選對的算式</div><div class="wsask">要算「還剩下幾${u}」，要用哪一個算式？</div>${shuffle(eqs).map(x=>`<button class="eqpick" data-ok="${x.ok}" data-msg="${x.msg}">${x.t}</button>`).join('')}<div class="eqmsg"></div></div>`
+    +`<div class="wsp" style="display:none"><div class="wslabel">第 3 步 🖼️ 看圖算算看</div><div class="wspic">${pic}</div><div class="wsask">記住：從全部的 ${N} 個開始，減掉${verb}的 ${K} 個。還亮著的就是剩下的。</div><div class="wsrow"><button class="btn wgo">我想好了，來回答！</button></div></div>`
+    +`</div>`;
+  const q=QQ({story, html, ans:rem, near:[rem+1,rem-1,rem+2,K,N], text:story+' □', say:{text:story, lang:'zh-TW'},
+    hint:()=>tx(`要從全部的開始減：一開始有 ${N} ${u}，${verb}了 ${K} ${u}，算式是 ${N} − ${K} = ${rem}。不要從剩下的 ${rem} 個再減一次喔。`)});
+  q.stepFlow=true; q.chk={N,K,rem};
+  return q;
+}
+
+/* ================= 數形狀（複合圖數形狀＋找形狀多選） ================= */
+const SHAPE_NAME={cir:'圓形', tri:'三角形', sq:'正方形', rect:'長方形'};
+function shEl(type, svg, cx, cy){ return {type, svg, cx, cy}; }
+function shScene(kind){
+  const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#3B2F2A" stroke-width="3"/>`;
+  const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="#3B2F2A" stroke-width="3"/>`;
+  const T=(pts,f)=>`<polygon points="${pts}" fill="${f}" stroke="#3B2F2A" stroke-width="3" stroke-linejoin="round"/>`;
+  const F={cir:'#FFD93D', tri:'#FF8FA3', sq:'#6BCB77', rect:'#4D96FF'};
+  let els=[], label='';
+  if(kind==='train'){
+    label='火車';
+    els=[ shEl('rect', R(15,55,120,40,F.rect),75,75), shEl('sq', R(135,35,40,60,F.sq),155,65),
+          shEl('rect', R(30,25,14,30,F.rect),37,40), shEl('tri', T('150,5 138,25 162,25',F.tri),150,18),
+          shEl('cir', C(45,105,13,F.cir),45,105), shEl('cir', C(85,105,13,F.cir),85,105), shEl('cir', C(150,105,13,F.cir),150,105) ];
+  }else if(kind==='house'){
+    label='房子';
+    els=[ shEl('sq', R(55,60,80,70,F.sq),95,95), shEl('tri', T('95,15 40,62 150,62',F.tri),95,45),
+          shEl('rect', R(85,95,22,35,F.rect),96,112), shEl('cir', C(68,80,9,F.cir),68,80),
+          shEl('rect', R(118,28,12,22,F.rect),124,39), shEl('cir', C(168,30,14,F.cir),168,30) ];
+  }else if(kind==='car'){
+    label='車子';
+    els=[ shEl('rect', R(20,60,140,32,F.rect),90,76), shEl('rect', R(55,32,70,30,F.rect),90,47),
+          shEl('sq', R(62,38,24,20,F.sq),74,48), shEl('sq', R(96,38,24,20,F.sq),108,48),
+          shEl('cir', C(55,98,14,F.cir),55,98), shEl('cir', C(128,98,14,F.cir),128,98) ];
+  }else if(kind==='snowman'){
+    label='雪人';
+    els=[ shEl('cir', C(95,130,32,F.cir),95,130), shEl('cir', C(95,82,24,F.cir),95,82), shEl('cir', C(95,42,17,F.cir),95,42),
+          shEl('tri', T('112,42 95,47 112,50',F.tri),103,45), shEl('sq', R(80,8,30,16,F.sq),95,16),
+          shEl('rect', R(70,22,50,8,F.rect),95,26), shEl('cir', C(95,76,3.5,'#3B2F2A'),95,76), shEl('cir', C(95,90,3.5,'#3B2F2A'),95,90) ];
+  }else{
+    label='火箭';
+    els=[ shEl('tri', T('95,5 75,40 115,40',F.tri),95,28), shEl('rect', R(75,40,40,70,F.rect),95,75),
+          shEl('cir', C(95,62,11,F.cir),95,62), shEl('tri', T('75,85 55,115 75,115',F.tri),68,102),
+          shEl('tri', T('115,85 115,115 135,115',F.tri),122,102), shEl('sq', R(86,110,18,14,F.sq),95,117) ];
+  }
+  const counts={cir:0,tri:0,sq:0,rect:0}; els.forEach(e=>counts[e.type]++);
+  const render=(hlType)=>{
+    let n=0;
+    const body=els.map(e=>{
+      if(hlType && e.type===hlType){ n++; return e.svg.replace(/fill="[^"]*"/,'fill="#FF5252"')+`<text x="${e.cx}" y="${e.cy+6}" font-size="17" font-weight="900" text-anchor="middle" fill="#fff">${n}</text>`; }
+      if(hlType) return e.svg.replace(/fill="[^"]*"/,'fill="#E8E0D8"');
+      return e.svg;
+    }).join('');
+    return `<svg viewBox="0 0 190 165" width="250" style="max-width:80vw">${body}</svg>`;
+  };
+  return {label, els, counts, svg:render(null), hlSvg:t=>render(t)};
+}
+function shapesCountQ(){
+  const sc=shScene(pick(['train','house','car','snowman','rocket']));
+  const types=Object.keys(sc.counts).filter(t=>sc.counts[t]>0);
+  const target=pick(types), count=sc.counts[target], sn=SHAPE_NAME[target];
+  const others=types.filter(t=>t!==target).map(t=>sc.counts[t]);
+  const q=QQ({html:`<div style="text-align:center">${sc.svg}</div><div class="qask">${sc.label}裡，有幾個${sn}？ <span class="blank" id="blank">?</span></div>`,
+    ans:count, near:[count+1,count-1,count+2,...others], text:`${sc.label}裡有幾個${sn}？ □`,
+    hint:()=>tx(`我們把${sn}一個一個亮起來，慢慢數：`)+`<div style="text-align:center">${sc.hlSvg(target)}</div>`+tx(`數完了，${sn}一共有 ${count} 個。`)});
+  q.chk={mode:'count', counts:sc.counts, target, count};
+  return q;
+}
+const FIND_POOL=[
+  {e:'🍕',name:'披薩',shape:'tri'},{e:'⛺',name:'帳篷',shape:'tri'},{e:'🍙',name:'飯糰',shape:'tri'},{e:'🧀',name:'起司',shape:'tri'},
+  {e:'🍊',name:'橘子',shape:'cir'},{e:'⚽',name:'足球',shape:'cir'},{e:'🍩',name:'甜甜圈',shape:'cir'},{e:'🕐',name:'時鐘',shape:'cir'},{e:'🌕',name:'月亮',shape:'cir'},{e:'🍪',name:'餅乾',shape:'cir'},
+  {e:'🚪',name:'門',shape:'rect'},{e:'📱',name:'手機',shape:'rect'},{e:'📖',name:'書本',shape:'rect'},{e:'🧱',name:'磚頭',shape:'rect'},
+  {e:'🧇',name:'鬆餅',shape:'sq'},{e:'🎁',name:'禮物盒',shape:'sq'},{e:'🍞',name:'吐司',shape:'sq'}
+];
+function shapesFindQ(){
+  const target=pick(['tri','tri','cir','rect']);
+  const sn=SHAPE_NAME[target];
+  const good=shuffle(FIND_POOL.filter(x=>x.shape===target)).slice(0,rnd(2,3));
+  const badN=rnd(6,8)-good.length;
+  const bad=shuffle(FIND_POOL.filter(x=>x.shape!==target)).slice(0,badN);
+  const items=shuffle([...good,...bad]);
+  const msSet=items.map((x,i)=>x.shape===target?i:-1).filter(i=>i>=0);
+  const ansEmoji=msSet.map(i=>items[i].e).join(' ');
+  const html=`<div class="qask">把像「${sn}」的東西，全部選出來 👇</div>`
+    +`<div class="msgrid">${items.map((x,i)=>`<button class="msel" data-i="${i}">${x.e}<span>${x.name}</span></button>`).join('')}</div>`
+    +`<div class="qask">像${sn}的有：<span class="blank" id="blank">?</span></div>`
+    +`<div class="wsrow"><button class="btn msok">選好了 ✔️</button></div><div class="msmsg"></div>`;
+  const q=QQ({html, ans:ansEmoji, text:`選出像${sn}的東西 □`,
+    hint:()=>tx(`仔細看形狀：${good.map(x=>x.name).join('、')}的形狀像${sn}。你選的裡面，有不是${sn}的喔，把它點掉，再檢查一次。`)});
+  q.stepFlow=true; q.msSet=msSet; q.chk={mode:'find', target, items:items.map(x=>({e:x.e,name:x.name,shape:x.shape})), msSet};
+  return q;
+}
+function shapesQ(){ return Math.random()<.5 ? shapesCountQ() : shapesFindQ(); }
 
 /* ================= 排位（排隊順序） ================= */
 const QNAMES=['小美','小明','阿寶','小華','妹妹','哥哥','小安','小琪','阿哲','小萱','小宇','阿翔','小彤','阿凱','小蓉','小傑','阿玲','小豪','小萍','阿宏','小芬','小龍','阿珠','小婷','阿國','小春','小秋','阿明','小月','小星'];
@@ -1195,6 +1359,34 @@ function initSteps(){
   if(go) go.onclick=()=>{ const p=go.closest('.wsp'); if(p) p.style.display='none'; box.style.visibility=''; $('hintBtn').style.visibility=''; };
   const sy=eq.querySelector('.wsay');
   if(sy) sy.onclick=()=>{ if(S.q&&S.q.say) speakLang(S.q.say.text,S.q.say.lang); };
+  eq.querySelectorAll('.eqpick').forEach(b=>b.onclick=()=>{
+    const p=b.closest('.wsp');
+    if(b.dataset.ok==='1'){
+      const nx=p?p.nextElementSibling:null;
+      if(p) p.style.display='none'; if(nx) nx.style.display='';
+    }else{
+      b.classList.add('no'); b.disabled=true; beep('no');
+      const msg=p?p.querySelector('.eqmsg'):null;
+      if(msg){ msg.textContent=b.dataset.msg||'再想想看'; msg.style.display='block'; if(zyOn()) rubyizeEl(msg); }
+    }
+  });
+  const msok=eq.querySelector('.msok');
+  if(msok){
+    eq.querySelectorAll('.msel').forEach(b=>b.onclick=()=>{ b.classList.toggle('sel'); b.classList.remove('bad'); beep('tick'); });
+    msok.onclick=()=>{
+      const sel=[...eq.querySelectorAll('.msel.sel')].map(b=>+b.dataset.i).sort((x,y)=>x-y);
+      const msg=eq.querySelector('.msmsg');
+      if(!sel.length){ if(msg) msg.textContent='先點一點你覺得像的東西，再按「選好了」。'; return; }
+      const want=[...(S.q.msSet||[])].sort((x,y)=>x-y);
+      const items=S.q.chk&&S.q.chk.items;
+      if(sel.join(',')===want.join(',')){ answer(msok, S.q.ans); }
+      else{
+        eq.querySelectorAll('.msel.sel').forEach(b=>{ if(!want.includes(+b.dataset.i)) b.classList.add('bad'); });
+        if(msg) msg.textContent='有一個不是喔，看下面的提示，再檢查一次。';
+        answer(document.createElement('button'), items?sel.map(i=>items[i].e).join(' '):'選錯了');
+      }
+    };
+  }
 }
 function runFlash(q){
   const eq=$('eq'), box=$('choices'), token={}; S.flashTok=token;
