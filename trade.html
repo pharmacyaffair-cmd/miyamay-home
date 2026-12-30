@@ -89,6 +89,12 @@ td.k{text-align:center;font-weight:700}
 .chipbd{display:inline-block;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
 .chipbd.buy{background:#3b1416;color:#ff7a7a;border:1px solid #7a2a2d}
 .chipbd.sell{background:#0f2e1c;color:#5ad68a;border:1px solid #1f6b3f}
+#sk-q{width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx)}
+#sk-q:focus{outline:none;border-color:var(--yel)}
+#sk-sug{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card2);border:1px solid var(--line);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.55);max-height:60vh;overflow-y:auto}
+.sksug{padding:12px;cursor:pointer;border-top:1px solid var(--line);font-size:15.5px}
+.sksug:first-child{border-top:none}
+.sksug:active,.sksug:hover{background:#262f42}
 .heatwrap{display:flex;flex-wrap:wrap;gap:5px}
 .htile{border-radius:9px;padding:7px 9px;cursor:pointer;color:#fff;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.14)}
 .htile:hover{outline:2px solid var(--blu)}
@@ -211,6 +217,15 @@ td.k{text-align:center;font-weight:700}
 <div class="card" style="border-color:var(--yel)"><div id="stk-banner">股票資料載入中…</div></div>
 
 <div class="card">
+  <h2>🔎 個股搜尋</h2>
+  <div style="position:relative">
+    <input id="sk-q" type="text" autocomplete="off" autocapitalize="off" placeholder="輸入股票編號或中文名（例：2330、台積電、鈊象）" oninput="skSug()" onkeydown="skQKey(event)" onfocus="skSug()">
+    <div id="sk-sug" hidden></div>
+  </div>
+  <div class="mut" style="margin-top:6px">全上市櫃都能搜（對照表：證交所／櫃買中心公司基本資料，管線每日更新；ETF 用既有名單）。點候選或按 Enter 就開那檔大圖：黃K 主力拉抬、三顆分數、主力進／出場標記、相對大盤都照算。不在籌碼名單的股票沒有法人連買／集中度／融資融券，圖上會照實標示。</div>
+</div>
+
+<div class="card">
   <h2>📡 股票資料新鮮度</h2>
   <div id="stk-lamps"><span class="lamp">讀取中…</span></div>
   <div class="mut">資料鏈：管線每日 16:20 全量產出（日K／法人／融資）＋週六集保快照，過健檢才寫入專案2；盤中 08:13 只更新 W 名單。掃描／籌碼等為盤後資料（資料日照實標示）；計畫表與掃描名單的「現價」欄為即時報價（盤中即時、盤後即收盤價），每 30 秒跟著更新。</div>
@@ -293,7 +308,7 @@ td.k{text-align:center;font-weight:700}
   </div>
   <canvas id="skc" height="500"></canvas>
   <div id="sk-info" style="margin-top:6px;font-size:13.5px"></div>
-  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資／融券、大戶／散戶副圖。分數旁另有外資／投信連買連賣天數徽章與「籌碼集中度（推算）」（集保大戶＋法人官方統計推算，非分點資料），融資／融券最新餘額與日增減也列在該處。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力進／出場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）。</div>
+  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資／融券、大戶／散戶副圖。分數旁另有外資／投信連買連賣天數徽章與「籌碼集中度（推算）」（集保大戶＋法人官方統計推算，非分點資料），融資／融券最新餘額與日增減也列在該處。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力進／出場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）；股票區上方「個股搜尋」可輸入編號或中文名開任意上市櫃股票（不在籌碼名單的沒有法人／集中度／融資融券，會照實標示）。</div>
 </div>
 
 <div class="card stklist">
@@ -1117,7 +1132,9 @@ function planLines(code){var BD=BDP&&BDP.BD,P=(BD&&BD.plan)||{},out=[];
  var b=find(P.B);if(b){if(b.zhi!=null)out.push({p:+b.zhi,c:'#3fb950',t:'B買區上緣',g:'B',d:1});if(b.zlo!=null)out.push({p:+b.zlo,c:'#3fb950',t:'B買區下緣',g:'B',d:1});if(b.stop!=null)out.push({p:+b.stop,c:'#ff5a5f',t:'B停損',g:'B'})}
  var cc=find(P.C);if(cc){if(cc.stop!=null)out.push({p:+cc.stop,c:'#ff5a5f',t:'C停損',g:'C'});if(cc.m20!=null)out.push({p:+cc.m20,c:'#58a6ff',t:'C月線',g:'C',d:1})}
  return out.filter(function(x){return x.p>0&&!isNaN(x.p)})}
-function buildMaps(BD){(BD.stocks||[]).forEach(function(x){if(x.code){MKTMAP[x.code]=x.mkt==='O'?'O':'T';if(x.name)NAMEMAP[x.code]=x.name}});
+var SKNM=null; // 全上市櫃對照表（bdata.names：{code:[簡稱,市場,全名]}），個股搜尋用
+function buildMaps(BD){if(BD.names){SKNM=BD.names;Object.keys(BD.names).forEach(function(c){var e=BD.names[c];if(e&&e[0]){if(!NAMEMAP[c])NAMEMAP[c]=e[0];MKTMAP[c]=e[1]==='O'?'O':'T'}})}
+ (BD.stocks||[]).forEach(function(x){if(x.code){MKTMAP[x.code]=x.mkt==='O'?'O':'T';if(x.name)NAMEMAP[x.code]=x.name}});
  (BD.scan||[]).forEach(function(x){var c=x.s||x.c;if(c){if(x.mk)MKTMAP[c]=x.mk==='O'?'O':'T';if(x.n)NAMEMAP[c]=x.n}});
  if(STK&&STK.W){['A','B','C','S'].forEach(function(g){(STK.W[g]||[]).forEach(function(x){if(x.c){if(x.m)MKTMAP[x.c]=x.m==='O'?'O':'T';if(x.n)NAMEMAP[x.c]=x.n}})})}}
 function showStkK(code){if(!code)return;SKCODE=code;var mt=MKTMAP[code]||'T';
@@ -1125,6 +1142,28 @@ function showStkK(code){if(!code)return;SKCODE=code;var mt=MKTMAP[code]||'T';
  $('sk-info').innerHTML='<span class="mut">K 線載入中…</span>';SKK=null;SKEND=-1;SKSEL=-1;SKPEND=null;SKDRAFT=null;SKPRESS=null;SKTL=tlLoad('STK|'+code+'|'+SKP);SKBB=false;skBBBtn();skDraw();
  var card=$('skcard');if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
  fetchJSON(P2URL+'?kjson='+encodeURIComponent(code)+'&mt='+mt).then(function(x){SKK=x||{err:'load'};skDraw()})}
+// ===== 個股搜尋：編號（前綴比對）或中文名（簡稱／全名子字串比對），資料＝全市場對照表＋既有名單（ETF 等） =====
+function skQList(q){q=String(q||'').trim();if(!q)return[];var out=[],seen={};
+ function push(c){if(!c||seen[c])return;seen[c]=1;var e=SKNM&&SKNM[c];
+  out.push({c:c,n:e?e[0]:(NAMEMAP[c]||''),m:e?(e[1]==='O'?'O':'T'):(MKTMAP[c]||'T')})}
+ if(/^\d+$/.test(q)){if((SKNM&&SKNM[q])||NAMEMAP[q])push(q);
+  var all=Object.keys(SKNM||{});for(var i=0;i<all.length;i++)if(all[i].indexOf(q)===0)push(all[i]);
+  Object.keys(NAMEMAP).forEach(function(c){if(c.indexOf(q)===0)push(c)})}
+ else{if(SKNM)Object.keys(SKNM).forEach(function(c){var e=SKNM[c];if(e&&(e[0].indexOf(q)>=0||(e[2]&&e[2].indexOf(q)>=0)))push(c)});
+  Object.keys(NAMEMAP).forEach(function(c){if((NAMEMAP[c]||'').indexOf(q)>=0)push(c)})}
+ return out.slice(0,12)}
+function skSug(){var inp=$('sk-q'),box=$('sk-sug');if(!inp||!box)return;var q=inp.value;
+ if(!String(q).trim()){box.hidden=true;box.innerHTML='';return}
+ var L=skQList(q);
+ if(!L.length){box.innerHTML='<div style="padding:12px" class="mut">'+(SKNM?'找不到符合的股票，換個編號或名稱試試。':'全市場對照表載入中…等股票資料載入完再搜。')+'</div>';box.hidden=false;return}
+ box.innerHTML=L.map(function(x){return '<div class="sksug" data-c="'+x.c+'"><b>'+esc(x.c)+'</b> '+esc(x.n)+' <span class="mut">'+(x.m==='O'?'上櫃':'上市')+'</span></div>'}).join('');
+ box.hidden=false;
+ Array.prototype.forEach.call(box.querySelectorAll('.sksug'),function(el){el.addEventListener('click',function(){skOpen(el.getAttribute('data-c'))})})}
+function skOpen(c){if(!c)return;var box=$('sk-sug');if(box)box.hidden=true;var inp=$('sk-q');if(inp)inp.value='';
+ if(SKNM&&SKNM[c]){NAMEMAP[c]=SKNM[c][0];MKTMAP[c]=SKNM[c][1]==='O'?'O':'T'}
+ showStkK(c)}
+function skQKey(e){if(e.key==='Enter'){var L=skQList(($('sk-q')||{}).value);if(L.length)skOpen(L[0].c)}
+ else if(e.key==='Escape'){var b=$('sk-sug');if(b)b.hidden=true}}
 function skTF(p){SKP=p;SKEND=-1;SKSEL=-1;SKPEND=null;SKDRAFT=null;SKPRESS=null;if(SKCODE)SKTL=tlLoad('STK|'+SKCODE+'|'+p);SKBB=false;skBBBtn();['k15','k60','d','w','m'].forEach(function(x){var el=$('skp-'+x);if(el)el.classList.toggle('on',x===p)});skDraw()}
 function skSyncNBtn(){[60,120,240].forEach(function(x){var el=$('skn'+x);if(el)el.classList.toggle('on',SKN===x)})}
 function skSetN(n){SKN=n;skSyncNBtn();skDraw()}
@@ -1401,6 +1440,7 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
     if(xCC)xExtra+='<div style="margin-top:4px"><span class="scap '+(xCC.score>=65?'pos':xCC.score<45?'neg':'flat')+'"><small>籌碼集中度（推算）</small>'+xCC.score+' 分・'+(xCC.score>=65?'偏集中':xCC.score<45?'偏分散':'中性')+'</span> <span class="mut">千張大戶 '+xCC.big.toFixed(2)+'%'+(xCC.wk==null?'（週變：集保歷史累積中，目前 '+xCC.weeks+' 週）':'（週 '+(xCC.wk>0?'+':'')+xCC.wk.toFixed(2)+'pp）')+'｜集保資料 '+esc(String(xCC.date))+(xCC.inst==null?'':'｜法人近 20 日淨買超佔量 '+(xCC.inst>0?'+':'')+xCC.inst.toFixed(1)+'%')+(xMgTxt?'｜'+xMgTxt:'')+'</span></div>'
      +'<div class="mut">集中度是推算：50 分基準＋大戶水準（千張大戶% 高於 35% 每 1 點 +0.4 分）＋大戶週變化（每 +1pp +6 分）＋法人近 20 日淨買超佔成交量（每 1% +2 分），夾在 0–100。用的是集保與法人官方統計，不是券商分點資料。</div>';
     else if(xMgTxt)xExtra+='<div style="margin-top:4px"><span class="mut">'+xMgTxt+'（集保資料不足，集中度暫不計算）</span></div>'}
+   else if(BDP&&BDP.BD&&BDP.BD.stocks)xExtra='<div style="margin-top:4px"><span class="mut">ℹ️ 這檔不在籌碼名單（計畫／掃描／籌碼摘要那批），沒有法人連買天數、籌碼集中度、融資融券資料；上方三顆分數與量圖的主力進／出場標記改用量價（MFI）計算，算法見分數旁小註。</span></div>'
    var cap=function(lab,val){if(val==null||isNaN(val))return '<span class="scap flat"><small>'+lab+'</small>—</span>';var cls=val>5?'pos':val<-5?'neg':'flat';return '<span class="scap '+cls+'"><small>'+lab+'</small>'+(val>0?'+':'')+Number(val).toFixed(1)+'</span>'};
    scEl.innerHTML=(SC?cap('動能',SC.mom)+cap('趨勢',SC.trd)+cap('主力',SC.main):'<span class="mut">分數：日K 不足 30 根，算不出來。</span>')
    +(RS?'<span class="rsbd '+(RS.up?'up':'dn')+'">'+(RS.up?'高於大盤':'低於大盤')+'</span> <span class="mut">近 20 日：本股 '+(RS.s>0?'+':'')+RS.s.toFixed(1)+'% vs 台指期 '+(RS.i>0?'+':'')+RS.i.toFixed(1)+'%</span>':' <span class="mut">相對大盤：台指期日K基準載入中</span>')
@@ -1511,7 +1551,7 @@ function switchView(v){CURVIEW=v;
  document.getElementById('tab-stk').classList.toggle('on',v==='stk');
  window.scrollTo(0,0);
  if(v==='fut')draw();
- // 預設股：第一次進股票區且尚未開任何個股時，自動開 2330 台積電（2330 不在計畫／掃描／籌碼名單內，頁面也沒有代碼搜尋框，否則它完全沒有入口）
+ // 預設股：第一次進股票區且尚未開任何個股時，自動開 2330 台積電（老闆的起手股；它不在計畫／掃描名單內，也可以用股票區上方的搜尋框找它）
  if(v==='stk'&&!SKCODE){if(!NAMEMAP['2330'])NAMEMAP['2330']='台積電';showStkK('2330')}}
 function renderFut(){renderHead();renderWar();renderBigRetail();renderCosts();renderSS();renderTQ();renderChip();rebuildK()}
 // ===== 獨立版資料層（個人站）：全部改走既有 Apps Script HTTP 端點（跨網域；端點回 Access-Control-Allow-Origin:*，2026-12-29 實測通）=====
