@@ -106,7 +106,7 @@ td.k{text-align:center;font-weight:700}
 <div class="card">
   <h2>🌐 市場總覽</h2>
   <div class="mgrid" id="mktcards"><div class="mkv">載入中…</div></div>
-  <div class="mut" style="margin-top:6px">加權／台指期＝專案1 即時推送；比特幣＝Binance 公開行情（USDT 計價）；費城半導體＝Yahoo 財經直連嘗試，接不到就標「資料源待接」，不放假數字。</div>
+  <div class="mut" style="margin-top:6px">加權／台指期＝專案1 即時推送；比特幣＝Binance 公開行情（USDT 計價）；費城半導體＝專案1 代理抓 Yahoo 財經，接不到就標「資料源待接」，不放假數字。</div>
 </div>
 <div id="rule">⚠️ 一盤只做 1 次（照兩條線）｜停損 2 筆或虧 3,000 就收工｜停損後不反手｜不追高多、不追低空｜微台 1 口</div>
 <div id="staleb"></div>
@@ -359,8 +359,9 @@ function renderHead(){var L=D&&D.latest,ff=futFresh();
   +(inSession()?'，請檢查電腦／台新／Excel PushFeed 是否正常。':'（目前非盤中時段，屬休市舊資料。）')+' 下方訊號一律降級顯示。';
  renderMktCards();
 }
-// ===== 市場總覽卡（加權／台指期＝專案1 即時推送；BTC＝Binance 公開行情；SOX＝Yahoo 直連試接，接不到標待接）=====
+// ===== 市場總覽卡（加權／台指期＝專案1 即時推送；BTC＝Binance 公開行情；SOX＝專案1 代理抓 Yahoo，接不到標待接）=====
 var MKX={btc:null,sox:null,soxState:'load',started:false};
+var SOXURL='https://script.google.com/macros/s/AKfycbxDNytlngPramOAPjhuWRK0cJL3_LQeRTp8NsgP3gRj7pAPL-ucy6sbR0WlwHwJhCdBpQ/exec?sox=1';
 function renderMktCards(){var el=$('mktcards');if(!el)return;var L=D&&D.latest;
  function card(lab,val,chg,pct,sub){var vc=(chg!=null&&!isNaN(chg))?(chg>0?'red':chg<0?'grn':''):'';
   return '<div class="mkv"><span class="mut">'+lab+'</span><b class="'+vc+'">'+val+'</b><div>'+(chg==null||isNaN(chg)?'<span class="mut">—</span>':chgHtml(chg,pct))+'</div><div class="mut">'+sub+'</div></div>'}
@@ -371,13 +372,15 @@ function renderMktCards(){var el=$('mktcards');if(!el)return;var L=D&&D.latest;
  else h+=card('台指期','—',null,null,'等待推送');
  if(MKX.btc)h+=card('比特幣 BTC',f(MKX.btc.p),MKX.btc.c,MKX.btc.pc,'USDT・Binance 公開行情（24h）');
  else h+=card('比特幣 BTC','—',null,null,'連線中…（Binance 公開行情）');
- if(MKX.sox)h+=card('費城半導體 SOX',f2(MKX.sox.p),MKX.sox.c,MKX.sox.pc,'Yahoo 財經・最近交易日');
- else h+=card('費城半導體 SOX','—',null,null,MKX.soxState==='fail'?'資料源待接（Yahoo 直連被擋，之後走代理補上）':'連線中…');
+ if(MKX.sox)h+=card('費城半導體 SOX',f2(MKX.sox.p),MKX.sox.c,MKX.sox.pc,'Yahoo 財經（專案1 代理）・'+(MKX.sox.t?esc(MKX.sox.t):'最近交易日'));
+ else h+=card('費城半導體 SOX','—',null,null,MKX.soxState==='fail'?'資料源待接（代理暫時抓不到）':'連線中…');
  el.innerHTML=h;
  if(!MKX.started){MKX.started=true;mkFetchExt();setInterval(mkFetchExt,60000)}}
 function mkFetchExt(){
  fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT').then(function(r){return r.json()}).then(function(x){if(x&&x.lastPrice){MKX.btc={p:+x.lastPrice,c:+x.priceChange,pc:+x.priceChangePercent};renderMktCards()}}).catch(function(){});
- fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?interval=1d&range=5d').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){try{var m=x.chart.result[0].meta,pc=m.chartPreviousClose||m.previousClose;if(m.regularMarketPrice&&pc)MKX.sox={p:m.regularMarketPrice,c:m.regularMarketPrice-pc,pc:(m.regularMarketPrice/pc-1)*100}}catch(e){}if(!MKX.sox)MKX.soxState='fail';renderMktCards()}).catch(function(){MKX.soxState='fail';renderMktCards()})}
+ fetch(SOXURL,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
+  if(x&&x.ok&&x.price){MKX.sox={p:+x.price,c:+x.chg,pc:+x.pct,t:x.time||''};MKX.soxState='ok'}
+  else MKX.soxState='fail';renderMktCards()}).catch(function(){MKX.soxState='fail';renderMktCards()})}
 
 // ===== 期貨：兩條線（warGet，與整合頁同口徑）=====
 function renderWar(){var el=$('war');if(!WAR){el.textContent='載入中…';return}
