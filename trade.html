@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>整合看盤（個人版）</title>
 <style>
-:root{--bg:#17102e;--card:#231847;--card2:#2f2163;--line:#4c3a88;--tx:#f1edff;--mut:#b3abde;--acc:#7c5cff;
---red:#ff5a5f;--grn:#3fb950;--yel:#e3b341;--blu:#58a6ff;--org:#f0883e}
+:root{--bg:#f9e8fa;--card:#ffffff;--card2:#f8f3ff;--line:#e8d2f7;--tx:#4a3358;--mut:#7d6a8a;--acc:#9858b8;
+--red:#e03131;--grn:#1a9e4b;--yel:#c9773c;--blu:#4f7fc9;--org:#d96f1e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);background-image:linear-gradient(180deg,rgba(124,92,255,.13),rgba(124,92,255,0) 340px);background-repeat:no-repeat;color:var(--tx);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.45;padding:0 10px 40px}
+body{background:var(--bg);background-image:linear-gradient(135deg,#f9e8fa 0%,#fdf3e3 55%,#fff3b8 100%);background-attachment:fixed;color:var(--tx);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.45;padding:0 10px 40px}
 a{color:var(--blu)}
-.topbar{position:sticky;top:0;background:var(--bg);z-index:9;padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;background:#ffffff;z-index:9;padding:8px 0 6px;border-bottom:1px solid var(--line)}
 .topbar .ttl{font-weight:700;font-size:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 3px 14px rgba(4,2,16,.45)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 10px 26px rgba(152,88,184,.14)}
 .card.hot{border:2px solid var(--yel)}
 h2{font-size:16px;margin-bottom:8px}
 h3{font-size:14px;margin:10px 0 4px}
@@ -60,7 +60,7 @@ td.k{text-align:center;font-weight:700}
 .vb.pb{text-align:left}
 .vb span{position:relative}
 .pt{display:inline-block;border-radius:7px;padding:4px 9px;font-size:13px;border:1px solid var(--line);margin:2px 4px 2px 0}
-.pt.bull{background:#3b1416;border-color:#7a2a2d}.pt.bear{background:#0f2e1c;border-color:#1f6b3f}.pt.neu{background:#2d2158}
+.pt.bull{background:#ffe3e3;border-color:#eda3a3}.pt.bear{background:#d9f2e3;border-color:#9fd4ae}.pt.neu{background:#f4e7fd;border-color:#e8d2f7}
 #sk-lgd{font-size:12.5px;line-height:1.9;margin-top:4px}
 #sk-lgd span{margin-right:10px;white-space:nowrap}
 .obtab td,.obtab th{white-space:normal}
@@ -72,31 +72,31 @@ td.k{text-align:center;font-weight:700}
 .wtile .wp{font-size:20px;font-weight:800}
 .wtag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--mut);white-space:nowrap}
 .wtile canvas{width:100%;height:64px;display:block;margin-top:4px}
-#staleb{display:none;background:#5a1010;border:2px solid var(--red);border-radius:12px;padding:12px;margin:10px 0;font-weight:bold}
-#rule{background:#3a0d0d;border:1px solid var(--red);color:#ffe0e0;border-radius:10px;padding:6px 10px;margin:10px 0;font-size:13px;text-align:center;font-weight:bold}
+#staleb{display:none;background:#ffd9dc;border:2px solid var(--red);border-radius:12px;padding:12px;margin:10px 0;font-weight:bold}
+#rule{background:#ffd9dc;border:1px solid var(--red);color:#96202e;border-radius:10px;padding:6px 10px;margin:10px 0;font-size:13px;text-align:center;font-weight:bold}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (min-width:820px){.mgrid{grid-template-columns:repeat(4,1fr)}}
 .mkv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
 .mkv b{display:block;font-size:21px;margin-top:2px}
 .scap{display:inline-block;border-radius:8px;padding:5px 12px;font-size:15px;font-weight:800;border:1px solid var(--line);margin:2px 4px 2px 0;background:var(--card2)}
 .scap small{font-size:11.5px;font-weight:600;color:var(--mut);margin-right:5px}
-.scap.pos{color:#ff7a7a;border-color:#7a2a2d;background:#2a1215}
-.scap.neg{color:#5ad68a;border-color:#1f6b3f;background:#0e2417}
+.scap.pos{color:#d63030;border-color:#eda3a3;background:#ffe9e9}
+.scap.neg{color:#178a42;border-color:#9fd4ae;background:#e2f5e9}
 .scap.flat{color:var(--mut)}
 .rsbd{display:inline-block;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
-.rsbd.up{background:#3b1416;color:#ff7a7a;border:1px solid #7a2a2d}
-.rsbd.dn{background:#0f2e1c;color:#5ad68a;border:1px solid #1f6b3f}
+.rsbd.up{background:#ffe9e9;color:#d63030;border:1px solid #eda3a3}
+.rsbd.dn{background:#e2f5e9;color:#178a42;border:1px solid #9fd4ae}
 .chipbd{display:inline-block;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
-.chipbd.buy{background:#3b1416;color:#ff7a7a;border:1px solid #7a2a2d}
-.chipbd.sell{background:#0f2e1c;color:#5ad68a;border:1px solid #1f6b3f}
+.chipbd.buy{background:#ffe9e9;color:#d63030;border:1px solid #eda3a3}
+.chipbd.sell{background:#e2f5e9;color:#178a42;border:1px solid #9fd4ae}
 #sk-q{width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx)}
-#sk-q:focus{outline:none;border-color:var(--yel)}
-#sk-sug{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card2);border:1px solid var(--line);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.55);max-height:60vh;overflow-y:auto}
+#sk-q:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(152,88,184,.22)}
+#sk-sug{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card2);border:1px solid var(--line);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(152,88,184,.28);max-height:60vh;overflow-y:auto}
 .sksug{padding:12px;cursor:pointer;border-top:1px solid var(--line);font-size:15.5px}
 .sksug:first-child{border-top:none}
-.sksug:active,.sksug:hover{background:#3a2a72}
+.sksug:active,.sksug:hover{background:#f4e7fd}
 .heatwrap{display:flex;flex-wrap:wrap;gap:5px}
-.htile{border-radius:9px;padding:7px 9px;cursor:pointer;color:#fff;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.14)}
+.htile{border-radius:9px;padding:7px 9px;cursor:pointer;color:#fff;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(74,51,88,.16)}
 .htile:hover{outline:2px solid var(--blu)}
 .htile .hn{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .htile .hc{font-size:16px;font-weight:800}
@@ -175,7 +175,7 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="kbtn" onclick="kClearLines()">清除畫線</button>
     <span class="mut">左右拖曳平移看歷史・滾輪／雙指捏合縮放（以游標／手指中點為中心，手機與電腦同一套）・雙擊圖面清除點選價線並回最新</span>
   </div>
-  <div class="mut" style="margin:2px 0">線的顏色：<b style="color:#ffd60a">🟡 亮黃實線＝我的線（自己畫的）</b>｜系統線＝自動趨勢線（<span style="color:#ff7a7a">紅＝壓力</span>、<span style="color:#3ddc84">綠＝支撐</span>，開「★ 趨勢線」才顯示）｜均線：<span style="color:#f5c542">黃＝5</span>、<span style="color:#4da3ff">藍＝20</span>、<span style="color:#c77dff">紫＝60</span></div>
+  <div class="mut" style="margin:2px 0">線的顏色：<b style="color:#a87e00">🟡 亮黃實線＝我的線（自己畫的）</b>｜系統線＝自動趨勢線（<span style="color:#e05252">紅＝壓力</span>、<span style="color:#0da85c">綠＝支撐</span>，開「★ 趨勢線」才顯示）｜均線：<span style="color:#e3a008">黃＝5</span>、<span style="color:#4f7fc9">藍＝20</span>、<span style="color:#9858b8">紫＝60</span></div>
   <div id="fut-pat" style="margin:4px 0"></div>
   <canvas id="kc" height="640"></canvas>
   <div id="kbox" class="mut" style="margin-top:6px">👆 點任一根 K 棒：看該棒時間、開高低收、漲跌、成交量與大量K倍數。</div>
@@ -296,7 +296,7 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="kbtn" onclick="skClearLines()">清除畫線</button>
     <span class="mut" id="sk-draw-note"></span>
   </div>
-  <div class="mut" style="margin:2px 0">線的顏色：<b style="color:#ffd60a">🟡 亮黃實線＝我的線（自己畫的）</b>｜系統線＝自動趨勢線（<span style="color:#ff7a7a">紅＝下降</span>、<span style="color:#3ddc84">綠＝上升</span>）與支撐壓力虛線｜均線：<span style="color:#f5c542">黃＝5</span>、<span style="color:#4da3ff">藍＝20</span>、<span style="color:#c77dff">紫＝60</span>｜<span style="color:#facc15">黃色半透明帶＝主力成本區（轉折區）</span></div>
+  <div class="mut" style="margin:2px 0">線的顏色：<b style="color:#a87e00">🟡 亮黃實線＝我的線（自己畫的）</b>｜系統線＝自動趨勢線（<span style="color:#e05252">紅＝下降</span>、<span style="color:#0da85c">綠＝上升</span>）與支撐壓力虛線｜均線：<span style="color:#e3a008">黃＝5</span>、<span style="color:#4f7fc9">藍＝20</span>、<span style="color:#9858b8">紫＝60</span>｜<span style="color:#a87e00">黃色半透明帶＝主力成本區（轉折區）</span></div>
   <div id="sk-pat" style="margin:4px 0"></div>
   <div id="sk-score" style="margin:4px 0"></div>
   <div id="sk-lgd"></div>
@@ -636,7 +636,7 @@ function renderOB(){var el=$('obk');if(!el)return;var L=D&&D.latest;var key=L?St
  var mx=1;[1,3].forEach(function(k){bk[k].forEach(function(v){if(v>mx)mx=v})});
  var bar=function(v,c,al){return '<div style="height:13px;background:'+c+';width:'+Math.round(100*(v||0)/mx)+'%;margin-left:'+(al?'auto':'0')+';border-radius:3px"></div>'};
  h+='<table class="obtab"><tr><th style="text-align:right;width:32%">委買量</th><th>委買價</th><th>委賣價</th><th style="text-align:left;width:32%">委賣量</th></tr>';
- for(var j=0;j<5;j++)h+='<tr><td>'+bar(bk[1][j],'rgba(255,77,79,.45)',1)+'<div style="text-align:right">'+fm(bk[1][j])+'</div></td><td class="red" style="font-weight:700">'+fm(bk[0][j])+'</td><td class="grn" style="font-weight:700">'+fm(bk[2][j])+'</td><td>'+bar(bk[3][j],'rgba(34,197,94,.45)',0)+'<div>'+fm(bk[3][j])+'</div></td></tr>';
+ for(var j=0;j<5;j++)h+='<tr><td>'+bar(bk[1][j],'rgba(232,58,58,.45)',1)+'<div style="text-align:right">'+fm(bk[1][j])+'</div></td><td class="red" style="font-weight:700">'+fm(bk[0][j])+'</td><td class="grn" style="font-weight:700">'+fm(bk[2][j])+'</td><td>'+bar(bk[3][j],'rgba(28,163,80,.45)',0)+'<div>'+fm(bk[3][j])+'</div></td></tr>';
  var sb=bk[1].reduce(function(a,b){return a+(b||0)},0),sa=bk[3].reduce(function(a,b){return a+(b||0)},0),rt=sa?sb/sa:0;
  h+='</table><div style="font-size:13.5px;margin-top:4px">五檔委買 <b class="red">'+fm(sb)+'</b> 口 vs 委賣 <b class="grn">'+fm(sa)+'</b> 口｜比值 <b class="'+(rt>1.2?'red':rt<0.83?'grn':'yel')+'">'+rt.toFixed(2)+'</b>'+(rt>1.2?'（買方掛單較厚）':rt<0.83?'（賣方掛單較厚）':'（均衡）')+'<span class="mut">｜'+esc(String(L.time||'').slice(5))+' 推送</span></div>';
  el.innerHTML=h}
@@ -669,24 +669,24 @@ function renderOPForce(){var el=$('opforce');if(!el)return;var L=D&&D.latest;var
  +'<div style="font-size:13.5px">Call 淨力道 <b class="'+(cc>=0?'red':'grn')+'">'+(cc>=0?'+':'')+f(Math.round(cc))+'</b>（近 '+CW+' 分 '+(cW>=0?'+':'')+f(Math.round(cW))+'，'+trend(cW,cWp)+'）｜Put 淨力道 <b class="'+(pp>=0?'red':'grn')+'">'+(pp>=0?'+':'')+f(Math.round(pp))+'</b>（近 '+CW+' 分 '+(pW>=0?'+':'')+f(Math.round(pW))+'，'+trend(pW,pWp)+'）｜<b>'+verdict+'</b></div>'
  +'<div style="font-size:13.5px;margin-top:2px">Call 判斷：<b>'+jC+'</b><br>Put 判斷：<b>'+jP+'</b></div>'
  +'<canvas id="opfc" height="112" style="margin-top:4px"></canvas>'
- +'<div class="mut"><span style="color:#ff4d4f">━ Call 累計淨力道</span>｜<span style="color:#22c55e">━ Put 累計淨力道</span>｜<span style="color:#e3b341">▮ 淨力道柱（Call−Put 累計）</span>（仿 OP鳥鳥多空力道副圖：柱＋雙線同圖、右側結尾標籤；每分鐘主買－主賣累計，本盤 '+ses.length+' 分鐘）</div>';
+ +'<div class="mut"><span style="color:#e83a3a">━ Call 累計淨力道</span>｜<span style="color:#1ca350">━ Put 累計淨力道</span>｜<span style="color:#c77400">▮ 淨力道柱（Call−Put 累計）</span>（仿 OP鳥鳥多空力道副圖：柱＋雙線同圖、右側結尾標籤；每分鐘主買－主賣累計，本盤 '+ses.length+' 分鐘）</div>';
  var c2=$('opfc');if(!c2)return;var g=c2.getContext('2d');var W=c2.clientWidth,H=112;if(!W)return;var dpr=window.devicePixelRatio||1;
  if(c2.width!==Math.round(W*dpr)){c2.width=Math.round(W*dpr);c2.height=Math.round(H*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  var net=cn.map(function(v,i){return v-pn[i]});
  var mx=1;cn.concat(pn).concat(net).forEach(function(v){mx=Math.max(mx,Math.abs(v))});var np=cn.length;
  var X=function(i){return 4+(np>1?i/(np-1):0)*(W-8)},Y=function(v){return H/2-v/mx*(H/2-10)};
- g.strokeStyle='#46367e';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+ g.strokeStyle='#dcb3f5';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
  var bw2=Math.max(1,(W-8)/Math.max(1,np));
- net.forEach(function(v,i){g.fillStyle=v>=0?'rgba(255,77,79,.40)':'rgba(34,197,94,.40)';var y0=Y(0),y1=Y(v);g.fillRect(X(i)-bw2/2,Math.min(y0,y1),bw2,Math.max(1,Math.abs(y1-y0)))});
+ net.forEach(function(v,i){g.fillStyle=v>=0?'rgba(232,58,58,.38)':'rgba(28,163,80,.38)';var y0=Y(0),y1=Y(v);g.fillRect(X(i)-bw2/2,Math.min(y0,y1),bw2,Math.max(1,Math.abs(y1-y0)))});
  function line(a,col){g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();a.forEach(function(v,i){var x=X(i),y=Y(v);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1}
- line(cn,'#ff4d4f');line(pn,'#22c55e');
- var tg3=[{v:net[np-1],col:net[np-1]>=0?'#ff4d4f':'#22c55e',t:'淨 '},{v:cn[np-1],col:'#ff4d4f',t:'Call '},{v:pn[np-1],col:'#22c55e',t:'Put '}].map(function(o){return{v:o.v,col:o.col,t:o.t+(o.v>=0?'+':'')+f(Math.round(o.v)),Y:Y(o.v)}}).sort(function(a,b){return a.Y-b.Y});
+ line(cn,'#e83a3a');line(pn,'#1ca350');
+ var tg3=[{v:net[np-1],col:net[np-1]>=0?'#e83a3a':'#1ca350',t:'淨 '},{v:cn[np-1],col:'#e83a3a',t:'Call '},{v:pn[np-1],col:'#1ca350',t:'Put '}].map(function(o){return{v:o.v,col:o.col,t:o.t+(o.v>=0?'+':'')+f(Math.round(o.v)),Y:Y(o.v)}}).sort(function(a,b){return a.Y-b.Y});
  var ly3=9;tg3.forEach(function(o){o.yy=Math.max(o.Y,ly3);ly3=o.yy+16});
  if(tg3.length&&tg3[tg3.length-1].yy>H-9){var sh3=tg3[tg3.length-1].yy-(H-9);tg3.forEach(function(o){o.yy-=sh3})}
  g.font='bold 10px sans-serif';
  tg3.forEach(function(o){var w3=g.measureText(o.t).width+8;g.fillStyle=o.col;g.fillRect(W-w3-2,o.yy-7,w3,14);g.fillStyle='#111';g.fillText(o.t,W-w3+2,o.yy+3.5)});
- g.fillStyle='#b3abde';g.font='10px sans-serif';g.fillText('+'+f(Math.round(mx)),4,10);g.fillText('-'+f(Math.round(mx)),4,H-3)}
+ g.fillStyle='#7d6a8a';g.font='10px sans-serif';g.fillText('+'+f(Math.round(mx)),4,10);g.fillText('-'+f(Math.round(mx)),4,H-3)}
 // ===== 委買委賣消長圖（五檔合計時間序列；資料＝bars 20/21 欄，2026-12-29 21:11 起才有值，只畫有資料的段落、不往前補線）=====
 var OBFT='';var OBF_DOM=0.20; // 占上風門檻：買賣差÷較大的一邊 > OBF_DOM(20%) 才算占上風，否則兩邊拉鋸
 function renderOBFlow(){var el=$('obflow');if(!el)return;var L=D&&D.latest;var key=L?String(L.time):'';
@@ -701,17 +701,17 @@ function renderOBFlow(){var el=$('obflow');if(!el)return;var L=D&&D.latest;var k
  var h=H3+'<div style="font-size:13.5px">現在委買 <b class="red">'+f(X)+'</b> 口 vs 委賣 <b class="grn">'+f(Y)+'</b> 口｜差 '+(df>=0?'+':'')+f(df)+' 口 → '+who+'<span class="mut">（差超過較大邊的 20% 才算占上風）</span></div>';
  if(ses.length<2){el.innerHTML=h+'<div class="mut">本盤五檔合計才剛開始累積（目前 '+ses.length+' 分鐘），點太少先不畫線，再幾分鐘就會連成線。</div>';return}
  h+='<canvas id="obfc" height="92" style="margin-top:4px"></canvas>'
- +'<div class="mut"><span style="color:#ff4d4f">━ 委買合計</span>｜<span style="color:#22c55e">━ 委賣合計</span>（每分鐘五檔委買／委賣總口數；資料自 '+esc(String(ses[0][0]).slice(5,16))+' 起，本盤 '+ses.length+' 分鐘；21:11 之前此欄是空的，照實不補線）</div>';
+ +'<div class="mut"><span style="color:#e83a3a">━ 委買合計</span>｜<span style="color:#1ca350">━ 委賣合計</span>（每分鐘五檔委買／委賣總口數；資料自 '+esc(String(ses[0][0]).slice(5,16))+' 起，本盤 '+ses.length+' 分鐘；21:11 之前此欄是空的，照實不補線）</div>';
  el.innerHTML=h;
  var c2=$('obfc');if(!c2)return;var g=c2.getContext('2d');var W=c2.clientWidth,H=92;if(!W)return;var dpr=window.devicePixelRatio||1;
  if(c2.width!==Math.round(W*dpr)){c2.width=Math.round(W*dpr);c2.height=Math.round(H*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  var mx=1;bs.concat(as).forEach(function(v){mx=Math.max(mx,v)});var np=bs.length;
  var XX=function(i){return 4+(np>1?i/(np-1):0)*(W-8)},YY=function(v){return H-14-(v/mx)*(H-24)};
- g.strokeStyle='#46367e';g.beginPath();g.moveTo(0,H-14);g.lineTo(W,H-14);g.stroke();
+ g.strokeStyle='#dcb3f5';g.beginPath();g.moveTo(0,H-14);g.lineTo(W,H-14);g.stroke();
  function line(a,col){g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();a.forEach(function(v,i){var x=XX(i),y=YY(v);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1}
- line(bs,'#ff4d4f');line(as,'#22c55e');
- g.fillStyle='#b3abde';g.font='10px sans-serif';g.fillText('最大 '+f(Math.round(mx))+' 口',4,10);
+ line(bs,'#e83a3a');line(as,'#1ca350');
+ g.fillStyle='#7d6a8a';g.font='10px sans-serif';g.fillText('最大 '+f(Math.round(mx))+' 口',4,10);
  var t0=String(ses[0][0]).slice(11,16),t1=String(ses[ses.length-1][0]).slice(11,16);
  g.fillText(t0,4,H-2);g.fillText(t1,W-4-g.measureText(t1).width,H-2)}
 // ===== 期貨層級標籤（仿 OP鳥鳥圖3：Call/Put 牆、VWAP、Max Pain）=====
@@ -732,16 +732,16 @@ function futLevels(){var tags=[],note='';
  var ow=null,owStale=false;try{if(D&&D.store&&D.store.optwall)ow=JSON.parse(D.store.optwall)}catch(e){}
  if(ow){var dm=String(ow.d||'').match(/(\d{4})\/(\d{2})\/(\d{2})/);
   if(dm){var t0=new Date();t0.setHours(0,0,0,0);if(Math.round((t0-new Date(+dm[1],+dm[2]-1,+dm[3]))/864e5)>4)owStale=true}else owStale=true}
- if(ow&&!owStale&&(ow.cw||ow.pw||ow.mp)){if(ow.cw)tags.push({p:+ow.cw,col:'#ff5a5f',txt:'Call Wall '+f(Math.round(+ow.cw)),line:1});
-  if(ow.pw)tags.push({p:+ow.pw,col:'#3fb950',txt:'Put Wall '+f(Math.round(+ow.pw)),line:1});
-  if(ow.mp)tags.push({p:+ow.mp,col:'#58a6ff',txt:'Max Pain '+f(Math.round(+ow.mp)),line:1});
+ if(ow&&!owStale&&(ow.cw||ow.pw||ow.mp)){if(ow.cw)tags.push({p:+ow.cw,col:'#e83a3a',txt:'Call Wall '+f(Math.round(+ow.cw)),line:1});
+  if(ow.pw)tags.push({p:+ow.pw,col:'#1ca350',txt:'Put Wall '+f(Math.round(+ow.pw)),line:1});
+  if(ow.mp)tags.push({p:+ow.mp,col:'#4f7fc9',txt:'Max Pain '+f(Math.round(+ow.mp)),line:1});
   note='右側標籤：Call Wall／Put Wall／Max Pain＝期交所每日未平倉分佈（'+(ow.d||'')+' 日資料）；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'}
- else{var w=futWalls();if(w){if(w.cw)tags.push({p:w.cw.p,col:'#ff5a5f',txt:'Call 量牆 '+f(w.cw.p),line:1});
-   if(w.pw)tags.push({p:w.pw.p,col:'#3fb950',txt:'Put 量牆 '+f(w.pw.p),line:1})}
+ else{var w=futWalls();if(w){if(w.cw)tags.push({p:w.cw.p,col:'#e83a3a',txt:'Call 量牆 '+f(w.cw.p),line:1});
+   if(w.pw)tags.push({p:w.pw.p,col:'#1ca350',txt:'Put 量牆 '+f(w.pw.p),line:1})}
   note=owStale?('右側標籤：Call／Put 量牆＝即時 T 字今日成交量最大履約價（即時量、非未平倉）；OI 牆資料為 '+(ow?ow.d||'':'')+'、已逾 4 天未更新，先退回量牆；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'):'右側標籤：Call／Put 量牆＝即時 T 字今日成交量最大履約價（即時量、非未平倉）；VWAP＝本盤價量加權均價；天花板／地板＝OD 兩平（日資料）。'}
- var odb=futOdBand();if(odb){tags.push({p:odb.hiC,col:'#c77dff',txt:'天花板 '+f(Math.round(odb.hiC))});tags.push({p:odb.loC,col:'#c77dff',txt:'地板 '+f(Math.round(odb.loC))})}
- var cc9=futChipCost();if(cc9!=null)tags.push({p:cc9,col:'#e6e9f0',txt:'主力成本 '+f(Math.round(cc9))});
- if(TF!=='D'&&TF!=='W'){var vw=futVWAP();if(vw)tags.push({p:vw,col:'#f7a8b8',txt:'VWAP '+f(vw),line:1})}
+ var odb=futOdBand();if(odb){tags.push({p:odb.hiC,col:'#9858b8',txt:'天花板 '+f(Math.round(odb.hiC))});tags.push({p:odb.loC,col:'#9858b8',txt:'地板 '+f(Math.round(odb.loC))})}
+ var cc9=futChipCost();if(cc9!=null)tags.push({p:cc9,col:'#77409a',txt:'主力成本 '+f(Math.round(cc9))});
+ if(TF!=='D'&&TF!=='W'){var vw=futVWAP();if(vw)tags.push({p:vw,col:'#c14b6e',txt:'VWAP '+f(vw),line:1})}
  if(note!==LVNOTEV){LVNOTEV=note;var ne=$('lvnote');if(ne)ne.textContent=note}
  return tags}
 // 主圖高度：桌機 640／平板 560／手機依螢幕高約 7 成（480–620），讓手機一開期貨頁主圖就是主角
@@ -777,7 +777,7 @@ function futBigSeries(){if(TF==='D'||TF==='W'||!D||!D.bars||!D.bars.length||!B.l
 function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devicePixelRatio||1;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- if(!B.length){ctx.fillStyle='#b3abde';ctx.font='13px sans-serif';ctx.fillText(FUTOK?'此週期目前沒有 K 線資料':'K 線載入中…',10,24);return}
+ if(!B.length){ctx.fillStyle='#7d6a8a';ctx.font='13px sans-serif';ctx.fillText(FUTOK?'此週期目前沒有 K 線資料':'K 線載入中…',10,24);return}
  if(END<0||END>=B.length)END=B.length-1;if(END<N-1)END=Math.min(B.length-1,N-1);
  var i0=Math.max(0,END-N+1),slice=B.slice(i0,END+1);
  var hi=-1e9,lo=1e9,vmax=1;slice.forEach(function(b){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l);vmax=Math.max(vmax,b.v)});
@@ -791,95 +791,97 @@ function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devic
  // 主力區底色帶（先畫，墊在 K 棒下）
  if(VP){ctx.fillStyle='rgba(250,204,21,0.14)';var zy1=Y(VP.zoneHi),zy2=Y(VP.zoneLo);
   ctx.fillRect(0,zy1,W,Math.max(2,zy2-zy1));
-  ctx.strokeStyle='rgba(250,204,21,0.55)';ctx.lineWidth=1;ctx.setLineDash([5,4]);
+  ctx.strokeStyle='rgba(217,164,0,0.6)';ctx.lineWidth=1;ctx.setLineDash([5,4]);
   ctx.beginPath();ctx.moveTo(0,zy1);ctx.lineTo(W,zy1);ctx.moveTo(0,zy2);ctx.lineTo(W,zy2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='rgba(250,204,21,0.85)';ctx.font='bold 11px sans-serif';
+  ctx.fillStyle='rgba(168,126,0,0.95)';ctx.font='bold 11px sans-serif';
   ctx.fillText('主力區 '+f(Math.round(VP.zoneLo))+'–'+f(Math.round(VP.zoneHi)),6,zy1+13)}
  // 轉折區色帶：OD 兩平價成本區（紫帶，與支撐壓力虛線、VP 黃色主力區分開）
  var ODB=futOdBand();
  if(ODB){[[ODB.lo,'OD 成本區（地板 '+f(Math.round(ODB.loC))+'）'],[ODB.hi,'OD 上方成本區（天花板 '+f(Math.round(ODB.hiC))+'）']].forEach(function(z){var bnd=z[0];
    var y1=Y(bnd[1]),y2=Y(bnd[0]);if(y2<0||y1>PH)return;
-   ctx.fillStyle='rgba(199,125,255,0.12)';ctx.fillRect(0,Math.max(0,y1),W,Math.min(PH,y2)-Math.max(0,y1));
-   ctx.strokeStyle='rgba(199,125,255,0.6)';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+   ctx.fillStyle='rgba(152,88,184,0.13)';ctx.fillRect(0,Math.max(0,y1),W,Math.min(PH,y2)-Math.max(0,y1));
+   ctx.strokeStyle='rgba(152,88,184,0.6)';ctx.lineWidth=1;ctx.setLineDash([6,4]);
    ctx.beginPath();ctx.moveTo(0,y1);ctx.lineTo(W,y1);ctx.moveTo(0,y2);ctx.lineTo(W,y2);ctx.stroke();ctx.setLineDash([]);
-   ctx.fillStyle='rgba(199,125,255,0.95)';ctx.font='bold 11px sans-serif';ctx.fillText(z[1],6,Math.max(11,Math.min(PH-3,(y1+y2)/2+4)))});
-  var cc2=futChipCost();if(cc2!=null&&cc2>lo&&cc2<hi){ctx.strokeStyle='rgba(230,233,240,0.55)';ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,Y(cc2));ctx.lineTo(W,Y(cc2));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(230,233,240,0.85)';ctx.font='11px sans-serif';ctx.fillText('主力成本 '+f(Math.round(cc2)),6,Y(cc2)-3)}}
- ctx.strokeStyle='#382b66';ctx.fillStyle='#b3abde';ctx.font='11px sans-serif';
+   ctx.fillStyle='rgba(119,64,154,0.95)';ctx.font='bold 11px sans-serif';ctx.fillText(z[1],6,Math.max(11,Math.min(PH-3,(y1+y2)/2+4)))});
+  var cc2=futChipCost();if(cc2!=null&&cc2>lo&&cc2<hi){ctx.strokeStyle='rgba(152,88,184,0.55)';ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(0,Y(cc2));ctx.lineTo(W,Y(cc2));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(119,64,154,0.9)';ctx.font='11px sans-serif';ctx.fillText('主力成本 '+f(Math.round(cc2)),6,Y(cc2)-3)}}
+ ctx.strokeStyle='#ead8f4';ctx.fillStyle='#7d6a8a';ctx.font='11px sans-serif';
  [0.25,0.5,0.75].forEach(function(fr){var p=lo+(hi-lo)*fr;ctx.beginPath();ctx.moveTo(0,Y(p));ctx.lineTo(W,Y(p));ctx.stroke();ctx.fillText(String(Math.round(p)),4,Y(p)-3)});
  ctx.fillText(String(Math.round(hi-pad)),4,Y(hi-pad)-3);ctx.fillText(String(Math.round(lo+pad)),4,Y(lo+pad)+12);
- ctx.strokeStyle='#46367e';ctx.beginPath();ctx.moveTo(0,VY-6);ctx.lineTo(W,VY-6);ctx.stroke();
- ctx.fillStyle='#b3abde';ctx.fillText('成交量',4,VY+12);
- if(LAY.tl&&RA!=null){ctx.lineWidth=1.2;ctx.strokeStyle='#ff7a7a';ctx.beginPath();ctx.moveTo(0,Y(resY(i0)));ctx.lineTo(W,Y(resY(END)));ctx.stroke();
-  ctx.strokeStyle='#3ddc84';ctx.beginPath();ctx.moveTo(0,Y(supY(i0)));ctx.lineTo(W,Y(supY(END)));ctx.stroke();ctx.lineWidth=1}
+ ctx.strokeStyle='#dcb3f5';ctx.beginPath();ctx.moveTo(0,VY-6);ctx.lineTo(W,VY-6);ctx.stroke();
+ ctx.fillStyle='#7d6a8a';ctx.fillText('成交量',4,VY+12);
+ if(LAY.tl&&RA!=null){ctx.lineWidth=1.2;ctx.strokeStyle='#e05252';ctx.beginPath();ctx.moveTo(0,Y(resY(i0)));ctx.lineTo(W,Y(resY(END)));ctx.stroke();
+  ctx.strokeStyle='#0da85c';ctx.beginPath();ctx.moveTo(0,Y(supY(i0)));ctx.lineTo(W,Y(supY(END)));ctx.stroke();ctx.lineWidth=1}
  if(LAY.bb){var bbA=bbSeries(B.map(function(b){return b.c}),B.map(function(b){return b.hole?1:0}));
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,PH);ctx.clip();
-  ['u','m','d'].forEach(function(kk3){ctx.strokeStyle=kk3==='m'?'#d2a8ff':'rgba(210,168,255,.55)';ctx.lineWidth=kk3==='m'?1.2:1;ctx.beginPath();var stb=false;
+  ['u','m','d'].forEach(function(kk3){ctx.strokeStyle=kk3==='m'?'#8d5bd0':'rgba(141,91,208,.5)';ctx.lineWidth=kk3==='m'?1.2:1;ctx.beginPath();var stb=false;
    for(var bi=i0;bi<=END;bi++){var bv2=bbA[bi];if(!bv2){stb=false;continue}var bx=(bi-i0)*bw+bw/2,by=Y(bv2[kk3]);if(!stb){ctx.moveTo(bx,by);stb=true}else ctx.lineTo(bx,by)}ctx.stroke()});
   ctx.restore();ctx.lineWidth=1}
- slice.forEach(function(b,j){var i=i0+j,x=j*bw+bw/2,up=b.c>=b.o,col=up?'#ff4d4f':'#22c55e',w=Math.max(3,bw*0.62);
-  ctx.fillStyle=up?'rgba(255,77,79,.55)':'rgba(34,197,94,.55)';ctx.fillRect(x-w/2,YV(b.v),w,VY+VH-YV(b.v));
+ slice.forEach(function(b,j){var i=i0+j,x=j*bw+bw/2,up=b.c>=b.o,col=up?'#e83a3a':'#1ca350',w=Math.max(3,bw*0.62);
+  ctx.fillStyle=up?'rgba(232,58,58,.5)':'rgba(28,163,80,.5)';ctx.fillRect(x-w/2,YV(b.v),w,VY+VH-YV(b.v));
   ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(x,Y(b.h));ctx.lineTo(x,Y(b.l));ctx.stroke();
   ctx.fillStyle=col;ctx.fillRect(x-w/2,Y(Math.max(b.o,b.c)),w,Math.max(1.5,Math.abs(Y(b.o)-Y(b.c))));
   if(b.hole&&j>0){ctx.strokeStyle='rgba(139,148,158,0.65)';ctx.lineWidth=1;ctx.setLineDash([3,4]);
    ctx.beginPath();ctx.moveTo(j*bw,0);ctx.lineTo(j*bw,PH);ctx.stroke();ctx.setLineDash([]);
-   ctx.fillStyle='#b3abde';ctx.font='10px sans-serif';ctx.fillText('資料中斷',j*bw+3,12)}
-  if(LAY.big&&b.big){ctx.fillStyle='#e3b341';ctx.font='11px sans-serif';ctx.fillText('🔥',x-7,Y(b.h)-6)}
-  if(SEL===i){ctx.strokeStyle='#58a6ff';ctx.strokeRect(j*bw+1,4,bw-2,PH-6)}});
+   ctx.fillStyle='#7d6a8a';ctx.font='10px sans-serif';ctx.fillText('資料中斷',j*bw+3,12)}
+  if(LAY.big&&b.big){ctx.fillStyle='#c77400';ctx.font='11px sans-serif';ctx.fillText('🔥',x-7,Y(b.h)-6)}
+  if(SEL===i){ctx.strokeStyle='#4f7fc9';ctx.strokeRect(j*bw+1,4,bw-2,PH-6)}});
  // 主力進／出場標記（畫在量圖上排，與主圖的型態／頸線／轉折標籤錯開；規則見 futBigSeries 註解，推估標記）
  if(LAY.mf){var FB=null;try{FB=futBigSeries()}catch(e){console.log('mf',e)}
   if(FB){var mkList=[];
    for(var fi=i0;fi<=END;fi++)if(FB[fi]&&FB[fi].mk)mkList.push(fi);
    mkList.forEach(function(fi){var fx=(fi-i0)*bw+bw/2;
-    if(FB[fi].mk==='in'){ctx.fillStyle='#ff4d4f';ctx.beginPath();ctx.moveTo(fx,VY+2);ctx.lineTo(fx-4.5,VY+10);ctx.lineTo(fx+4.5,VY+10);ctx.fill()}
-    else{ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(fx,VY+10);ctx.lineTo(fx-4.5,VY+2);ctx.lineTo(fx+4.5,VY+2);ctx.fill()}});
+    if(FB[fi].mk==='in'){ctx.fillStyle='#e83a3a';ctx.beginPath();ctx.moveTo(fx,VY+2);ctx.lineTo(fx-4.5,VY+10);ctx.lineTo(fx+4.5,VY+10);ctx.fill()}
+    else{ctx.fillStyle='#1ca350';ctx.beginPath();ctx.moveTo(fx,VY+10);ctx.lineTo(fx-4.5,VY+2);ctx.lineTo(fx+4.5,VY+2);ctx.fill()}});
    ctx.font='bold 10px sans-serif';
    mkList.slice(-3).forEach(function(fi,ix,arr){if(ix>0&&fi-arr[ix-1]<5)return;var fx=(fi-i0)*bw+bw/2;
-    ctx.fillStyle=FB[fi].mk==='in'?'#ff7a7a':'#5ad68a';
+    ctx.fillStyle=FB[fi].mk==='in'?'#e05252':'#1f9d55';
     ctx.fillText(FB[fi].mk==='in'?'主力進場':'主力出場',Math.max(2,Math.min(W-52,fx+7)),VY+10)})}}
  // 均線（5 黃／20 藍／60 紫，Claude board 版配色）
  if(LAY.ma){var mc=B.map(function(b){return b.c});ctx.lineWidth=1.2;
-  [[5,'#f5c542'],[20,'#4da3ff'],[60,'#c77dff']].forEach(function(cfg){var per=cfg[0];ctx.strokeStyle=cfg[1];ctx.beginPath();var st=false,s=0;
+  [[5,'#e3a008'],[20,'#4f7fc9'],[60,'#9858b8']].forEach(function(cfg){var per=cfg[0];ctx.strokeStyle=cfg[1];ctx.beginPath();var st=false,s=0;
    for(var mi=0;mi<B.length;mi++){s+=mc[mi];if(mi>=per)s-=mc[mi-per];if(mi<per-1||mi<i0||mi>END){st=false;continue}
     var mx2=(mi-i0)*bw+bw/2,my2=Y(s/per);if(!st){ctx.moveTo(mx2,my2);st=true}else ctx.lineTo(mx2,my2)}ctx.stroke()});
   ctx.lineWidth=1}
  // 分價量水平量柱（右側，舊頁 drawVP 口徑與配色）
  if(VP){var maxW=W*(W<700?0.24:0.20);
   VP.bins.forEach(function(v,k){if(!(v>0))return;var y1=Y(lo+(k+1)*VP.bs),y2=Y(lo+VP.bs*k),w=v/VP.mx*maxW;
-   ctx.fillStyle=k===VP.pk?'rgba(250,204,21,0.7)':v>=VP.t3&&VP.t3>0?'rgba(96,165,250,0.6)':'rgba(96,165,250,0.32)';
+   ctx.fillStyle=k===VP.pk?'rgba(217,164,0,0.75)':v>=VP.t3&&VP.t3>0?'rgba(79,127,201,0.55)':'rgba(79,127,201,0.30)';
    ctx.fillRect(W-w,y1+1,w,Math.max(1,y2-y1-1));
-   ctx.strokeStyle='rgba(147,197,253,0.5)';ctx.lineWidth=0.5;ctx.strokeRect(W-w,y1+1,w,Math.max(1,y2-y1-1));ctx.lineWidth=1});
-  var yp=Y(VP.poc);ctx.strokeStyle='rgba(250,204,21,0.9)';ctx.lineWidth=1.5;ctx.setLineDash([2,3]);
+   ctx.strokeStyle='rgba(79,127,201,0.5)';ctx.lineWidth=0.5;ctx.strokeRect(W-w,y1+1,w,Math.max(1,y2-y1-1));ctx.lineWidth=1});
+  var yp=Y(VP.poc);ctx.strokeStyle='rgba(217,164,0,0.9)';ctx.lineWidth=1.5;ctx.setLineDash([2,3]);
   ctx.beginPath();ctx.moveTo(0,yp);ctx.lineTo(W,yp);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
   ctx.font='bold 11px sans-serif';var lab='量最大區 '+f(Math.round(VP.poc))+'（主力密集成本）',tw=ctx.measureText(lab).width;
-  var txp=Math.max(4,W-maxW-tw-10);ctx.fillStyle='rgba(26,18,54,0.88)';ctx.fillRect(txp-3,yp-11,tw+6,14);
-  ctx.fillStyle='#facc15';ctx.fillText(lab,txp,yp)}
+  var txp=Math.max(4,W-maxW-tw-10);ctx.fillStyle='#fff3b8';ctx.fillRect(txp-3,yp-11,tw+6,14);
+  ctx.fillStyle='#7a5200';ctx.fillText(lab,txp,yp)}
  // 手繪趨勢線＝我的線（亮黃實線；目前週期，localStorage 持久化；系統自動線是紅/綠，顏色分開）
  if(TLF.length||PEND){ctx.save();ctx.beginPath();ctx.rect(0,0,W,PH);ctx.clip();
   ctx.strokeStyle='#ffd60a';ctx.fillStyle='#ffd60a';
   TLF.forEach(function(L){if(L.b===L.a)return;var sl=(L.p2-L.p1)/(L.b-L.a);
-   ctx.lineWidth=2;ctx.beginPath();
+   ctx.strokeStyle='rgba(74,51,88,0.45)';ctx.lineWidth=4.5;ctx.beginPath();
    ctx.moveTo(0,Y(L.p1+sl*((i0-0.5)-L.a)));ctx.lineTo(W,Y(L.p1+sl*((END+0.5)-L.a)));ctx.stroke();
-   [[L.a,L.p1],[L.b,L.p2]].forEach(function(pt){if(pt[0]>=i0&&pt[0]<=END){ctx.beginPath();ctx.arc((pt[0]-i0)*bw+bw/2,Y(pt[1]),3,0,7);ctx.fill()}})});
-  if(PEND){ctx.beginPath();ctx.arc((PEND.i-i0)*bw+bw/2,Y(PEND.p),4,0,7);ctx.fill();
+   ctx.strokeStyle='#ffd60a';ctx.lineWidth=2;ctx.beginPath();
+   ctx.moveTo(0,Y(L.p1+sl*((i0-0.5)-L.a)));ctx.lineTo(W,Y(L.p1+sl*((END+0.5)-L.a)));ctx.stroke();
+   [[L.a,L.p1],[L.b,L.p2]].forEach(function(pt){if(pt[0]>=i0&&pt[0]<=END){ctx.beginPath();ctx.arc((pt[0]-i0)*bw+bw/2,Y(pt[1]),3,0,7);ctx.fill();ctx.strokeStyle='rgba(74,51,88,0.65)';ctx.lineWidth=1;ctx.stroke();ctx.strokeStyle='#ffd60a'}})});
+  if(PEND){ctx.beginPath();ctx.arc((PEND.i-i0)*bw+bw/2,Y(PEND.p),4,0,7);ctx.fill();ctx.strokeStyle='rgba(74,51,88,0.65)';ctx.lineWidth=1;ctx.stroke();ctx.strokeStyle='#ffd60a';
    if(DRAFT&&DRAFT.i!==PEND.i){ctx.lineWidth=2;ctx.setLineDash([7,4]);ctx.beginPath();ctx.moveTo((PEND.i-i0)*bw+bw/2,Y(PEND.p));ctx.lineTo((DRAFT.i-i0)*bw+bw/2,Y(DRAFT.p));ctx.stroke();ctx.setLineDash([])}
-   ctx.font='bold 11px sans-serif';ctx.fillText(PRESS?'畫我的線：拖曳中，放開完成':'畫我的線：第一點已定，再點第二根 K',6,16)}
+   ctx.font='bold 11px sans-serif';ctx.fillStyle='#8a5f00';ctx.fillText(PRESS?'畫我的線：拖曳中，放開完成':'畫我的線：第一點已定，再點第二根 K',6,16)}
   ctx.restore();ctx.lineWidth=1}
  // 點選 K 的收盤價水平虛線＋右軸標價
- if(SEL>=i0&&SEL<=END){var sy=Y(B[SEL].c);ctx.strokeStyle='#58a6ff';ctx.lineWidth=1.2;ctx.setLineDash([6,4]);
+ if(SEL>=i0&&SEL<=END){var sy=Y(B[SEL].c);ctx.strokeStyle='#4f7fc9';ctx.lineWidth=1.2;ctx.setLineDash([6,4]);
   ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;
   var sv=String(Math.round(B[SEL].c));ctx.font='bold 11px sans-serif';var tw2=ctx.measureText(sv).width+10;
-  ctx.fillStyle='#58a6ff';ctx.fillRect(W-tw2,sy-9,tw2,18);ctx.fillStyle='#17102e';ctx.fillText(sv,W-tw2+5,sy+4)}
+  ctx.fillStyle='#4f7fc9';ctx.fillRect(W-tw2,sy-9,tw2,18);ctx.fillStyle='#ffffff';ctx.fillText(sv,W-tw2+5,sy+4)}
  var ev=[];slice.forEach(function(b,j){var i=i0+j;if(LAY.pat&&b.pat)ev.push({i:i,k:'pat'});if(LAY.tl&&b.star)ev.push({i:i,k:'star'})});
  ev.sort(function(a,b){return a.i-b.i});
  var labeled=[];for(var e=ev.length-1;e>=0&&labeled.length<4;e--){var cand=ev[e];if(labeled.every(function(x){return Math.abs(x.i-cand.i)>4}))labeled.push(cand)}
  ctx.font='12px sans-serif';
  labeled.forEach(function(x,idx){var b=B[x.i],cx=(x.i-i0)*bw+bw/2,off=(idx%2)*13;
-  if(x.k==='star'){ctx.fillStyle='#e3b341';ctx.fillText('★突破',cx-14,Y(b.h)-20-off)}
-  else if(b.pat.indexOf('假突破')>=0){ctx.fillStyle='#ff5a5f';ctx.fillText('▼假突破',cx-20,Y(b.h)-20-off)}
-  else{ctx.fillStyle='#3fb950';ctx.fillText('▲破底翻',cx-20,Y(b.l)+28+off)}});
+  if(x.k==='star'){ctx.fillStyle='#c77400';ctx.fillText('★突破',cx-14,Y(b.h)-20-off)}
+  else if(b.pat.indexOf('假突破')>=0){ctx.fillStyle='#e83a3a';ctx.fillText('▼假突破',cx-20,Y(b.h)-20-off)}
+  else{ctx.fillStyle='#1ca350';ctx.fillText('▲破底翻',cx-20,Y(b.l)+28+off)}});
  // 右側層級標籤群（仿 OP鳥鳥圖3：Call/Put 牆、VWAP、OD 天花板/地板、主力成本、最新價；虛線＋右側標籤自動錯開）
  var LVT=[];try{LVT=futLevels()}catch(e){console.log('lv',e)}
- if(slice.length){var lp3=slice[slice.length-1];LVT.push({p:lp3.c,col:lp3.c>=lp3.o?'#ff4d4f':'#22c55e',txt:String(Math.round(lp3.c))})}
+ if(slice.length){var lp3=slice[slice.length-1];LVT.push({p:lp3.c,col:lp3.c>=lp3.o?'#e83a3a':'#1ca350',txt:String(Math.round(lp3.c))})}
  LVT.forEach(function(t){if(t.line&&t.p>lo&&t.p<hi){ctx.strokeStyle=t.col;ctx.globalAlpha=.5;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,Y(t.p));ctx.lineTo(W,Y(t.p));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}});
  var TT2=LVT.filter(function(t){return t.p>=lo&&t.p<=hi}).map(function(t){return{p:t.p,col:t.col,txt:t.txt,Y:Y(t.p)}}).sort(function(a,b){return a.Y-b.Y}),lyy2=9;
  TT2.forEach(function(t){t.yy=Math.max(t.Y,lyy2);lyy2=t.yy+17});
@@ -889,7 +891,7 @@ function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devic
   if(Math.abs(t.yy-t.Y)>2){ctx.strokeStyle=t.col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-12,t.Y);ctx.lineTo(x0,t.yy);ctx.stroke()}
   ctx.fillStyle=t.col;ctx.fillRect(x0,t.yy-7,twd,15);ctx.fillStyle='#111';ctx.fillText(t.txt,x0+5,t.yy+4)});
  ctx.lineWidth=1;
- ctx.fillStyle='#b3abde';ctx.font='11px sans-serif';
+ ctx.fillStyle='#7d6a8a';ctx.font='11px sans-serif';
  if(slice.length){ctx.fillText(slice[0].t,2,H-4);ctx.fillText(slice[Math.floor(slice.length/2)].t,W/2-14,H-4);ctx.fillText(slice[slice.length-1].t,W-34,H-4)}
  updCtl();
  try{updTurnFut()}catch(e){console.log('turn',e)}
@@ -1005,9 +1007,9 @@ function renderHeat(){var BD=BDP&&BDP.BD,el=$('heat');if(!el||el.hidden)return;i
  var mx=0;rows.forEach(function(r){mx=Math.max(mx,r.amt)});rows.sort(function(a,b){return b.amt-a.amt});
  el.innerHTML='<div class="mut" style="margin-bottom:6px">格子大小＝成交金額估算（現價 × 成交量，億元；有即時報價用今日量，否則用最近一日量並標明）｜顏色＝今日漲跌幅（紅漲綠跌，顏色越深幅度越大）｜點格子開該股大圖</div><div class="heatwrap">'
  +rows.map(function(r){var ch=r.chg,t=(ch==null||isNaN(ch))?0:Math.min(1,Math.abs(ch)/5);
-  var bg=(ch==null||isNaN(ch)||ch===0)?'background:#46367e':(ch>0?'background:rgba(224,49,49,'+(0.30+0.62*t).toFixed(2)+')':'background:rgba(24,160,80,'+(0.30+0.62*t).toFixed(2)+')');
+  var bg,bcol;if(ch==null||isNaN(ch)||ch===0){bg='background:#e8d2f7';bcol=';color:#4a3358'}else{var _lc=ch>0?[252,227,227]:[224,243,229],_tc=ch>0?[224,49,49]:[24,160,80];bg='background:rgb('+Math.round(_lc[0]+(_tc[0]-_lc[0])*t)+','+Math.round(_lc[1]+(_tc[1]-_lc[1])*t)+','+Math.round(_lc[2]+(_tc[2]-_lc[2])*t)+')';bcol=t>=0.55?';color:#fff':(ch>0?';color:#8f1d1d':';color:#14532d')}
   var w=(mx>0&&r.amt>0)?Math.round(96+150*Math.sqrt(r.amt/mx)):96;
-  return '<div class="htile" style="'+bg+';width:'+w+'px" onclick="showStkK(\''+esc(r.c)+'\')"><div class="hn">'+esc(r.c)+' '+esc(r.n)+'</div><div class="hc">'+(ch==null||isNaN(ch)?'—':(ch>0?'+':'')+f2(ch)+'%')+'</div><div class="hp">'+(r.px!=null?f2(r.px):'—')+'｜'+(r.amt>0?f2(r.amt)+' 億（'+r.asrc+'）':'金額載入中')+'</div></div>'}).join('')+'</div>'}
+  return '<div class="htile" style="'+bg+bcol+';width:'+w+'px" onclick="showStkK(\''+esc(r.c)+'\')"><div class="hn">'+esc(r.c)+' '+esc(r.n)+'</div><div class="hc">'+(ch==null||isNaN(ch)?'—':(ch>0?'+':'')+f2(ch)+'%')+'</div><div class="hp">'+(r.px!=null?f2(r.px):'—')+'｜'+(r.amt>0?f2(r.amt)+' 億（'+r.asrc+'）':'金額載入中')+'</div></div>'}).join('')+'</div>'}
 function pumpWall(){if(typeof fetchJSON!=='function'||typeof P2URL==='undefined')return;
  while(WALLIN<4&&WALLQ.length){var code=WALLQ.shift();if(WALLK[code])continue;WALLIN++;
   (function(cd){fetchJSON(P2URL+'?kjson='+encodeURIComponent(cd)+'&mt='+(MKTMAP[cd]||'T')).then(function(x){WALLIN--;WALLK[cd]=x||{err:1};drawTile(cd);if(STKVM==='heat')renderHeat();var u=null;try{u=wallUniverse(BDP.BD).filter(function(z){return z.c===cd})[0]}catch(e){}if(u){var L=liveOf(u.c,u.close,null);if(!L.live&&WALLK[cd].d&&WALLK[cd].d.c&&WALLK[cd].d.c.length>=2){var dd=WALLK[cd].d,nn=dd.c.length;var pe=$('wtp-'+cd),ce=$('wtc-'+cd);if(pe){pe.textContent=f2(dd.c[nn-1])+'＊';var cg=(dd.c[nn-1]/dd.c[nn-2]-1)*100;pe.className='wp '+(cg>0?'red':cg<0?'grn':'');if(ce)ce.innerHTML='<span class="'+(cg>0?'red':cg<0?'grn':'')+'">'+(cg>0?'+':'')+f2(cg)+'%</span>'}}}pumpWall()})})(code)}}
@@ -1015,11 +1017,11 @@ function drawTile(code){var cEl=$('wtcv-'+code);if(!cEl)return;var K=WALLK[code]
  var g=cEl.getContext('2d');var W=cEl.clientWidth,H=64;if(!W)return;var dpr=window.devicePixelRatio||1;
  if(cEl.width!==Math.round(W*dpr)){cEl.width=Math.round(W*dpr);cEl.height=Math.round(H*dpr)}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
- if(!dd||!dd.c||dd.c.length<5){g.fillStyle='#b3abde';g.font='11px sans-serif';g.fillText(K?'無日 K 資料':'K 線載入中…',4,16);return}
+ if(!dd||!dd.c||dd.c.length<5){g.fillStyle='#7d6a8a';g.font='11px sans-serif';g.fillText(K?'無日 K 資料':'K 線載入中…',4,16);return}
  var n=Math.min(40,dd.c.length),i0=dd.c.length-n,hi=-1e9,lo=1e9;
  for(var i=i0;i<dd.c.length;i++){hi=Math.max(hi,dd.h[i]);lo=Math.min(lo,dd.l[i])}
  if(!(hi>lo))return;var bw=W/n;function Y(p){return 3+(hi-p)/(hi-lo)*(H-6)}
- for(var j=0;j<n;j++){var i2=i0+j,x=j*bw+bw/2,up=dd.c[i2]>=dd.o[i2],col=up?'#ff4d4f':'#22c55e',w=Math.max(1,bw*0.62);
+ for(var j=0;j<n;j++){var i2=i0+j,x=j*bw+bw/2,up=dd.c[i2]>=dd.o[i2],col=up?'#e83a3a':'#1ca350',w=Math.max(1,bw*0.62);
   g.strokeStyle=col;g.beginPath();g.moveTo(x,Y(dd.h[i2]));g.lineTo(x,Y(dd.l[i2]));g.stroke();
   g.fillStyle=col;g.fillRect(x-w/2,Y(Math.max(dd.o[i2],dd.c[i2])),w,Math.max(1,Math.abs(Y(dd.o[i2])-Y(dd.c[i2]))))}}
 function renderStk(){var BD=BDP&&BDP.BD;
@@ -1128,9 +1130,9 @@ function skUndoLine(){if(!SKTL.length)return;SKTL.pop();if(SKCODE)tlSave('STK|'+
 // 計畫線：該股在 bdata plan 的進場／停損／目標（A 觸發・停損・目標；B 買區上下緣・停損；C 停損・月線）
 function planLines(code){var BD=BDP&&BDP.BD,P=(BD&&BD.plan)||{},out=[];
  function find(arr){for(var i=0;i<(arr||[]).length;i++)if(arr[i].c===code)return arr[i];return null}
- var a=find(P.A);if(a){if(a.trig!=null)out.push({p:+a.trig,c:'#3fb950',t:'A觸發',g:'A'});if(a.stop!=null)out.push({p:+a.stop,c:'#ff5a5f',t:'A停損',g:'A'});if(a.tgt!=null)out.push({p:+a.tgt,c:'#58a6ff',t:'A目標',g:'A'})}
- var b=find(P.B);if(b){if(b.zhi!=null)out.push({p:+b.zhi,c:'#3fb950',t:'B買區上緣',g:'B',d:1});if(b.zlo!=null)out.push({p:+b.zlo,c:'#3fb950',t:'B買區下緣',g:'B',d:1});if(b.stop!=null)out.push({p:+b.stop,c:'#ff5a5f',t:'B停損',g:'B'})}
- var cc=find(P.C);if(cc){if(cc.stop!=null)out.push({p:+cc.stop,c:'#ff5a5f',t:'C停損',g:'C'});if(cc.m20!=null)out.push({p:+cc.m20,c:'#58a6ff',t:'C月線',g:'C',d:1})}
+ var a=find(P.A);if(a){if(a.trig!=null)out.push({p:+a.trig,c:'#1ca350',t:'A觸發',g:'A'});if(a.stop!=null)out.push({p:+a.stop,c:'#e83a3a',t:'A停損',g:'A'});if(a.tgt!=null)out.push({p:+a.tgt,c:'#4f7fc9',t:'A目標',g:'A'})}
+ var b=find(P.B);if(b){if(b.zhi!=null)out.push({p:+b.zhi,c:'#1ca350',t:'B買區上緣',g:'B',d:1});if(b.zlo!=null)out.push({p:+b.zlo,c:'#1ca350',t:'B買區下緣',g:'B',d:1});if(b.stop!=null)out.push({p:+b.stop,c:'#e83a3a',t:'B停損',g:'B'})}
+ var cc=find(P.C);if(cc){if(cc.stop!=null)out.push({p:+cc.stop,c:'#e83a3a',t:'C停損',g:'C'});if(cc.m20!=null)out.push({p:+cc.m20,c:'#4f7fc9',t:'C月線',g:'C',d:1})}
  return out.filter(function(x){return x.p>0&&!isNaN(x.p)})}
 var SKNM=null; // 全上市櫃對照表（bdata.names：{code:[簡稱,市場,全名]}），個股搜尋用
 function buildMaps(BD){if(BD.names){SKNM=BD.names;Object.keys(BD.names).forEach(function(c){var e=BD.names[c];if(e&&e[0]){if(!NAMEMAP[c])NAMEMAP[c]=e[0];MKTMAP[c]=e[1]==='O'?'O':'T'}})}
@@ -1195,12 +1197,12 @@ function skAnalyze(K,i0){
  var H=PV.H,L=PV.L,Hv=H.filter(function(i){return i>=i0}),Lv=L.filter(function(i){return i>=i0});var res={tl:[],pat:[],neck:[],lv:[]};
  var dl=(function(){var best=null;for(var a=0;a<Hv.length;a++)for(var b=a+1;b<Hv.length;b++){var A={x:Hv[a],y:h[Hv[a]]},B={x:Hv[b],y:h[Hv[b]]};if(B.y>=A.y||B.x-A.x<4)continue;var ok=true;for(var i=A.x+1;i<B.x;i++)if(c[i]>skLineAt(A,B,i)){ok=false;break}if(!ok)continue;if(!best||B.x>best.B.x||(B.x===best.B.x&&A.y>best.A.y))best={A:A,B:B}}return best})();
  if(dl){var y=skLineAt(dl.A,dl.B,n-1);var br=c[n-1]>y;var fb=-1;for(var i=dl.B.x+1;i<n;i++)if(c[i]>skLineAt(dl.A,dl.B,i)){fb=i;break}
-  res.tl.push({A:dl.A,B:dl.B,col:'#ff7a7a',lab:'下降趨勢線'});
+  res.tl.push({A:dl.A,B:dl.B,col:'#e05252',lab:'下降趨勢線'});
   if(fb>=0){var vv=v[fb]>=1.5*(skSum(v.slice(Math.max(0,fb-20),fb))/Math.min(20,fb||1));res.pat.push({t:'bull',s:'突破下降趨勢線'+(vv?'（帶量）':'（量不足）')+(br?'，目前仍在線上':'，但已跌回線下'),x:fb,y:c[fb]})}
   else res.pat.push({t:'neu',s:'下降趨勢線壓力約 '+y.toFixed(2)+'（尚未突破）'})}
  var ul=(function(){var best=null;for(var a=0;a<Lv.length;a++)for(var b=a+1;b<Lv.length;b++){var A={x:Lv[a],y:l[Lv[a]]},B={x:Lv[b],y:l[Lv[b]]};if(B.y<=A.y||B.x-A.x<4)continue;var ok=true;for(var i=A.x+1;i<B.x;i++)if(c[i]<skLineAt(A,B,i)){ok=false;break}if(!ok)continue;if(!best||B.x>best.B.x||(B.x===best.B.x&&A.y<best.A.y))best={A:A,B:B}}return best})();
  if(ul){var y2=skLineAt(ul.A,ul.B,n-1);var fb2=-1;for(var i=ul.B.x+1;i<n;i++)if(c[i]<skLineAt(ul.A,ul.B,i)){fb2=i;break}
-  res.tl.push({A:ul.A,B:ul.B,col:'#3ddc84',lab:'上升趨勢線'});
+  res.tl.push({A:ul.A,B:ul.B,col:'#0da85c',lab:'上升趨勢線'});
   if(fb2>=0)res.pat.push({t:'bear',s:'跌破上升趨勢線（多頭結構轉弱）',x:fb2,y:c[fb2]});else res.pat.push({t:'bull',s:'守在上升趨勢線上，支撐約 '+y2.toFixed(2)})}
  for(var b=Lv.length-1;b>=1;b--){var i2=Lv[b],i1=Lv[b-1];if(i2-i1<5)continue;var a1=l[i1],a2=l[i2];if(Math.abs(a2/a1-1)>0.03)continue;var pk=-1,ph=-1;for(var i=i1+1;i<i2;i++)if(h[i]>ph){ph=h[i];pk=i}
   if(ph/Math.min(a1,a2)-1<0.04)continue;var br2=-1;for(var i=i2+1;i<n;i++)if(c[i]>ph){br2=i;break}if(br2>=0&&br2<n-20)break;if(br2<0&&c[n-1]<Math.min(a1,a2))break;
@@ -1320,7 +1322,7 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
  if(c2.width!==Math.round(W*dpr)||c2.height!==Math.round(H*dpr)){c2.width=Math.round(W*dpr);c2.height=Math.round(H*dpr);c2.style.height=H+'px'}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.font='11px sans-serif';
  var patEl=$('sk-pat'),lgdEl=$('sk-lgd');if(patEl)patEl.innerHTML='';if(lgdEl)lgdEl.innerHTML='';
- if(!kk||!kk.c||!kk.c.length){g.fillStyle='#b3abde';g.font='13px sans-serif';g.fillText(SKK?'此週期沒有 K 線資料（來源未提供）':'載入中…',8,20);if(SKK)$('sk-info').innerHTML='<span class="mut">此週期無資料。</span>';return}
+ if(!kk||!kk.c||!kk.c.length){g.fillStyle='#7d6a8a';g.font='13px sans-serif';g.fillText(SKK?'此週期沒有 K 線資料（來源未提供）':'載入中…',8,20);if(SKK)$('sk-info').innerHTML='<span class="mut">此週期無資料。</span>';return}
  var n=kk.c.length;if(SKEND<0||SKEND>=n)SKEND=n-1;if(SKEND<SKN-1)SKEND=Math.min(n-1,SKN-1);
  var i0=Math.max(0,SKEND-SKN+1),show=SKEND-i0+1;
  var FUT=Math.max(6,Math.round(show*0.08)),L=6,R=64,pw=W-L-R,bw=pw/(show+FUT),xr=L+pw;
@@ -1333,89 +1335,92 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
  var top=6;function Y(p){return top+(hi-p)/(hi-lo)*(Hm-top-4)}
  SKGEO={i0:i0,cnt:show,W:W,PH:Hm,hi:hi,lo:lo,top:top,end:SKEND};
  var KT={t:kk.t.slice(0,SKEND+1),o:kk.o.slice(0,SKEND+1),h:kk.h.slice(0,SKEND+1),l:kk.l.slice(0,SKEND+1),c:kk.c.slice(0,SKEND+1),v:kk.v.slice(0,SKEND+1)};
- g.strokeStyle='#46367e';g.strokeRect(L,top-2,pw,Hm-top+2);g.fillStyle='#b3abde';g.fillText('K 線（'+({k15:'15分',k60:'60分',d:'日',w:'週',m:'月'})[SKP]+'）',L+4,top+12);
- for(var q=0;q<=4;q++){var p=lo+(hi-lo)*q/4,yy=Y(p);g.fillStyle='#b3abde';g.fillText(fp(p),W-R+4,yy+4);g.strokeStyle='#2e2260';g.beginPath();g.moveTo(L,yy);g.lineTo(W-R,yy);g.stroke()}
+ g.strokeStyle='#dcb3f5';g.strokeRect(L,top-2,pw,Hm-top+2);g.fillStyle='#7d6a8a';g.fillText('K 線（'+({k15:'15分',k60:'60分',d:'日',w:'週',m:'月'})[SKP]+'）',L+4,top+12);
+ for(var q=0;q<=4;q++){var p=lo+(hi-lo)*q/4,yy=Y(p);g.fillStyle='#7d6a8a';g.fillText(fp(p),W-R+4,yy+4);g.strokeStyle='#ead8f4';g.beginPath();g.moveTo(L,yy);g.lineTo(W-R,yy);g.stroke()}
  var VPZ=SKLAY.vp?skVPZone(kk,i0,SKEND,lo,hi):null;
  if(VPZ){g.fillStyle='rgba(250,204,21,0.10)';var zy1=Y(VPZ.zoneHi),zy2=Y(VPZ.zoneLo);g.fillRect(L,zy1,pw,Math.max(2,zy2-zy1));
-  g.strokeStyle='rgba(250,204,21,0.5)';g.setLineDash([5,4]);g.beginPath();g.moveTo(L,zy1);g.lineTo(xr,zy1);g.moveTo(L,zy2);g.lineTo(xr,zy2);g.stroke();g.setLineDash([]);
-  g.fillStyle='rgba(250,204,21,0.9)';g.font='bold 11px sans-serif';g.fillText('主力成本區 '+fp(VPZ.zoneLo)+'–'+fp(VPZ.zoneHi),L+4,zy1+13);g.font='11px sans-serif'}
+  g.strokeStyle='rgba(217,164,0,0.55)';g.setLineDash([5,4]);g.beginPath();g.moveTo(L,zy1);g.lineTo(xr,zy1);g.moveTo(L,zy2);g.lineTo(xr,zy2);g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(168,126,0,0.95)';g.font='bold 11px sans-serif';g.fillText('主力成本區 '+fp(VPZ.zoneLo)+'–'+fp(VPZ.zoneHi),L+4,zy1+13);g.font='11px sans-serif'}
  var PULL=null; // 黃K「主力拉抬」規則（只日K）：當日漲幅 ≥5% 且量 ≥ 前 20 日均量 ×1.5（均量不含當日）。規則標記，不是真主力資料
  if(SKP==='d'){PULL=[];var vv20=skMa(kk.v,20);
   for(var pi2=0;pi2<n;pi2++){var pc2=pi2>0?kk.c[pi2-1]:null;PULL.push(!!(pc2&&pc2>0&&vv20[pi2-1]&&(kk.c[pi2]/pc2-1)>=0.05&&(kk.v[pi2]||0)>=1.5*vv20[pi2-1]))}}
  if(SKLAY.rb){var RBs=[5,10,20,30,60].map(function(nn2){return skMa(kk.c,nn2)}),maA=RBs[0],maB=RBs[4];
   g.save();g.beginPath();g.rect(L,top-2,pw,Hm-top+2);g.clip();
   for(var ri3=i0;ri3<SKEND;ri3++){if(maA[ri3]==null||maB[ri3]==null||maA[ri3+1]==null||maB[ri3+1]==null)continue;
-   g.fillStyle=maA[ri3]>=maB[ri3]?'rgba(63,185,80,0.13)':'rgba(255,90,95,0.13)';
+   g.fillStyle=maA[ri3]>=maB[ri3]?'rgba(28,163,80,0.14)':'rgba(232,58,58,0.12)';
    g.beginPath();g.moveTo(X(ri3),Y(maA[ri3]));g.lineTo(X(ri3+1),Y(maA[ri3+1]));g.lineTo(X(ri3+1),Y(maB[ri3+1]));g.lineTo(X(ri3),Y(maB[ri3]));g.closePath();g.fill()}
-  RBs.forEach(function(a,ai){g.strokeStyle='rgba(230,237,243,'+(0.10+ai*0.05).toFixed(2)+')';g.lineWidth=1;g.beginPath();var st8=false;
+  RBs.forEach(function(a,ai){g.strokeStyle='rgba(152,88,184,'+(0.30+ai*0.07).toFixed(2)+')';g.lineWidth=1;g.beginPath();var st8=false;
    for(var rj=i0;rj<=SKEND;rj++){if(a[rj]==null){st8=false;continue}var rx=X(rj),ry=Y(a[rj]);if(!st8){g.moveTo(rx,ry);st8=true}else g.lineTo(rx,ry)}g.stroke()});
   g.restore()}
- for(var i2=i0;i2<=SKEND;i2++){var up=kk.c[i2]>=kk.o[i2],col=(PULL&&PULL[i2])?'#ffd60a':(up?'#ff4d4f':'#22c55e'),xx=X(i2);g.strokeStyle=col;g.fillStyle=col;
+ for(var i2=i0;i2<=SKEND;i2++){var up=kk.c[i2]>=kk.o[i2],col=(PULL&&PULL[i2])?'#ffd60a':(up?'#e83a3a':'#1ca350'),xx=X(i2);g.strokeStyle=col;g.fillStyle=col;
   g.beginPath();g.moveTo(xx,Y(kk.h[i2]));g.lineTo(xx,Y(kk.l[i2]));g.stroke();
-  var bw2=Math.max(1,bw*0.7);g.fillRect(xx-bw2/2,Math.min(Y(kk.o[i2]),Y(kk.c[i2])),bw2,Math.max(1,Math.abs(Y(kk.c[i2])-Y(kk.o[i2]))))}
+  var bw2=Math.max(1,bw*0.7);g.fillRect(xx-bw2/2,Math.min(Y(kk.o[i2]),Y(kk.c[i2])),bw2,Math.max(1,Math.abs(Y(kk.c[i2])-Y(kk.o[i2]))));if(PULL&&PULL[i2]){g.strokeStyle='rgba(122,82,0,0.8)';g.lineWidth=1;g.strokeRect(xx-bw2/2,Math.min(Y(kk.o[i2]),Y(kk.c[i2])),bw2,Math.max(1,Math.abs(Y(kk.c[i2])-Y(kk.o[i2]))))}}
  function ln(a,col2){g.strokeStyle=col2;g.lineWidth=1.2;g.beginPath();var st=false;for(var i3=i0;i3<=SKEND;i3++){if(a[i3]==null){st=false;continue}var xx3=X(i3),yy3=Y(a[i3]);if(!st){g.moveTo(xx3,yy3);st=true}else g.lineTo(xx3,yy3)}g.stroke();g.lineWidth=1}
- ln(skMa(kk.c,5),'#f5c542');ln(skMa(kk.c,20),'#4da3ff');ln(skMa(kk.c,60),'#c77dff');
+ ln(skMa(kk.c,5),'#e3a008');ln(skMa(kk.c,20),'#4f7fc9');ln(skMa(kk.c,60),'#9858b8');
  if(SKBB){var bbS=bbSeries(kk.c);g.save();g.beginPath();g.rect(L,top-2,pw,Hm-top+2);g.clip();
-  ['u','m','d'].forEach(function(k3){g.strokeStyle=k3==='m'?'#d2a8ff':'rgba(210,168,255,.55)';g.lineWidth=k3==='m'?1.2:1;g.beginPath();var stb=false;
+  ['u','m','d'].forEach(function(k3){g.strokeStyle=k3==='m'?'#8d5bd0':'rgba(141,91,208,.5)';g.lineWidth=k3==='m'?1.2:1;g.beginPath();var stb=false;
    for(var bi=i0;bi<=SKEND;bi++){var bv=bbS[bi];if(!bv){stb=false;continue}var bx=X(bi),by=Y(bv[k3]);if(!stb){g.moveTo(bx,by);stb=true}else g.lineTo(bx,by)}g.stroke()});
   g.restore();g.lineWidth=1}
  var LG=[],AX=[];function lg(col2,t){LG.push('<span style="color:'+col2+'">'+t+'</span>')}function ax(p,col2){AX.push({p:p,col:col2})}
  g.save();g.beginPath();g.rect(L,top-2,pw,Hm-top+2);g.clip();
  if(SKP==='d'&&s&&s.launch){var li=-1;for(var liq=0;liq<n;liq++)if(skYmd(kk.t[liq])===s.launch){li=liq;break}
-  if(li>=i0&&li<=SKEND){g.fillStyle='#f5c542';g.fillText('▲發動',X(li)-12,Y(kk.l[li])+14);g.setLineDash([4,4]);g.strokeStyle='#f5c542';g.beginPath();g.moveTo(X(li),Y(kk.l[li]));g.lineTo(xr,Y(kk.l[li]));g.stroke();g.setLineDash([]);lg('#f5c542','▲發動 停損 '+fp(kk.l[li]));ax(kk.l[li],'#f5c542')}}
+  if(li>=i0&&li<=SKEND){g.fillStyle='#e3a008';g.fillText('▲發動',X(li)-12,Y(kk.l[li])+14);g.setLineDash([4,4]);g.strokeStyle='#e3a008';g.beginPath();g.moveTo(X(li),Y(kk.l[li]));g.lineTo(xr,Y(kk.l[li]));g.stroke();g.setLineDash([]);lg('#e3a008','▲發動 停損 '+fp(kk.l[li]));ax(kk.l[li],'#e3a008')}}
  var A=skAnalyze(KT,i0);
  if(SKLAY.tl)A.tl.forEach(function(t){g.strokeStyle=t.col;g.lineWidth=1.6;g.beginPath();g.moveTo(X(t.A.x),Y(t.A.y));g.lineTo(xr,Y(skLineAt(t.A,t.B,SKEND+FUT)));g.stroke();g.lineWidth=1;g.fillStyle=t.col;
   [t.A,t.B].forEach(function(pt){g.beginPath();g.arc(X(pt.x),Y(pt.y),3,0,7);g.fill()})});
- if(SKLAY.pt){g.setLineDash([6,4]);A.neck.forEach(function(nk){g.strokeStyle='#ffffff';g.beginPath();g.moveTo(X(nk.A.x),Y(nk.A.y));g.lineTo(xr,Y(nk.A.x===nk.B.x?nk.B.y:skLineAt(nk.A,nk.B,SKEND+FUT)));g.stroke();lg('#dddddd','— '+nk.lab)});g.setLineDash([]);
-  A.pat.forEach(function(pt){if(pt.mk)pt.mk.forEach(function(mi){g.fillStyle='#fff';g.fillText('●',X(mi)-4,Y(kk.l[mi])+14)});
-   if(pt.x!=null&&pt.x>=i0&&pt.x<=SKEND){g.fillStyle=pt.t==='bull'?'#ff9a9c':pt.t==='bear'?'#7be3a3':'#dddddd';g.fillText(pt.t==='bull'?'★':pt.t==='bear'?'▼':'◆',X(pt.x)-4,Y(pt.y)-10)}})}
- if(SKLAY.lv){A.lv.forEach(function(z){var col2=z.k==='sup'?'#3ddc84':z.k==='res'?'#ff9f43':'#ffd666',yy=Y(z.p);if(yy<top||yy>Hm)return;
+ if(SKLAY.pt){g.setLineDash([6,4]);A.neck.forEach(function(nk){g.strokeStyle='#4a3358';g.beginPath();g.moveTo(X(nk.A.x),Y(nk.A.y));g.lineTo(xr,Y(nk.A.x===nk.B.x?nk.B.y:skLineAt(nk.A,nk.B,SKEND+FUT)));g.stroke();lg('#4a3358','— '+nk.lab)});g.setLineDash([]);
+  A.pat.forEach(function(pt){if(pt.mk)pt.mk.forEach(function(mi){g.fillStyle='#4a3358';g.fillText('●',X(mi)-4,Y(kk.l[mi])+14)});
+   if(pt.x!=null&&pt.x>=i0&&pt.x<=SKEND){g.fillStyle=pt.t==='bull'?'#e05252':pt.t==='bear'?'#1f9d55':'#7d6a8a';g.fillText(pt.t==='bull'?'★':pt.t==='bear'?'▼':'◆',X(pt.x)-4,Y(pt.y)-10)}})}
+ if(SKLAY.lv){A.lv.forEach(function(z){var col2=z.k==='sup'?'#0da85c':z.k==='res'?'#ed8b16':'#d9a400',yy=Y(z.p);if(yy<top||yy>Hm)return;
    g.strokeStyle=col2;g.lineWidth=z.k==='evt'?1.8:1.2;g.setLineDash(z.k==='evt'?[8,4]:[3,3]);g.beginPath();g.moveTo(X(Math.max(i0,z.from)),yy);g.lineTo(xr,yy);g.stroke();g.setLineDash([]);g.lineWidth=1;
    lg(col2,(z.k==='sup'?'支撐 ':z.k==='res'?'壓力 ':'頸線 ')+fp(z.p)+(z.n?'（碰 '+z.n+' 次）':''));ax(z.p,col2)});
-  if(SKLAY.tl)A.tl.forEach(function(t){var yv=skLineAt(t.A,t.B,SKEND);lg(t.col,(t.col==='#3ddc84'?'上升趨勢線 ':'下降趨勢線 ')+fp(yv));ax(yv,t.col)})}
+  if(SKLAY.tl)A.tl.forEach(function(t){var yv=skLineAt(t.A,t.B,SKEND);lg(t.col,(t.col==='#0da85c'?'上升趨勢線 ':'下降趨勢線 ')+fp(yv));ax(yv,t.col)})}
  if(SKLAY.vp&&VPZ){var wm=pw*0.25;
-  VPZ.bins.forEach(function(v,j3){if(!v)return;var w3=v/VPZ.mx*wm,y1=Y(lo+(j3+1)*VPZ.bs),y2=Y(lo+j3*VPZ.bs);g.fillStyle='rgba(168,159,216,.30)';g.fillRect(xr-w3,y1+0.5,w3,Math.max(1,y2-y1-1))});
-  g.strokeStyle='#f5c542';g.setLineDash([2,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(L,Y(VPZ.poc));g.lineTo(xr,Y(VPZ.poc));g.stroke();g.setLineDash([]);g.lineWidth=1;
-  lg('#f5c542','━ 量最大區 '+fp(VPZ.poc)+'（主力密集成本）');ax(VPZ.poc,'#f5c542');
+  VPZ.bins.forEach(function(v,j3){if(!v)return;var w3=v/VPZ.mx*wm,y1=Y(lo+(j3+1)*VPZ.bs),y2=Y(lo+j3*VPZ.bs);g.fillStyle='rgba(152,88,184,.32)';g.fillRect(xr-w3,y1+0.5,w3,Math.max(1,y2-y1-1))});
+  g.strokeStyle='#e3a008';g.setLineDash([2,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(L,Y(VPZ.poc));g.lineTo(xr,Y(VPZ.poc));g.stroke();g.setLineDash([]);g.lineWidth=1;
+  lg('#e3a008','━ 量最大區 '+fp(VPZ.poc)+'（主力密集成本）');ax(VPZ.poc,'#e3a008');
   var v20=skMa(kk.v,20),R2=[];
   for(var ri2=Math.max(i0,20);ri2<=SKEND;ri2++){var av=v20[ri2-1];if(!av)continue;var r=kk.v[ri2]/av,ch=(kk.c[ri2]-kk.o[ri2])/kk.o[ri2],pp=(kk.h[ri2]+kk.l[ri2]+kk.c[ri2])/3;
-   if(r>=2&&ch>=0.015)R2.push({i:ri2,r:r,p:pp});else if(r>=2&&ch<=-0.015){g.fillStyle='#22c55e';g.beginPath();g.arc(X(ri2),Y(pp),3.5,0,7);g.fill()}}
-  var sh2=R2.slice(-3);R2.forEach(function(e){g.fillStyle='#ff8a3d';g.beginPath();g.arc(X(e.i),Y(e.p),sh2.indexOf(e)>=0?5:3.5,0,7);g.fill()});
-  sh2.slice().reverse().forEach(function(e){var yy=Y(e.p);g.strokeStyle='rgba(255,138,61,.8)';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(e.i),yy);g.lineTo(xr,yy);g.stroke();g.setLineDash([]);lg('#ff8a3d','● 主力成本 '+fp(e.p)+'（'+skFmtT(kk.t[e.i])+' 大量紅K '+e.r.toFixed(1)+'倍）');ax(e.p,'#ff8a3d')});
+   if(r>=2&&ch>=0.015)R2.push({i:ri2,r:r,p:pp});else if(r>=2&&ch<=-0.015){g.fillStyle='#1ca350';g.beginPath();g.arc(X(ri2),Y(pp),3.5,0,7);g.fill()}}
+  var sh2=R2.slice(-3);R2.forEach(function(e){g.fillStyle='#e8762d';g.beginPath();g.arc(X(e.i),Y(e.p),sh2.indexOf(e)>=0?5:3.5,0,7);g.fill()});
+  sh2.slice().reverse().forEach(function(e){var yy=Y(e.p);g.strokeStyle='rgba(232,118,45,.85)';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(e.i),yy);g.lineTo(xr,yy);g.stroke();g.setLineDash([]);lg('#e8762d','● 主力成本 '+fp(e.p)+'（'+skFmtT(kk.t[e.i])+' 大量紅K '+e.r.toFixed(1)+'倍）');ax(e.p,'#e8762d')});
   if(hasMain){var main=skMain(s),ab=0;main.forEach(function(mv){ab+=Math.abs(mv)});ab=main.length?ab/main.length:1;var evs2=[];
    main.forEach(function(mv,ki){if(mv>0&&mv>=2*ab){var ii=-1;for(var q2=0;q2<n;q2++)if(skYmd(kk.t[q2])===cdates[ki]){ii=q2;break}if(ii>=i0&&ii<=SKEND)evs2.push({i:ii,m:mv})}});
-   evs2.forEach(function(e){var xx=X(e.i),yy=Y(kk.l[e.i])+10;g.fillStyle='#ff4dd2';g.beginPath();g.moveTo(xx,yy-6);g.lineTo(xx-5,yy+2);g.lineTo(xx+5,yy+2);g.fill()});
-   evs2.slice().sort(function(a,b){return b.m-a.m}).slice(0,3).forEach(function(e){lg('#ff4dd2','▲ 法人大買 +'+Math.round(e.m).toLocaleString('en-US')+'張（'+skFmtT(kk.t[e.i])+'）')})}}
+   evs2.forEach(function(e){var xx=X(e.i),yy=Y(kk.l[e.i])+10;g.fillStyle='#e0218a';g.beginPath();g.moveTo(xx,yy-6);g.lineTo(xx-5,yy+2);g.lineTo(xx+5,yy+2);g.fill()});
+   evs2.slice().sort(function(a,b){return b.m-a.m}).slice(0,3).forEach(function(e){lg('#e0218a','▲ 法人大買 +'+Math.round(e.m).toLocaleString('en-US')+'張（'+skFmtT(kk.t[e.i])+'）')})}}
  if(SKLAY.nk){var nb=skNeckFind(KT,i0,SKEND+1);
-  if(nb){var Ln=function(ii){return nb.ha+nb.s*(ii-nb.a)},col3='#00e5ff';
+  if(nb){var Ln=function(ii){return nb.ha+nb.s*(ii-nb.a)},col3='#0891a5';
    g.strokeStyle=col3;g.lineWidth=2.2;var ie=nb.brk>=0?Math.min(SKEND+FUT,nb.brk+15):SKEND+FUT,xe2=Math.min(xr,X(ie));g.beginPath();g.moveTo(X(nb.a),Y(Ln(nb.a)));g.lineTo(xe2,Y(Ln(ie)));g.stroke();g.lineWidth=1;
    for(var ni=nb.a;ni<=SKEND;ni++){if(Math.abs(kk.h[ni]-Ln(ni))/Ln(ni)<=0.015&&(nb.brk<0||ni<nb.brk)){var pk=true;for(var nj=Math.max(0,ni-3);nj<=Math.min(n-1,ni+3);nj++)if(kk.h[nj]>kk.h[ni])pk=false;if(pk){g.fillStyle=col3;g.beginPath();g.arc(X(ni),Y(kk.h[ni]),3.5,0,7);g.fill()}}}
    var lv2=Ln(Math.min(SKEND,ie));ax(lv2,col3);
-   if(nb.brk>=0){g.fillStyle='#ff4d4f';g.font='bold 14px sans-serif';g.fillText('★',X(nb.brk)-6,Y(kk.h[nb.brk])-6);g.font='11px sans-serif';lg(col3,'━ 頸線 '+fp(lv2)+'（連 '+nb.t+' 個高點）');lg('#ff4d4f','★ 突破 '+skFmtT(kk.t[nb.brk])+(nb.vr?' 量'+nb.vr.toFixed(1)+'倍':''))}
+   if(nb.brk>=0){g.fillStyle='#e83a3a';g.font='bold 14px sans-serif';g.fillText('★',X(nb.brk)-6,Y(kk.h[nb.brk])-6);g.font='11px sans-serif';lg(col3,'━ 頸線 '+fp(lv2)+'（連 '+nb.t+' 個高點）');lg('#e83a3a','★ 突破 '+skFmtT(kk.t[nb.brk])+(nb.vr?' 量'+nb.vr.toFixed(1)+'倍':''))}
    else lg(col3,'━ 頸線 '+fp(lv2)+'（連 '+nb.t+' 個高點），離頸線 '+((lv2/kk.c[SKEND]-1)*100).toFixed(1)+'%')}
-  else lg('#b3abde','頸線：畫面裡沒有找到')}
- if(PULL&&PULL.slice(i0,SKEND+1).some(function(x){return x}))lg('#ffd60a','🟡 黃K＝主力拉抬（漲幅 ≥5%＋量 ≥ 前20日均量×1.5 的規則標記）');
+  else lg('#7d6a8a','頸線：畫面裡沒有找到')}
+ if(PULL&&PULL.slice(i0,SKEND+1).some(function(x){return x}))lg('#a87e00','🟡 黃K＝主力拉抬（漲幅 ≥5%＋量 ≥ 前20日均量×1.5 的規則標記）');
  PL.forEach(function(L2){if(L2.p<lo||L2.p>hi)return;var yy=Y(L2.p);g.strokeStyle=L2.c;g.lineWidth=1.2;g.setLineDash(L2.d?[5,4]:[8,4]);
   g.beginPath();g.moveTo(L,yy);g.lineTo(xr,yy);g.stroke();g.setLineDash([]);g.lineWidth=1;g.font='bold 11px sans-serif';
-  var lt=L2.t+' '+fp(L2.p),lw=g.measureText(lt).width+8;g.fillStyle='rgba(26,18,54,0.88)';g.fillRect(L+2,yy-16,lw,14);g.fillStyle=L2.c;g.fillText(lt,L+6,yy-5);g.font='11px sans-serif';ax(L2.p,L2.c)});
+  var lt=L2.t+' '+fp(L2.p),lw=g.measureText(lt).width+8;g.fillStyle='rgba(255,255,255,0.92)';g.fillRect(L+2,yy-16,lw,14);g.fillStyle=L2.c;g.fillText(lt,L+6,yy-5);g.font='11px sans-serif';ax(L2.p,L2.c)});
  if(SKTL.length||SKPEND){g.strokeStyle='#ffd60a';g.fillStyle='#ffd60a';
-  SKTL.forEach(function(L2){if(L2.b===L2.a)return;var sl=(L2.p2-L2.p1)/(L2.b-L2.a);g.lineWidth=2;g.beginPath();
+  SKTL.forEach(function(L2){if(L2.b===L2.a)return;var sl=(L2.p2-L2.p1)/(L2.b-L2.a);
+   g.strokeStyle='rgba(74,51,88,0.45)';g.lineWidth=4.5;g.beginPath();
    g.moveTo(L,Y(L2.p1+sl*((i0-0.5)-L2.a)));g.lineTo(xr,Y(L2.p1+sl*((SKEND+0.5)-L2.a)));g.stroke();
-   [[L2.a,L2.p1],[L2.b,L2.p2]].forEach(function(pt){if(pt[0]>=i0&&pt[0]<=SKEND){g.beginPath();g.arc(X(pt[0]),Y(pt[1]),3,0,7);g.fill()}})});
+   g.strokeStyle='#ffd60a';g.lineWidth=2;g.beginPath();
+   g.moveTo(L,Y(L2.p1+sl*((i0-0.5)-L2.a)));g.lineTo(xr,Y(L2.p1+sl*((SKEND+0.5)-L2.a)));g.stroke();
+   [[L2.a,L2.p1],[L2.b,L2.p2]].forEach(function(pt){if(pt[0]>=i0&&pt[0]<=SKEND){g.beginPath();g.arc(X(pt[0]),Y(pt[1]),3,0,7);g.fill();g.strokeStyle='rgba(74,51,88,0.65)';g.lineWidth=1;g.stroke();g.strokeStyle='#ffd60a'}})});
   g.lineWidth=1;
-  if(SKPEND){g.beginPath();g.arc(X(SKPEND.i),Y(SKPEND.p),4,0,7);g.fill();
+  if(SKPEND){g.beginPath();g.arc(X(SKPEND.i),Y(SKPEND.p),4,0,7);g.fill();g.strokeStyle='rgba(74,51,88,0.65)';g.lineWidth=1;g.stroke();g.strokeStyle='#ffd60a';
    if(SKDRAFT&&SKDRAFT.i!==SKPEND.i){g.lineWidth=2;g.setLineDash([7,4]);g.beginPath();g.moveTo(X(SKPEND.i),Y(SKPEND.p));g.lineTo(X(SKDRAFT.i),Y(SKDRAFT.p));g.stroke();g.setLineDash([]);g.lineWidth=1}
-   g.font='bold 11px sans-serif';g.fillText(SKPRESS?'畫我的線：拖曳中，放開完成':'畫我的線：第一點已定，再點第二根 K',L+6,16);g.font='11px sans-serif'}}
+   g.font='bold 11px sans-serif';g.fillStyle='#8a5f00';g.fillText(SKPRESS?'畫我的線：拖曳中，放開完成':'畫我的線：第一點已定，再點第二根 K',L+6,16);g.font='11px sans-serif'}}
  if(SKP==='d'){var evs=[];for(var i4=20;i4<n;i4++){var ph=-1e9,pl=1e9;for(var j4=i4-20;j4<i4;j4++){ph=Math.max(ph,kk.h[j4]);pl=Math.min(pl,kk.l[j4])}
    if(kk.c[i4]>ph)evs.push({i:i4,k:1});else if(kk.c[i4]<pl)evs.push({i:i4,k:-1})}
   g.font='bold 12px sans-serif';
   evs.forEach(function(e){if(e.i<i0||e.i>SKEND)return;var x4=X(e.i);
-   if(e.k>0){g.fillStyle='#ff4d4f';g.fillText('▲起漲',Math.max(L,Math.min(xr-40,x4-16)),Y(kk.h[e.i])-6)}
-   else{g.fillStyle='#22c55e';g.fillText('▼起跌',Math.max(L,Math.min(xr-40,x4-16)),Y(kk.l[e.i])+16)}});
-  if(PULL)PULL.forEach(function(pu,ip){if(!pu||ip<i0||ip>SKEND)return;g.fillStyle='#ffd60a';g.font='bold 11px sans-serif';g.fillText('主力拉抬',Math.max(L,Math.min(xr-52,X(ip)-20)),Y(kk.h[ip])-20);g.font='11px sans-serif'});
+   if(e.k>0){g.fillStyle='#e83a3a';g.fillText('▲起漲',Math.max(L,Math.min(xr-40,x4-16)),Y(kk.h[e.i])-6)}
+   else{g.fillStyle='#1ca350';g.fillText('▼起跌',Math.max(L,Math.min(xr-40,x4-16)),Y(kk.l[e.i])+16)}});
+  if(PULL)PULL.forEach(function(pu,ip){if(!pu||ip<i0||ip>SKEND)return;g.fillStyle='#a87e00';g.font='bold 11px sans-serif';g.fillText('主力拉抬',Math.max(L,Math.min(xr-52,X(ip)-20)),Y(kk.h[ip])-20);g.font='11px sans-serif'});
   g.font='11px sans-serif'}
- if(SKSEL>=i0&&SKSEL<=SKEND){var sx=X(SKSEL),sy3=Y(kk.c[SKSEL]);g.strokeStyle='#58a6ff';g.lineWidth=1.2;g.setLineDash([6,4]);
-  g.beginPath();g.moveTo(sx,top);g.lineTo(sx,Hm);g.moveTo(L,sy3);g.lineTo(xr,sy3);g.stroke();g.setLineDash([]);g.lineWidth=1;ax(kk.c[SKSEL],'#58a6ff')}
+ if(SKSEL>=i0&&SKSEL<=SKEND){var sx=X(SKSEL),sy3=Y(kk.c[SKSEL]);g.strokeStyle='#4f7fc9';g.lineWidth=1.2;g.setLineDash([6,4]);
+  g.beginPath();g.moveTo(sx,top);g.lineTo(sx,Hm);g.moveTo(L,sy3);g.lineTo(xr,sy3);g.stroke();g.setLineDash([]);g.lineWidth=1;ax(kk.c[SKSEL],'#4f7fc9')}
  g.restore();
  var T=AX.filter(function(t){return t.p>=lo&&t.p<=hi}).map(function(t){return{p:t.p,col:t.col,Y:Y(t.p)}}).sort(function(a,b){return a.Y-b.Y}),lastY=-1e9;
  T.forEach(function(t){t.yy=Math.max(t.Y,lastY+14);lastY=t.yy});
@@ -1446,34 +1451,34 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
    +(RS?'<span class="rsbd '+(RS.up?'up':'dn')+'">'+(RS.up?'高於大盤':'低於大盤')+'</span> <span class="mut">近 20 日：本股 '+(RS.s>0?'+':'')+RS.s.toFixed(1)+'% vs 台指期 '+(RS.i>0?'+':'')+RS.i.toFixed(1)+'%</span>':' <span class="mut">相對大盤：台指期日K基準載入中</span>')
    +(SC?'<div class="mut">分數怎麼算（自家公式，−100～+100）：動能＝10 日漲幅＋RSI(14)；趨勢＝價格與均線（5／20／60）排列＋月線斜率；主力＝'+esc(SC.mainNote)+'。量圖上方紅 ▲＝主力分數上穿 +50（主力進場）、綠 ▼＝下穿 −50（主力出場）。全部是規則計算的標記，不是真的主力進出資料。</div>':'')+xExtra}
   else scEl.innerHTML='<span class="mut">分數、主力進出場標記、相對大盤只看日K（切到日K 才有）。</span>'}
- var yv=Hm+gap;g.strokeStyle='#46367e';g.strokeRect(L,yv,pw,Hv);g.fillStyle='#b3abde';g.fillText('成交量（張）',L+4,yv+12);
+ var yv=Hm+gap;g.strokeStyle='#dcb3f5';g.strokeRect(L,yv,pw,Hv);g.fillStyle='#7d6a8a';g.fillText('成交量（張）',L+4,yv+12);
  var vmax=1;for(var i5=i0;i5<=SKEND;i5++)vmax=Math.max(vmax,kk.v[i5]||0);
  var v20b=skMa(kk.v,20);
- for(var i6=i0;i6<=SKEND;i6++){g.fillStyle=kk.c[i6]>=kk.o[i6]?'#ff4d4f':'#22c55e';var hh=(kk.v[i6]||0)/vmax*(Hv-16);g.fillRect(X(i6)-Math.max(1,bw*0.35),yv+Hv-hh,Math.max(1,bw*0.7),hh)}
- g.strokeStyle='#f5c542';g.beginPath();var stv=false;for(var i7=i0;i7<=SKEND;i7++){if(v20b[i7]==null){stv=false;continue}var yy7=yv+Hv-v20b[i7]/vmax*(Hv-16);if(!stv){g.moveTo(X(i7),yy7);stv=true}else g.lineTo(X(i7),yy7)}g.stroke();
- g.fillStyle='#b3abde';g.fillText(f(Math.round(vmax)),W-R+4,yv+12);
+ for(var i6=i0;i6<=SKEND;i6++){g.fillStyle=kk.c[i6]>=kk.o[i6]?'#e83a3a':'#1ca350';var hh=(kk.v[i6]||0)/vmax*(Hv-16);g.fillRect(X(i6)-Math.max(1,bw*0.35),yv+Hv-hh,Math.max(1,bw*0.7),hh)}
+ g.strokeStyle='#e3a008';g.beginPath();var stv=false;for(var i7=i0;i7<=SKEND;i7++){if(v20b[i7]==null){stv=false;continue}var yy7=yv+Hv-v20b[i7]/vmax*(Hv-16);if(!stv){g.moveTo(X(i7),yy7);stv=true}else g.lineTo(X(i7),yy7)}g.stroke();
+ g.fillStyle='#7d6a8a';g.fillText(f(Math.round(vmax)),W-R+4,yv+12);
  if(SKP==='d'&&SKSC&&SKSC.MF){var MF2=SKSC.MF; // 主力進／出場：量價主力分數（MFI 換算）上穿 +50＝進場（紅▲）、下穿 −50＝出場（綠▼），畫在量圖上排，與主圖低點旁的法人大買粉紅三角錯開
   for(var im=i0;im<=SKEND;im++){if(im<1||MF2[im]==null||MF2[im-1]==null)continue;var s0=(MF2[im-1]-50)*2,s1=(MF2[im]-50)*2,xxm=X(im);
-   if(s0<50&&s1>=50){g.fillStyle='#ff4d4f';g.beginPath();g.moveTo(xxm,yv+15);g.lineTo(xxm-4.5,yv+23);g.lineTo(xxm+4.5,yv+23);g.fill()}
-   else if(s0>-50&&s1<=-50){g.fillStyle='#22c55e';g.beginPath();g.moveTo(xxm,yv+23);g.lineTo(xxm-4.5,yv+15);g.lineTo(xxm+4.5,yv+15);g.fill()}}}
+   if(s0<50&&s1>=50){g.fillStyle='#e83a3a';g.beginPath();g.moveTo(xxm,yv+15);g.lineTo(xxm-4.5,yv+23);g.lineTo(xxm+4.5,yv+23);g.fill()}
+   else if(s0>-50&&s1<=-50){g.fillStyle='#1ca350';g.beginPath();g.moveTo(xxm,yv+23);g.lineTo(xxm-4.5,yv+15);g.lineTo(xxm+4.5,yv+15);g.fill()}}}
  var yc=yv+Hv;
  function dateIdx(){return cdates.map(function(d){var ii=-1;for(var q3=0;q3<n;q3++)if(skYmd(kk.t[q3])===d){ii=q3;break}return ii})}
  if(hasMain){var main=skMain(s),idx=dateIdx();
-  yc+=gap;g.strokeStyle='#46367e';g.strokeRect(L,yc,pw,Hc);g.fillStyle='#b3abde';g.fillText('主力買賣超（外資＋投信，張）＋累計（白）',L+4,yc+12);
-  var mx3=1;main.forEach(function(mv){mx3=Math.max(mx3,Math.abs(mv))});var mid=yc+Hc/2;g.strokeStyle='#4c3a88';g.beginPath();g.moveTo(L,mid);g.lineTo(xr,mid);g.stroke();
+  yc+=gap;g.strokeStyle='#dcb3f5';g.strokeRect(L,yc,pw,Hc);g.fillStyle='#7d6a8a';g.fillText('主力買賣超（外資＋投信，張）＋累計（深紫）',L+4,yc+12);
+  var mx3=1;main.forEach(function(mv){mx3=Math.max(mx3,Math.abs(mv))});var mid=yc+Hc/2;g.strokeStyle='#dcb3f5';g.beginPath();g.moveTo(L,mid);g.lineTo(xr,mid);g.stroke();
   var cum=0,cp=[];
-  main.forEach(function(mv,ki){var ii=idx[ki];cum+=mv;if(ii<i0||ii>SKEND)return;g.fillStyle=mv>=0?'#ff4d4f':'#22c55e';var hh3=mv/mx3*(Hc/2-4);g.fillRect(X(ii)-Math.max(1,bw*0.35),hh3>0?mid-hh3:mid,Math.max(1,bw*0.7),Math.abs(hh3));cp.push([ii,cum])});
-  var cm=1;cp.forEach(function(pr){cm=Math.max(cm,Math.abs(pr[1]))});g.strokeStyle='#fff';g.beginPath();cp.forEach(function(pr,ki2){var yy8=mid-pr[1]/cm*(Hc/2-4);ki2?g.lineTo(X(pr[0]),yy8):g.moveTo(X(pr[0]),yy8)});g.stroke();
-  g.fillStyle='#b3abde';g.fillText('累計 '+(cp.length?((cp[cp.length-1][1]>=0?'+':'')+f(Math.round(cp[cp.length-1][1]))):'0'),W-R+2,yc+12);yc+=Hc}
+  main.forEach(function(mv,ki){var ii=idx[ki];cum+=mv;if(ii<i0||ii>SKEND)return;g.fillStyle=mv>=0?'#e83a3a':'#1ca350';var hh3=mv/mx3*(Hc/2-4);g.fillRect(X(ii)-Math.max(1,bw*0.35),hh3>0?mid-hh3:mid,Math.max(1,bw*0.7),Math.abs(hh3));cp.push([ii,cum])});
+  var cm=1;cp.forEach(function(pr){cm=Math.max(cm,Math.abs(pr[1]))});g.strokeStyle='#4a3358';g.beginPath();cp.forEach(function(pr,ki2){var yy8=mid-pr[1]/cm*(Hc/2-4);ki2?g.lineTo(X(pr[0]),yy8):g.moveTo(X(pr[0]),yy8)});g.stroke();
+  g.fillStyle='#7d6a8a';g.fillText('累計 '+(cp.length?((cp[cp.length-1][1]>=0?'+':'')+f(Math.round(cp[cp.length-1][1]))):'0'),W-R+2,yc+12);yc+=Hc}
  if(hasMg){var idx2=dateIdx();
-  yc+=gap;g.strokeStyle='#46367e';g.strokeRect(L,yc,pw,Hg);g.fillStyle='#b3abde';g.fillText('融資（白）／融券（紫）餘額（張）— 兩線各自縮放',L+4,yc+12);
+  yc+=gap;g.strokeStyle='#dcb3f5';g.strokeRect(L,yc,pw,Hg);g.fillStyle='#7d6a8a';g.fillText('融資（灰紫）／融券（紫）餘額（張）— 兩線各自縮放',L+4,yc+12);
   function mgDraw(arr,col){if(!arr)return null;var vv=arr.filter(function(x){return x!=null});if(!vv.length)return null;var a3=Math.min.apply(null,vv),b3=Math.max.apply(null,vv);
    g.strokeStyle=col;g.beginPath();var f3=false;
    arr.forEach(function(mv,ki){var ii=idx2[ki];if(mv==null||ii<i0||ii>SKEND)return;var yy9=yc+Hg-4-(mv-a3)/((b3-a3)||1)*(Hg-18);if(!f3){g.moveTo(X(ii),yy9);f3=true}else g.lineTo(X(ii),yy9)});g.stroke();return[a3,b3]}
-  var rMg=mgDraw(s.mgs,'#cfd6e4');if(rMg){g.fillStyle='#b3abde';g.fillText(f(Math.round(rMg[1])),W-R+4,yc+12);g.fillText(f(Math.round(rMg[0])),W-R+4,yc+Hg-4)}
-  var rMs=mgDraw(s.mss,'#b18cff');if(rMs){g.fillStyle='#b18cff';g.fillText('券 '+f(Math.round(rMs[1]))+'／'+f(Math.round(rMs[0])),L+4,yc+Hg-4)}
+  var rMg=mgDraw(s.mgs,'#7d6a8a');if(rMg){g.fillStyle='#7d6a8a';g.fillText(f(Math.round(rMg[1])),W-R+4,yc+12);g.fillText(f(Math.round(rMg[0])),W-R+4,yc+Hg-4)}
+  var rMs=mgDraw(s.mss,'#b86adf');if(rMs){g.fillStyle='#b86adf';g.fillText('券 '+f(Math.round(rMs[1]))+'／'+f(Math.round(rMs[0])),L+4,yc+Hg-4)}
   yc+=Hg}
- if(hasTd){yc+=gap;g.strokeStyle='#46367e';g.strokeRect(L,yc,pw,Ht);g.fillStyle='#b3abde';g.fillText('千張大戶 %（橘）vs 50 張以下散戶 %（藍），每週',L+4,yc+12);
+ if(hasTd){yc+=gap;g.strokeStyle='#dcb3f5';g.strokeRect(L,yc,pw,Ht);g.fillStyle='#7d6a8a';g.fillText('千張大戶 %（橘）vs 50 張以下散戶 %（藍），每週',L+4,yc+12);
   var td=s.td.slice().reverse();
   function xi(w){var ii=-1;for(var q5=0;q5<n;q5++)if(skYmd(kk.t[q5])>=w){ii=q5;break}return ii<0?n-1:ii}
   function dl2(colI,col,lab,off){var ys=td.map(function(r){return r[colI]}),a4=Math.min.apply(null,ys),b4=Math.max.apply(null,ys);
@@ -1481,8 +1486,8 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
    td.forEach(function(r,j){var xx=X(Math.max(i0,xi(r[0]))),yy10=yc+Ht-6-(r[colI]-a4)/((b4-a4)||1)*(Ht-22);j?g.lineTo(xx,yy10):g.moveTo(xx,yy10)});g.stroke();g.lineWidth=1;
    td.forEach(function(r){var xx=X(Math.max(i0,xi(r[0]))),yy10=yc+Ht-6-(r[colI]-a4)/((b4-a4)||1)*(Ht-22);g.beginPath();g.arc(xx,yy10,2.5,0,7);g.fill()});
    g.fillText(lab+' '+ys[0]+'%→'+ys[ys.length-1]+'%',L+4+off,yc+Ht-4)}
-  dl2(1,'#ff9f43','大戶',0);dl2(2,'#4da3ff','散戶',170);yc+=Ht}
- var step=Math.ceil(show/7);g.fillStyle='#b3abde';for(var i8=i0;i8<=SKEND;i8+=step)g.fillText(skFmtT(kk.t[i8]),X(i8)-18,H-6);
+  dl2(1,'#ed8b16','大戶',0);dl2(2,'#4f7fc9','散戶',170);yc+=Ht}
+ var step=Math.ceil(show/7);g.fillStyle='#7d6a8a';for(var i8=i0;i8<=SKEND;i8+=step)g.fillText(skFmtT(kk.t[i8]),X(i8)-18,H-6);
  var li2=(SKSEL>=0&&SKSEL<n)?SKSEL:SKEND,chg=li2>0?kk.c[li2]-kk.c[li2-1]:0,evTxt='';
  if(SKP==='d'){var evs3=[];for(var i9=20;i9<n;i9++){var ph3=-1e9,pl3=1e9;for(var j5=i9-20;j5<i9;j5++){ph3=Math.max(ph3,kk.h[j5]);pl3=Math.min(pl3,kk.l[j5])}if(kk.c[i9]>ph3)evs3.push({i:i9,k:1});else if(kk.c[i9]<pl3)evs3.push({i:i9,k:-1})}
   if(evs3.length)evTxt='｜最近訊號：'+evs3.slice(-3).map(function(e){return skFmtT(kk.t[e.i])+' '+(e.k>0?'▲起漲':'▼起跌')}).join('、')}
