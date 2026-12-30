@@ -86,6 +86,9 @@ td.k{text-align:center;font-weight:700}
 .rsbd{display:inline-block;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
 .rsbd.up{background:#3b1416;color:#ff7a7a;border:1px solid #7a2a2d}
 .rsbd.dn{background:#0f2e1c;color:#5ad68a;border:1px solid #1f6b3f}
+.chipbd{display:inline-block;border-radius:7px;padding:2px 9px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle}
+.chipbd.buy{background:#3b1416;color:#ff7a7a;border:1px solid #7a2a2d}
+.chipbd.sell{background:#0f2e1c;color:#5ad68a;border:1px solid #1f6b3f}
 .heatwrap{display:flex;flex-wrap:wrap;gap:5px}
 .htile{border-radius:9px;padding:7px 9px;cursor:pointer;color:#fff;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(255,255,255,.14)}
 .htile:hover{outline:2px solid var(--blu)}
@@ -245,7 +248,7 @@ td.k{text-align:center;font-weight:700}
 <div class="card stklist">
   <h2>🐋 個股籌碼摘要（近 5 日）</h2>
   <div id="stkchip">載入中…</div>
-  <div class="mut">大戶＝外資＋投信買賣超、集保千張大戶持股%；散戶＝融資餘額。籌碼只作分級參考，不單獨當進場訊號。融資餘額僅上市有資料（原始設計即如此）。</div>
+  <div class="mut">大戶＝外資＋投信買賣超、集保千張大戶持股%；散戶＝融資餘額。籌碼只作分級參考，不單獨當進場訊號。融資／融券餘額上市、上櫃都有（證交所、櫃買中心每日官方資料）。</div>
 </div>
 
 <div class="card" id="skcard" hidden>
@@ -290,7 +293,7 @@ td.k{text-align:center;font-weight:700}
   </div>
   <canvas id="skc" height="500"></canvas>
   <div id="sk-info" style="margin-top:6px;font-size:13.5px"></div>
-  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資、大戶／散戶副圖。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力進／出場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）。</div>
+  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資／融券、大戶／散戶副圖。分數旁另有外資／投信連買連賣天數徽章與「籌碼集中度（推算）」（集保大戶＋法人官方統計推算，非分點資料），融資／融券最新餘額與日增減也列在該處。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力進／出場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）。</div>
 </div>
 
 <div class="card stklist">
@@ -1087,11 +1090,11 @@ function renderStkChip(BD){var byCode={};(BD.stocks||[]).forEach(function(x){byC
  function add(c){if(c&&!seen[c]&&byCode[c]){seen[c]=1;codes.push(c)}}
  ((BD.plan||{}).A||[]).forEach(function(x){add(x.c)});((BD.plan||{}).B||[]).forEach(function(x){add(x.c)});
  ((BD.plan||{}).C||[]).forEach(function(x){add(x.c)});(BD.scan||[]).forEach(function(x){add(x.s||x.c)});
- var rows=codes.slice(0,8).map(function(c){var x=byCode[c],f5=x.f5,t5=x.t5,mg=x.mg,big=x.big;
+ var rows=codes.slice(0,8).map(function(c){var x=byCode[c],f5=x.f5,t5=x.t5,mg=x.mg,ms=x.ms,big=x.big;
   var judge=(f5>0&&t5>0)?'法人同買':(f5<0&&t5<0)?'法人同賣':'分歧（看集保大戶）';
   function sgn(v){return v==null?'—':'<span class="'+(v>0?'red':v<0?'grn':'')+'">'+(v>0?'+':'')+f(v)+' 張</span>'}
-  return '<tr onclick="showStkK(\''+esc(c)+'\')" style="cursor:pointer" title="點看 K 線"><td>'+esc(c)+'</td><td style="text-align:left">'+esc(x.name||'')+'</td><td>'+sgn(f5)+'</td><td>'+sgn(t5)+'</td><td>'+(mg==null?'—':f(mg)+' 張')+'</td><td>'+(big==null?'—':f2(big)+'%')+'</td><td style="text-align:left">'+judge+'</td></tr>'});
- $('stkchip').innerHTML=rows.length?'<div class="tw"><table><tr><th>代碼</th><th>名稱</th><th>外資近5日</th><th>投信近5日</th><th>融資餘額</th><th>集保千張大戶%</th><th>判讀</th></tr>'+rows.join('')+'</table></div>'
+  return '<tr onclick="showStkK(\''+esc(c)+'\')" style="cursor:pointer" title="點看 K 線"><td>'+esc(c)+'</td><td style="text-align:left">'+esc(x.name||'')+'</td><td>'+sgn(f5)+'</td><td>'+sgn(t5)+'</td><td>'+(mg==null?'—':f(mg)+' 張')+'</td><td>'+(ms==null?'—':f(ms)+' 張')+'</td><td>'+(big==null?'—':f2(big)+'%')+'</td><td style="text-align:left">'+judge+'</td></tr>'});
+ $('stkchip').innerHTML=rows.length?'<div class="tw"><table><tr><th>代碼</th><th>名稱</th><th>外資近5日</th><th>投信近5日</th><th>融資餘額</th><th>融券餘額</th><th>集保千張大戶%</th><th>判讀</th></tr>'+rows.join('')+'</table></div>'
   :'<p class="mut">籌碼資料待載入。</p>'}
 // ===== 個股 K 線（專案2 getK via 專案1 stkKProxy；週期 15/60/日/週/月）=====
 var SKK=null,SKP='d',SKCODE=null,SKEND=-1,SKN=120,MKTMAP={},NAMEMAP={};
@@ -1237,6 +1240,27 @@ function skScores(kk,s){var c=kk.c,h=kk.h,l=kk.l,v=kk.v,n=c.length;if(n<30)retur
   if(cnt>=5&&vol>0&&mainS!=null){var fs=clamp(net/vol*1500);mainS=Math.round((0.6*mainS+0.4*fs)*10)/10;note='量價（MFI）6 成＋法人近 '+cnt+' 日買賣超 4 成'}
   else note='法人資料不足，只用量價（MFI）'}
  return{mom:mom,trd:trd,main:mainS,MF:MF,mainNote:note}}
+// 法人連買／連賣天數：f/t 陣列對齊 bdata cdates，從最後一個非空值往前數同方向天數。
+// 值為 0 視為中斷（來源缺漏時管線以 0 補，不冒充持平）；最新一日為 0 或無資料回 null（頁面照實不顯示徽章）
+function skStreak(a){if(!a||!a.length)return null;var i=a.length-1;while(i>=0&&a[i]==null)i--;if(i<0||!a[i])return null;var sg=a[i]>0?1:-1,c=0;for(;i>=0;i--){if(a[i]==null||!a[i]||(a[i]>0?1:-1)!==sg)break;c++}return{d:sg,n:c}}
+// 籌碼集中度（推算，自家公式）：50 分為基準
+// ＋大戶水準：(最新千張大戶% − 35) × 0.4，夾 ±12
+// ＋大戶週變：最新週 vs 前一週 千張大戶% 變化(pp) × 6，夾 ±24（集保只有 1 週時此項 0 分，頁面註明累積中）
+// ＋法人佔量：近 20 日（外資＋投信）淨買超 ÷ 同期成交量 × 100(%) × 2，夾 ±16
+// 總分夾 0–100；≥65 偏集中、<45 偏分散。資料全為集保／法人官方統計，不是券商分點資料。
+function skConc(kk,s){if(!s||!s.td||!s.td.length||s.td[0][1]==null)return null;
+ function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+ var td=s.td,big=td[0][1],wk=(td.length>1&&td[1][1]!=null)?big-td[1][1]:null;
+ var lvl=clamp((big-35)*0.4,-12,12),wkp=wk==null?0:clamp(wk*6,-24,24),inst=null;
+ if(s.f&&s.f.length){var cd=(BDP&&BDP.BD&&BDP.BD.cdates)||[],idx={};
+  for(var q=0;q<kk.c.length;q++)idx[skYmd(kk.t[q])]=q;
+  var net=0,vol=0,cnt=0;
+  for(var q2=cd.length-1;q2>=0&&cnt<20;q2--){var ii=idx[cd[q2]];if(ii==null)continue;net+=((s.f[q2]||0)+((s.t||[])[q2]||0));vol+=(kk.v[ii]||0);cnt++}
+  if(cnt>=5&&vol>0)inst=net/vol*100}
+ var ip=inst==null?0:clamp(inst*2,-16,16);
+ return{score:Math.round(clamp(50+lvl+wkp+ip,0,100)),big:big,wk:wk,inst:inst,date:td[0][0],weeks:td.length}}
+// 資／券餘額最新值與日增減（最後兩個非空值之差）；資料不足回 null
+function skMgLast(a){if(!a)return null;var last=null,prev=null;for(var i=a.length-1;i>=0;i--){if(a[i]==null)continue;if(last==null)last=a[i];else{prev=a[i];break}}if(last==null)return null;return{v:last,d:prev==null?null:last-prev}}
 // 相對大盤：近 20 個交易日漲幅 vs 台指期日K（FUTK.d，日期對齊個股最後一日；對不齊退回台指期最後 21 根）
 function skRS(kk){var c=kk.c,n=c.length;if(n<21||!FUTK||!FUTK.d||FUTK.d.length<21)return null;
  var sr=(c[n-1]/c[n-21]-1)*100,fd=FUTK.d,ds=skYmd(kk.t[n-1]),dsF=ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6,8),j=fd.length-1;
@@ -1250,7 +1274,7 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
  var s=skBDStock();
  var chip=(SKP==='d'&&!!s),cdates=(BDP&&BDP.BD&&BDP.BD.cdates)||[];
  var hasMain=!!(chip&&s.f&&s.f.length&&cdates.length);
- var hasMg=!!(chip&&s.mgs&&s.mgs.some(function(x){return x!=null}));
+ var hasMg=!!(chip&&s&&((s.mgs&&s.mgs.some(function(x){return x!=null}))||(s.mss&&s.mss.some(function(x){return x!=null}))));
  var hasTd=!!(chip&&s.td&&s.td.length>1);
  var Hm=skHm(W),Hv=76,Hc=hasMain?74:0,Hg=hasMg?64:0,Ht=hasTd?74:0,gap=12;
  var H=Hm+gap+Hv+(Hc?gap+Hc:0)+(Hg?gap+Hg:0)+(Ht?gap+Ht:0)+20;
@@ -1367,10 +1391,20 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
  if(patEl)patEl.innerHTML=turnHtml+((SKLAY.tl||SKLAY.pt||SKLAY.lv)?(A.pat.length?A.pat.map(function(pt){return '<span class="pt '+pt.t+'">'+pt.s+'</span>'}).join(''):'<span class="pt neu">這個週期沒有偵測到明顯型態</span>'):'');
  var scEl=$('sk-score');SKSC=null;
  if(scEl){if(SKP==='d'){var SC=skScores(kk,s),RS=skRS(kk);SKSC=SC;
+   var xExtra='';
+   if(s){var xSF=skStreak(s.f),xST=skStreak(s.t);
+    var xBd=function(lab,r){return r?'<span class="chipbd '+(r.d>0?'buy':'sell')+'">'+lab+(r.d>0?'連買 ':'連賣 ')+r.n+' 天</span>':''};
+    var xBadges=xBd('外資',xSF)+xBd('投信',xST);
+    if(xBadges)xExtra+='<div style="margin-top:4px">'+xBadges+' <span class="mut">法人連買／連賣天數（資料日 '+esc((BDP&&BDP.BD&&BDP.BD.date)||'')+'）</span></div>';
+    var xCC=skConc(kk,s),xMG=skMgLast(s.mgs),xMS=skMgLast(s.mss);
+    var xMgTxt=(xMG?'融資 '+f(xMG.v)+' 張'+(xMG.d==null?'':'（日 '+(xMG.d>0?'+':'')+f(xMG.d)+'）'):'')+(xMS?'｜融券 '+f(xMS.v)+' 張'+(xMS.d==null?'':'（日 '+(xMS.d>0?'+':'')+f(xMS.d)+'）'):'');
+    if(xCC)xExtra+='<div style="margin-top:4px"><span class="scap '+(xCC.score>=65?'pos':xCC.score<45?'neg':'flat')+'"><small>籌碼集中度（推算）</small>'+xCC.score+' 分・'+(xCC.score>=65?'偏集中':xCC.score<45?'偏分散':'中性')+'</span> <span class="mut">千張大戶 '+xCC.big.toFixed(2)+'%'+(xCC.wk==null?'（週變：集保歷史累積中，目前 '+xCC.weeks+' 週）':'（週 '+(xCC.wk>0?'+':'')+xCC.wk.toFixed(2)+'pp）')+'｜集保資料 '+esc(String(xCC.date))+(xCC.inst==null?'':'｜法人近 20 日淨買超佔量 '+(xCC.inst>0?'+':'')+xCC.inst.toFixed(1)+'%')+(xMgTxt?'｜'+xMgTxt:'')+'</span></div>'
+     +'<div class="mut">集中度是推算：50 分基準＋大戶水準（千張大戶% 高於 35% 每 1 點 +0.4 分）＋大戶週變化（每 +1pp +6 分）＋法人近 20 日淨買超佔成交量（每 1% +2 分），夾在 0–100。用的是集保與法人官方統計，不是券商分點資料。</div>';
+    else if(xMgTxt)xExtra+='<div style="margin-top:4px"><span class="mut">'+xMgTxt+'（集保資料不足，集中度暫不計算）</span></div>'}
    var cap=function(lab,val){if(val==null||isNaN(val))return '<span class="scap flat"><small>'+lab+'</small>—</span>';var cls=val>5?'pos':val<-5?'neg':'flat';return '<span class="scap '+cls+'"><small>'+lab+'</small>'+(val>0?'+':'')+Number(val).toFixed(1)+'</span>'};
    scEl.innerHTML=(SC?cap('動能',SC.mom)+cap('趨勢',SC.trd)+cap('主力',SC.main):'<span class="mut">分數：日K 不足 30 根，算不出來。</span>')
    +(RS?'<span class="rsbd '+(RS.up?'up':'dn')+'">'+(RS.up?'高於大盤':'低於大盤')+'</span> <span class="mut">近 20 日：本股 '+(RS.s>0?'+':'')+RS.s.toFixed(1)+'% vs 台指期 '+(RS.i>0?'+':'')+RS.i.toFixed(1)+'%</span>':' <span class="mut">相對大盤：台指期日K基準載入中</span>')
-   +(SC?'<div class="mut">分數怎麼算（自家公式，−100～+100）：動能＝10 日漲幅＋RSI(14)；趨勢＝價格與均線（5／20／60）排列＋月線斜率；主力＝'+esc(SC.mainNote)+'。量圖上方紅 ▲＝主力分數上穿 +50（主力進場）、綠 ▼＝下穿 −50（主力出場）。全部是規則計算的標記，不是真的主力進出資料。</div>':'')}
+   +(SC?'<div class="mut">分數怎麼算（自家公式，−100～+100）：動能＝10 日漲幅＋RSI(14)；趨勢＝價格與均線（5／20／60）排列＋月線斜率；主力＝'+esc(SC.mainNote)+'。量圖上方紅 ▲＝主力分數上穿 +50（主力進場）、綠 ▼＝下穿 −50（主力出場）。全部是規則計算的標記，不是真的主力進出資料。</div>':'')+xExtra}
   else scEl.innerHTML='<span class="mut">分數、主力進出場標記、相對大盤只看日K（切到日K 才有）。</span>'}
  var yv=Hm+gap;g.strokeStyle='#2a3240';g.strokeRect(L,yv,pw,Hv);g.fillStyle='#8b949e';g.fillText('成交量（張）',L+4,yv+12);
  var vmax=1;for(var i5=i0;i5<=SKEND;i5++)vmax=Math.max(vmax,kk.v[i5]||0);
@@ -1392,11 +1426,13 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
   var cm=1;cp.forEach(function(pr){cm=Math.max(cm,Math.abs(pr[1]))});g.strokeStyle='#fff';g.beginPath();cp.forEach(function(pr,ki2){var yy8=mid-pr[1]/cm*(Hc/2-4);ki2?g.lineTo(X(pr[0]),yy8):g.moveTo(X(pr[0]),yy8)});g.stroke();
   g.fillStyle='#8b949e';g.fillText('累計 '+(cp.length?((cp[cp.length-1][1]>=0?'+':'')+f(Math.round(cp[cp.length-1][1]))):'0'),W-R+2,yc+12);yc+=Hc}
  if(hasMg){var idx2=dateIdx();
-  yc+=gap;g.strokeStyle='#2a3240';g.strokeRect(L,yc,pw,Hg);g.fillStyle='#8b949e';g.fillText('融資餘額（張）— 減少＝散戶在賣',L+4,yc+12);
-  var mv2=s.mgs.filter(function(x){return x!=null}),a3=Math.min.apply(null,mv2),b3=Math.max.apply(null,mv2);
-  g.strokeStyle='#cfd6e4';g.beginPath();var f3=false;
-  s.mgs.forEach(function(mv,ki){var ii=idx2[ki];if(mv==null||ii<i0||ii>SKEND)return;var yy9=yc+Hg-4-(mv-a3)/((b3-a3)||1)*(Hg-18);if(!f3){g.moveTo(X(ii),yy9);f3=true}else g.lineTo(X(ii),yy9)});g.stroke();
-  g.fillStyle='#8b949e';g.fillText(f(Math.round(b3)),W-R+4,yc+12);g.fillText(f(Math.round(a3)),W-R+4,yc+Hg-4);yc+=Hg}
+  yc+=gap;g.strokeStyle='#2a3240';g.strokeRect(L,yc,pw,Hg);g.fillStyle='#8b949e';g.fillText('融資（白）／融券（紫）餘額（張）— 兩線各自縮放',L+4,yc+12);
+  function mgDraw(arr,col){if(!arr)return null;var vv=arr.filter(function(x){return x!=null});if(!vv.length)return null;var a3=Math.min.apply(null,vv),b3=Math.max.apply(null,vv);
+   g.strokeStyle=col;g.beginPath();var f3=false;
+   arr.forEach(function(mv,ki){var ii=idx2[ki];if(mv==null||ii<i0||ii>SKEND)return;var yy9=yc+Hg-4-(mv-a3)/((b3-a3)||1)*(Hg-18);if(!f3){g.moveTo(X(ii),yy9);f3=true}else g.lineTo(X(ii),yy9)});g.stroke();return[a3,b3]}
+  var rMg=mgDraw(s.mgs,'#cfd6e4');if(rMg){g.fillStyle='#8b949e';g.fillText(f(Math.round(rMg[1])),W-R+4,yc+12);g.fillText(f(Math.round(rMg[0])),W-R+4,yc+Hg-4)}
+  var rMs=mgDraw(s.mss,'#b18cff');if(rMs){g.fillStyle='#b18cff';g.fillText('券 '+f(Math.round(rMs[1]))+'／'+f(Math.round(rMs[0])),L+4,yc+Hg-4)}
+  yc+=Hg}
  if(hasTd){yc+=gap;g.strokeStyle='#2a3240';g.strokeRect(L,yc,pw,Ht);g.fillStyle='#8b949e';g.fillText('千張大戶 %（橘）vs 50 張以下散戶 %（藍），每週',L+4,yc+12);
   var td=s.td.slice().reverse();
   function xi(w){var ii=-1;for(var q5=0;q5<n;q5++)if(skYmd(kk.t[q5])>=w){ii=q5;break}return ii<0?n-1:ii}
@@ -1538,14 +1574,14 @@ function odClient(){var all={};Object.keys(ODSNAP).forEach(function(k){all[k]=OD
  var k=ks[ks.length-1],mk=null;
  for(var i=ks.length-1;i>=0;i--){var e=all[ks[i]];if(e&&e[0]&&e[0][1]&&e[0][1][2]!=null){mk=ks[i];break}}
  return{k:k,v:all[k],mk:mk,mv:mk?all[mk]:null}}
-// 股票 bdata：專案2 ?bdjson=1 原文（未瘦身）在前端做與伺服端 bdProxy 相同的瘦身（籌碼摘要 f5/t5/mg/big、basew 大戶回填、breadth 取近 10、去 cdates）
+// 股票 bdata：專案2 ?bdjson=1 原文（未瘦身）在前端做與伺服端 bdProxy 相同的瘦身（籌碼摘要 f5/t5/mg/ms/big、basew 大戶回填、breadth 取近 10、去 cdates；另保留 f/t/mgs/mss/td 陣列供個股圖副圖與籌碼計算）
 function bdSlim(raw){var out={BD:null,meta:{fetchedAt:Date.now(),src:'project2-bdjson',err:null}};
  if(!raw||!raw.date){out.meta.err='bdata 讀取失敗';return out}
  try{var BD=raw;
   if(BD.stocks)BD.stocks=BD.stocks.map(function(x){
    function sumN(a,n){if(!a||!a.length)return null;var s2=0,c=0;for(var i=a.length-1;i>=0&&c<n;i--){if(a[i]!=null){s2+=a[i];c++}}return c?s2:null}
    function lastNN(a){if(!a)return null;for(var i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null}
-   return{code:x.code,name:x.name,mkt:x.mkt,vr:x.vr,launch:x.launch,f5:sumN(x.f,5),t5:sumN(x.t,5),mg:lastNN(x.mg),big:(x.td&&x.td.length)?x.td[0][1]:null,f:x.f||[],t:x.t||[],mgs:x.mg||[],td:x.td||[]}});
+   return{code:x.code,name:x.name,mkt:x.mkt,vr:x.vr,launch:x.launch,f5:sumN(x.f,5),t5:sumN(x.t,5),mg:lastNN(x.mg),ms:lastNN(x.ms),big:(x.td&&x.td.length)?x.td[0][1]:null,f:x.f||[],t:x.t||[],mgs:x.mg||[],mss:x.ms||[],td:x.td||[]}});
   if(BD.basew&&BD.stocks){var bm={};BD.stocks.forEach(function(x){if(x.big!=null)bm[x.code]=x.big});
    BD.basew=BD.basew.map(function(x){return (x.big==null&&bm[x.c]!=null)?Object.assign({},x,{big:bm[x.c]}):x})}
   if(BD.breadth)BD.breadth=BD.breadth.slice(-10);
