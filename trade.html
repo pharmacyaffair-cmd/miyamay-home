@@ -1471,7 +1471,9 @@ function switchView(v){CURVIEW=v;
  document.getElementById('tab-fut').classList.toggle('on',v==='fut');
  document.getElementById('tab-stk').classList.toggle('on',v==='stk');
  window.scrollTo(0,0);
- if(v==='fut')draw()}
+ if(v==='fut')draw();
+ // 預設股：第一次進股票區且尚未開任何個股時，自動開 2330 台積電（2330 不在計畫／掃描／籌碼名單內，頁面也沒有代碼搜尋框，否則它完全沒有入口）
+ if(v==='stk'&&!SKCODE){if(!NAMEMAP['2330'])NAMEMAP['2330']='台積電';showStkK('2330')}}
 function renderFut(){renderHead();renderWar();renderBigRetail();renderCosts();renderSS();renderTQ();renderChip();rebuildK()}
 // ===== 獨立版資料層（個人站）：全部改走既有 Apps Script HTTP 端點（跨網域；端點回 Access-Control-Allow-Origin:*，2026-12-29 實測通）=====
 var P1URL='https://script.google.com/macros/s/AKfycbxDNytlngPramOAPjhuWRK0cJL3_LQeRTp8NsgP3gRj7pAPL-ucy6sbR0WlwHwJhCdBpQ/exec';
