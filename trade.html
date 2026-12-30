@@ -581,7 +581,7 @@ function kLatest(){END=B.length-1;draw()}
 function kTF(tf){TF=tf;['1','5','15','30','60','D','W'].forEach(function(x){var el=$('tf-'+x);if(el)el.classList.toggle('on',x===tf)});
  END=-1;SEL=-1;TLF=tlLoad('FUT|'+tf);PEND=null;rebuildK();
  if((tf==='D'||tf==='W')&&!FUTK){var el2=$('tf-note');if(el2)el2.textContent='日／週K 載入中…';
-  fetchJSON(P1URL+'?futk=1').then(function(x){if(x){FUTK=x;rebuildK()}else{var e3=$('tf-note');if(e3)e3.textContent='日／週K 載入失敗'}})}}
+  fetchJSON(P1URL+'?futk=1').then(function(x){if(x){FUTK=x;rebuildK();try{if(SKCODE&&SKK)skDraw()}catch(e){}}else{var e3=$('tf-note');if(e3)e3.textContent='日／週K 載入失敗'}})}}
 function kTgl(k){LAY[k]=!LAY[k];var el=$('tg-'+k);if(el)el.classList.toggle('on',LAY[k]);draw()}
 // ===== 轉折區：主力成本帶＋狀態膠囊（期貨用 OD 兩平價；成本區是估計帶，不是保證）=====
 function futOdBand(){try{var os=odSrc();if(!os||!os.v)return null;var v=os.v;
@@ -1013,7 +1013,7 @@ function renderStk(){var BD=BDP&&BDP.BD;
  $('stk-lamps').innerHTML='<span class="lamp">'+DOT[wf.lv]+' 股票名單：'+esc(wf.txt)+'</span>'
   +'<span class="lamp">'+DOT[bf.lv]+' 籌碼／掃描：'+esc(bf.txt)+'</span>'
   +'<span class="lamp">'+DOT[tdLv]+' 集保大戶：'+ymdFmt(BD.tdcc)+'（週頻）</span>';
- renderMkt(BD);renderPlan(BD);renderScan(BD);renderStkChip(BD);renderBasew(BD);if(STKVM==='wall')renderWall();if(STKVM==='heat')renderHeat()}
+ renderMkt(BD);renderPlan(BD);renderScan(BD);renderStkChip(BD);renderBasew(BD);if(STKVM==='wall')renderWall();if(STKVM==='heat')renderHeat();try{if(SKCODE&&SKK)skDraw()}catch(e){}} // BDP（法人）後到時，已開啟的個股圖要重算分數／徽章／副圖，否則會停在資料未齊時先算的那一版
 function renderMkt(BD){var mk=(BD.strat||{}).mk||{},W=STK&&STK.W,I=W&&W.I||{};
  var br=(BD.breadth||[])[(BD.breadth||[]).length-1];
  var judge=mk.c==null?'—':mk.c<mk.m20?'<span class="grn">指數在月線下 → 保守</span>':'<span class="red">指數在月線上 → 可積極</span>';
@@ -1558,7 +1558,7 @@ function loadAll(){
   renderFut()});
  fetchJSON(P1URL+'?stkq=1').then(function(x){if(x){STK=x;renderStk()}});
  fetchJSON(P2URL+'?bdjson=1').then(function(x){if(x){BDP=bdSlim(x);renderStk()}});
- fetchJSON(P1URL+'?futk=1').then(function(x){if(x){FUTK=x;if(TF==='D'||TF==='W')rebuildK()}});
+ fetchJSON(P1URL+'?futk=1').then(function(x){if(x){FUTK=x;if(TF==='D'||TF==='W')rebuildK();try{if(SKCODE&&SKK)skDraw()}catch(e){}}});
 }
 loadAll();
 setInterval(loadAll,30000);
