@@ -169,7 +169,7 @@ td.k{text-align:center;font-weight:700}
     <button type="button" class="tgl on" id="tg-vp" onclick="kTgl('vp')">分價量（主力區）</button>
     <button type="button" class="tgl on" id="tg-ma" onclick="kTgl('ma')">均線</button>
     <button type="button" class="tgl" id="tg-bb" onclick="kTgl('bb')">布林軌道</button>
-    <button type="button" class="tgl on" id="tg-mf" onclick="kTgl('mf')">🐋 主力進出場</button>
+    <button type="button" class="tgl on" id="tg-mf" onclick="kTgl('mf')">🐋 主力多／空單進場</button>
     <button type="button" class="tgl" id="tg-draw" onclick="kDrawMode()">✏️ 畫我的線</button>
     <button type="button" class="kbtn" onclick="kUndoLine()">刪最後一條</button>
     <button type="button" class="kbtn" onclick="kClearLines()">清除畫線</button>
@@ -185,7 +185,7 @@ td.k{text-align:center;font-weight:700}
   <div id="obk" style="margin-top:12px"></div>
   <div id="obflow" style="margin-top:12px"></div>
   <div id="opforce" style="margin-top:12px"></div>
-  <div class="mut">標示說明：🔥 大量K（量 ≥ 前 20 根均量 2 倍）｜▼ 假突破／▲ 破底翻（衝破前 10 根高／低、收盤又收回）｜★ 趨勢線突破（收盤站上壓力線＋量 ≥ 1.5 倍均量，開「★ 趨勢線」圖層才顯示，並畫出壓力／支撐趨勢線）。分價量圖（右側水平量柱）沿用舊頁口徑：可視範圍 40 檔分價、每根量依其高低範圍均分到各檔；量最大檔＝POC（主力密集成本），高量密集連續區間標為「主力區」。型態只作標示與分級，進場照兩條線規則（回測：型態單獨進場是虧的）。布林軌道＝20 期±2σ（中軌＝20MA，圖層開關、期貨預設關）；✏️ 畫我的線（亮黃）可自己畫趨勢線（按住拖曳放開成線，或點兩根 K；吸附最近的高／低／收），以週期分開存在這台裝置的瀏覽器，與自動 ★ 趨勢線（紅＝壓力、綠＝支撐）並存；紫色帶＝OD 兩平價成本區（轉折區），白色點線＝法人主力成本；點 K 時圖上藍虛線＝該棒收盤價、右軸有標價，雙擊清除並回最新。｜🐋 主力進出場（量圖上排：紅 ▲＝進場、綠 ▼＝出場，圖層「🐋 主力進出場」可關）＝依委買委賣口數推估：每根 K 的主力買賣超（委買口−委賣口的增量）由負轉正、且量級 ≥ 前 20 根平均絕對值 1.5 倍標進場；由正轉負、同量級標出場。這是推估標記、不是真主力身分資料；日K／週K 沒有委託統計資料，不標。</div>
+  <div class="mut">標示說明：🔥 大量K（量 ≥ 前 20 根均量 2 倍）｜▼ 假突破／▲ 破底翻（衝破前 10 根高／低、收盤又收回）｜★ 趨勢線突破（收盤站上壓力線＋量 ≥ 1.5 倍均量，開「★ 趨勢線」圖層才顯示，並畫出壓力／支撐趨勢線）。分價量圖（右側水平量柱）沿用舊頁口徑：可視範圍 40 檔分價、每根量依其高低範圍均分到各檔；量最大檔＝POC（主力密集成本），高量密集連續區間標為「主力區」。型態只作標示與分級，進場照兩條線規則（回測：型態單獨進場是虧的）。布林軌道＝20 期±2σ（中軌＝20MA，圖層開關、期貨預設關）；✏️ 畫我的線（亮黃）可自己畫趨勢線（按住拖曳放開成線，或點兩根 K；吸附最近的高／低／收），以週期分開存在這台裝置的瀏覽器，與自動 ★ 趨勢線（紅＝壓力、綠＝支撐）並存；紫色帶＝OD 兩平價成本區（轉折區），白色點線＝法人主力成本；點 K 時圖上藍虛線＝該棒收盤價、右軸有標價，雙擊清除並回最新。｜🐋 主力多／空單進場（量圖上排：紅 ▲＝主力多單進場、綠 ▼＝主力空單進場，圖層「🐋 主力多／空單進場」可關）＝依委買委賣口數推估：每根 K 的主力買賣超（委買口−委賣口的增量）由負轉正、且量級 ≥ 前 20 根平均絕對值 1.5 倍標主力多單進場；由正轉負、同量級標主力空單進場。這是推估標記、不是真主力身分資料；日K／週K 沒有委託統計資料，不標。</div>
 </div>
 
 <div class="card">
@@ -223,7 +223,7 @@ td.k{text-align:center;font-weight:700}
     <input id="sk-q" type="text" autocomplete="off" autocapitalize="off" placeholder="輸入股票編號或中文名（例：2330、台積電、鈊象）" oninput="skSug()" onkeydown="skQKey(event)" onfocus="skSug()">
     <div id="sk-sug" hidden></div>
   </div>
-  <div class="mut" style="margin-top:6px">全上市櫃都能搜（對照表：證交所／櫃買中心公司基本資料，管線每日更新；ETF 用既有名單）。點候選或按 Enter 就開那檔大圖：黃K 主力拉抬、三顆分數、主力進／出場標記、相對大盤都照算。不在籌碼名單的股票沒有法人連買／集中度／融資融券，圖上會照實標示。</div>
+  <div class="mut" style="margin-top:6px">全上市櫃都能搜（對照表：證交所／櫃買中心公司基本資料，管線每日更新；ETF 用既有名單）。點候選或按 Enter 就開那檔大圖：黃K 主力拉抬、三顆分數、主力多單／空單進場標記、相對大盤都照算。不在籌碼名單的股票沒有法人連買／集中度／融資融券，圖上會照實標示。</div>
 </div>
 
 <div class="card">
@@ -309,7 +309,7 @@ td.k{text-align:center;font-weight:700}
   </div>
   <canvas id="skc" height="500"></canvas>
   <div id="sk-info" style="margin-top:6px;font-size:13.5px"></div>
-  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資／融券、大戶／散戶副圖。分數旁另有外資／投信連買連賣天數徽章與「籌碼集中度（推算）」（集保大戶＋法人官方統計推算，非分點資料），融資／融券最新餘額與日增減也列在該處。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力進／出場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）；股票區上方「個股搜尋」可輸入編號或中文名開任意上市櫃股票（不在籌碼名單的沒有法人／集中度／融資融券，會照實標示）。</div>
+  <div class="mut">點計畫／掃描／籌碼表的任一檔列可換股；左右拖曳可平移看歷史，滾輪／雙指捏合可縮放（以游標／手指中點為中心，與期貨同一套邏輯），點任一根 K 會以藍虛線標出該棒收盤價（雙擊清除並回最新）。日K 標示：<b class="red">▲ 起漲</b>＝收盤突破前 20 日高、<b class="grn">▼ 起跌</b>＝收盤跌破前 20 日低（老闆核心用法）。資料來源：專案2 getK（Yahoo：15/60 分約延遲 20 分，日／週／月為日K聚合），量單位：張。版式對齊 Claude board 版：自動趨勢線、型態偵測（W底／M頭／頭肩底／箱型／破底翻／假突破）、支撐壓力（蔡森，附碰觸次數）、分價量（右側灰條，量最大區＝主力密集成本）、頸線突破、右軸彩色價格標籤疊放；日線另有主力買賣超＋累計、融資／融券、大戶／散戶副圖。分數旁另有外資／投信連買連賣天數徽章與「籌碼集中度（推算）」（集保大戶＋法人官方統計推算，非分點資料），融資／融券最新餘額與日增減也列在該處。🎯 轉折區＝主力成本區（分價量主力區色帶）：價格跌到主力成本附近常止跌，膠囊會標「接近／已進／守住（轉折候選）／跌破轉弱」，上方成本區則標「盯回落」；成本區是估計帶、不是保證。布林軌道（20 期±2σ）用上方開關手動開。有計畫的股票會把計畫線畫成水平線（綠＝觸發／買區、紅＝停損、藍＝目標／月線），可用上方「計畫線」切換只看 A 或 B；✏️ 畫我的線：按住拖曳放開成線（或點兩根 K），亮黃色，以股票＋週期分開存在這台裝置，重開頁面還在。｜新增：亮黃 K＝「主力拉抬」規則標記（漲幅 ≥5% 且量 ≥ 前 20 日均量 1.5 倍，不是真主力資料）；圖上方三顆分數（動能／趨勢／主力，算法見分數旁小註）與「高於／低於大盤」徽章；日K 量圖上排有主力多／空單進場三角（主力分跨 ±50）；「均線帶」開關（MA5–MA60 填色）；股票區另有「熱力圖」檢視（格子大小＝成交金額估算、顏色＝今日漲跌幅）；股票區上方「個股搜尋」可輸入編號或中文名開任意上市櫃股票（不在籌碼名單的沒有法人／集中度／融資融券，會照實標示）。</div>
 </div>
 
 <div class="card stklist">
@@ -791,8 +791,8 @@ function futLevels(){var tags=[],note='';
  return tags}
 // 主圖高度：桌機 640／平板 560／手機依螢幕高約 7 成（480–620），讓手機一開期貨頁主圖就是主角
 function futH(W){if(W>=900)return 640;if(W>=600)return 560;var ih=window.innerHeight||800;return Math.round(Math.max(480,Math.min(620,ih*0.70)))}
-// 主力進／出場（期貨）：主力買賣超＝每分鐘「累計委買口 − 累計委賣口」的增量（bars 12／14 欄，Excel PushFeed 委託統計），依目前週期加總到每根 K。
-// 規則（定版）：單根主力買賣超由負轉正（前一根 ≤0、本根 >0）且絕對值 ≥ 前 20 根平均絕對值 ×1.5 → 「主力進場」；由正轉負（前一根 ≥0、本根 <0）且同量級 → 「主力出場」。跨盤別不比（累計每盤重置，第一根不標）。
+// 主力多／空單進場（期貨）：主力買賣超＝每分鐘「累計委買口 − 累計委賣口」的增量（bars 12／14 欄，Excel PushFeed 委託統計），依目前週期加總到每根 K。
+// 規則（定版）：單根主力買賣超由負轉正（前一根 ≤0、本根 >0）且絕對值 ≥ 前 20 根平均絕對值 ×1.5 → 「主力多單進場」；由正轉負（前一根 ≥0、本根 <0）且同量級 → 「主力空單進場」。跨盤別不比（累計每盤重置，第一根不標）。
 // 這是依委買委賣口數「推估」的標記，不是真主力身分資料；日K／週K（FUTK 歷史）沒有委託統計欄，不套用。
 var FUTBIGC={key:'',v:null};
 function futBigSeries(){if(TF==='D'||TF==='W'||!D||!D.bars||!D.bars.length||!B.length)return null;
@@ -870,7 +870,7 @@ function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devic
    ctx.fillStyle='#7d6a8a';ctx.font='10px sans-serif';ctx.fillText('資料中斷',j*bw+3,12)}
   if(LAY.big&&b.big){ctx.fillStyle='#c77400';ctx.font='11px sans-serif';ctx.fillText('🔥',x-7,Y(b.h)-6)}
   if(SEL===i){ctx.strokeStyle='#4f7fc9';ctx.strokeRect(j*bw+1,4,bw-2,PH-6)}});
- // 主力進／出場標記（畫在量圖上排，與主圖的型態／頸線／轉折標籤錯開；規則見 futBigSeries 註解，推估標記）
+ // 主力多／空單進場標記（畫在量圖上排，與主圖的型態／頸線／轉折標籤錯開；規則見 futBigSeries 註解，推估標記）
  if(LAY.mf){var FB=null;try{FB=futBigSeries()}catch(e){console.log('mf',e)}
   if(FB){var mkList=[];
    for(var fi=i0;fi<=END;fi++)if(FB[fi]&&FB[fi].mk)mkList.push(fi);
@@ -880,7 +880,7 @@ function draw(){var W=cv.clientWidth,H=futH(W);if(!W)return;var dpr=window.devic
    ctx.font='bold 10px sans-serif';
    mkList.slice(-3).forEach(function(fi,ix,arr){if(ix>0&&fi-arr[ix-1]<5)return;var fx=(fi-i0)*bw+bw/2;
     ctx.fillStyle=FB[fi].mk==='in'?'#e05252':'#1f9d55';
-    ctx.fillText(FB[fi].mk==='in'?'主力進場':'主力出場',Math.max(2,Math.min(W-52,fx+7)),VY+10)})}}
+    ctx.fillText(FB[fi].mk==='in'?'主力多單進場':'主力空單進場',Math.max(2,Math.min(W-72,fx+7)),VY+10)})}}
  // 均線（5 黃／20 藍／60 紫，Claude board 版配色）
  if(LAY.ma){var mc=B.map(function(b){return b.c});ctx.lineWidth=1.2;
   [[5,'#e3a008'],[20,'#4f7fc9'],[60,'#9858b8']].forEach(function(cfg){var per=cfg[0];ctx.strokeStyle=cfg[1];ctx.beginPath();var st=false,s=0;
@@ -1490,19 +1490,19 @@ function skDraw(){var c2=$('skc');if(!c2||$('skcard').hidden)return;var g=c2.get
     if(xCC)xExtra+='<div style="margin-top:4px"><span class="scap '+(xCC.score>=65?'pos':xCC.score<45?'neg':'flat')+'"><small>籌碼集中度（推算）</small>'+xCC.score+' 分・'+(xCC.score>=65?'偏集中':xCC.score<45?'偏分散':'中性')+'</span> <span class="mut">千張大戶 '+xCC.big.toFixed(2)+'%'+(xCC.wk==null?'（週變：集保歷史累積中，目前 '+xCC.weeks+' 週）':'（週 '+(xCC.wk>0?'+':'')+xCC.wk.toFixed(2)+'pp）')+'｜集保資料 '+esc(String(xCC.date))+(xCC.inst==null?'':'｜法人近 20 日淨買超佔量 '+(xCC.inst>0?'+':'')+xCC.inst.toFixed(1)+'%')+(xMgTxt?'｜'+xMgTxt:'')+'</span></div>'
      +'<div class="mut">集中度是推算：50 分基準＋大戶水準（千張大戶% 高於 35% 每 1 點 +0.4 分）＋大戶週變化（每 +1pp +6 分）＋法人近 20 日淨買超佔成交量（每 1% +2 分），夾在 0–100。用的是集保與法人官方統計，不是券商分點資料。</div>';
     else if(xMgTxt)xExtra+='<div style="margin-top:4px"><span class="mut">'+xMgTxt+'（集保資料不足，集中度暫不計算）</span></div>'}
-   else if(BDP&&BDP.BD&&BDP.BD.stocks)xExtra='<div style="margin-top:4px"><span class="mut">ℹ️ 這檔不在籌碼名單（計畫／掃描／籌碼摘要那批），沒有法人連買天數、籌碼集中度、融資融券資料；上方三顆分數與量圖的主力進／出場標記改用量價（MFI）計算，算法見分數旁小註。</span></div>'
+   else if(BDP&&BDP.BD&&BDP.BD.stocks)xExtra='<div style="margin-top:4px"><span class="mut">ℹ️ 這檔不在籌碼名單（計畫／掃描／籌碼摘要那批），沒有法人連買天數、籌碼集中度、融資融券資料；上方三顆分數與量圖的主力多單／空單進場標記改用量價（MFI）計算，算法見分數旁小註。</span></div>'
    var cap=function(lab,val){if(val==null||isNaN(val))return '<span class="scap flat"><small>'+lab+'</small>—</span>';var cls=val>5?'pos':val<-5?'neg':'flat';return '<span class="scap '+cls+'"><small>'+lab+'</small>'+(val>0?'+':'')+Number(val).toFixed(1)+'</span>'};
    scEl.innerHTML=(SC?cap('動能',SC.mom)+cap('趨勢',SC.trd)+cap('主力',SC.main):'<span class="mut">分數：日K 不足 30 根，算不出來。</span>')
    +(RS?'<span class="rsbd '+(RS.up?'up':'dn')+'">'+(RS.up?'高於大盤':'低於大盤')+'</span> <span class="mut">近 20 日：本股 '+(RS.s>0?'+':'')+RS.s.toFixed(1)+'% vs 台指期 '+(RS.i>0?'+':'')+RS.i.toFixed(1)+'%</span>':' <span class="mut">相對大盤：台指期日K基準載入中</span>')
-   +(SC?'<div class="mut">分數怎麼算（自家公式，−100～+100）：動能＝10 日漲幅＋RSI(14)；趨勢＝價格與均線（5／20／60）排列＋月線斜率；主力＝'+esc(SC.mainNote)+'。量圖上方紅 ▲＝主力分數上穿 +50（主力進場）、綠 ▼＝下穿 −50（主力出場）。全部是規則計算的標記，不是真的主力進出資料。</div>':'')+xExtra}
-  else scEl.innerHTML='<span class="mut">分數、主力進出場標記、相對大盤只看日K（切到日K 才有）。</span>'}
+   +(SC?'<div class="mut">分數怎麼算（自家公式，−100～+100）：動能＝10 日漲幅＋RSI(14)；趨勢＝價格與均線（5／20／60）排列＋月線斜率；主力＝'+esc(SC.mainNote)+'。量圖上方紅 ▲＝主力分數上穿 +50（主力多單進場）、綠 ▼＝下穿 −50（主力空單進場）。全部是規則計算的標記，不是真的主力進出資料。</div>':'')+xExtra}
+  else scEl.innerHTML='<span class="mut">分數、主力多單／空單進場標記、相對大盤只看日K（切到日K 才有）。</span>'}
  var yv=Hm+gap;g.strokeStyle='#dcb3f5';g.strokeRect(L,yv,pw,Hv);g.fillStyle='#7d6a8a';g.fillText('成交量（張）',L+4,yv+12);
  var vmax=1;for(var i5=i0;i5<=SKEND;i5++)vmax=Math.max(vmax,kk.v[i5]||0);
  var v20b=skMa(kk.v,20);
  for(var i6=i0;i6<=SKEND;i6++){g.fillStyle=kk.c[i6]>=kk.o[i6]?'#e83a3a':'#1ca350';var hh=(kk.v[i6]||0)/vmax*(Hv-16);g.fillRect(X(i6)-Math.max(1,bw*0.35),yv+Hv-hh,Math.max(1,bw*0.7),hh)}
  g.strokeStyle='#e3a008';g.beginPath();var stv=false;for(var i7=i0;i7<=SKEND;i7++){if(v20b[i7]==null){stv=false;continue}var yy7=yv+Hv-v20b[i7]/vmax*(Hv-16);if(!stv){g.moveTo(X(i7),yy7);stv=true}else g.lineTo(X(i7),yy7)}g.stroke();
  g.fillStyle='#7d6a8a';g.fillText(f(Math.round(vmax)),W-R+4,yv+12);
- if(SKP==='d'&&SKSC&&SKSC.MF){var MF2=SKSC.MF; // 主力進／出場：量價主力分數（MFI 換算）上穿 +50＝進場（紅▲）、下穿 −50＝出場（綠▼），畫在量圖上排，與主圖低點旁的法人大買粉紅三角錯開
+ if(SKP==='d'&&SKSC&&SKSC.MF){var MF2=SKSC.MF; // 主力多／空單進場：量價主力分數（MFI 換算）上穿 +50＝主力多單進場（紅▲）、下穿 −50＝主力空單進場（綠▼），畫在量圖上排，與主圖低點旁的法人大買粉紅三角錯開
   for(var im=i0;im<=SKEND;im++){if(im<1||MF2[im]==null||MF2[im-1]==null)continue;var s0=(MF2[im-1]-50)*2,s1=(MF2[im]-50)*2,xxm=X(im);
    if(s0<50&&s1>=50){g.fillStyle='#e83a3a';g.beginPath();g.moveTo(xxm,yv+15);g.lineTo(xxm-4.5,yv+23);g.lineTo(xxm+4.5,yv+23);g.fill()}
    else if(s0>-50&&s1<=-50){g.fillStyle='#1ca350';g.beginPath();g.moveTo(xxm,yv+23);g.lineTo(xxm-4.5,yv+15);g.lineTo(xxm+4.5,yv+15);g.fill()}}}
