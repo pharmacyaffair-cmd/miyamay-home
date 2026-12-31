@@ -20,6 +20,10 @@
   .pcard .nm { font-weight:bold; font-size:13px; }
   .pcard .cash { color:#2e7d32; font-weight:bold; }
   .pcard .asset { color:#6a1b9a; }
+  .pcard { cursor:pointer; }
+  .pcard .cbadge { display:none; } /* 手機緊縮徽章：桌機隱藏、手機顯示 */
+  .pdetail-row { display:flex; justify-content:space-between; gap:10px; padding:6px 2px; border-bottom:1px solid #eee; font-size:13.5px; text-align:left; }
+  .pdetail-row b { color:#5e35b1; text-align:right; }
   #stage { position:relative; flex:1; min-height:0; }
   #gl { position:absolute; inset:0; }
   #gl canvas { display:block; touch-action:none; }
@@ -111,15 +115,34 @@
     .hbtn { flex:1; text-align:center; padding:9px 2px; font-size:13.5px; white-space:nowrap; min-height:40px; }
     #dateBar { font-size:12.5px; padding:5px 8px; gap:6px; }
     #dateBar .ss { font-size:11.5px; padding:2px 8px; }
-    #players { gap:4px; padding:5px 5px; }
-    .pcard { font-size:11px; padding:5px 5px; border-width:2px; border-radius:10px; line-height:1.4; }
-    .pcard .nm { font-size:12px; }
+    #players { gap:4px; padding:5px 5px; grid-template-columns:repeat(2,1fr); max-height:22vh; overflow-y:auto; }
+    .pcard { font-size:11px; padding:4px 6px; border-width:2px; border-radius:10px; line-height:1.35; }
+    .pcard .nm { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pcard .fflags { display:none; } /* 手機不逐一列壟斷縣市，改計數徽章 */
+    .pcard .cbadge { display:inline; }
     .lbl { font-size:12.5px; padding:2px 6px; }
     .lbl .sub { font-size:10.5px; }
     .ptag { font-size:12px; padding:2px 8px; }
     .abtn { min-height:54px; }
     #newsBar { font-size:12.5px; height:28px; }
     #log { height:52px; font-size:11px; }
+  }
+  /* ===== v3.4 手機上方 UI 瘦身：工具列單排橫滑＋日期列縮小＋玩家卡單排矮版，上方總高 ≤30%、棋盤 ≥60% ===== */
+  @media (max-width:640px){
+    header { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; padding:5px 8px; gap:6px; scrollbar-width:none; }
+    header::-webkit-scrollbar { display:none; }
+    header h1 { flex:0 0 auto; font-size:13px; white-space:nowrap; }
+    header h1 small { display:none; }
+    .hbtn { flex:0 0 auto; min-height:30px; padding:5px 9px; font-size:12px; }
+    #dateBar { font-size:11.5px; padding:3px 8px; gap:6px; }
+    #dateBar .ss { font-size:11px; padding:1px 8px; }
+    #players { display:flex; grid-template-columns:none; gap:4px; padding:4px 5px; max-height:none; overflow-x:auto; overflow-y:hidden; }
+    .pcard { flex:1 1 0; min-width:0; padding:3px 5px; font-size:10.5px; line-height:1.3; }
+    .pcard > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pcard .nm { font-size:11px; }
+    .pop { align-items:flex-end; padding:0; }
+    .pop .box { width:100%; max-width:none; max-height:55%; border-radius:18px 18px 0 0; padding:14px 14px 18px; }
+    #msg { font-size:13px; min-height:32px; padding:5px 10px; }
   }
   @media (max-width:560px){
     header h1 { font-size:14px; }
@@ -139,6 +162,7 @@
     <button class="hbtn" id="btnLux">🛍️ 精品</button>
     <button class="hbtn" id="btnBank">🏦 銀行</button>
     <button class="hbtn" id="btnElection">🗳️ 選舉</button>
+    <button class="hbtn" id="btnCorp">🏢 事業</button>
     <button class="hbtn" id="btnFast">⏩</button>
     <button class="hbtn" id="btnMusic">🔊</button>
   </header>
@@ -272,6 +296,29 @@
         <button class="popClose" id="flyCloseBtn">不飛了・改擲骰子</button>
       </div>
     </div>
+    <div class="pop hidden" id="playerPop">
+      <div class="box" style="max-width:440px;">
+        <h3 id="playerPopTitle">玩家明細</h3>
+        <div id="playerPopBody"></div>
+        <button class="popClose" id="playerCloseBtn">關閉</button>
+      </div>
+    </div>
+    <div class="pop hidden" id="corpPop">
+      <div class="box" style="max-width:440px;">
+        <h3>🏢 交通事業</h3>
+        <div id="corpPopBody"></div>
+        <button class="popClose" id="corpCloseBtn">關閉</button>
+      </div>
+    </div>
+    <div class="pop hidden" id="auctionPop">
+      <div class="box" style="max-width:460px;">
+        <h3 id="auctionTitle">🏢 競標會</h3>
+        <div id="auctionInfo" style="text-align:left;font-size:14px;line-height:1.5;"></div>
+        <div id="auctionLog" style="text-align:left;font-size:13px;max-height:150px;overflow-y:auto;margin:8px 0;background:#f7f9ff;border-radius:10px;padding:8px 10px;"></div>
+        <button class="popClose" id="auctionBidBtn">🔨 出價</button>
+        <button class="popClose" id="auctionPassBtn">放棄</button>
+      </div>
+    </div>
     <div class="overlay" id="startOverlay">
       <div class="panel">
         <h2>🐱 Mimi 大富翁 3D 正式版</h2>
@@ -280,7 +327,7 @@
           <div id="pfStageHint">👆 拖曳上面的人物，可以 360° 旋轉看全身</div>
         </div>
         <p>真 3D 微縮台灣島！擲骰子繞島一圈，買地開藥局分店、升級旗艦店、跟對手收過路費。</p>
-        <p>🏠 每人帶 25000 元出發；經過<b>起點・基隆</b>領 2500 元（第 2 年調薪 3000 元、第 3 年起 3500 元）；名下店家每週還會照過路費發 12% 營業收入；踩到別人的店要付過路費，錢不夠就破產出局。</p>
+        <p>🏠 每人帶 25000 元出發；經過<b>起點・基隆</b>領 2500 元（第 2 年調薪 3000 元、第 3 年起 3500 元）；名下店家每週還會照過路費發 6% 營業收入（每回合上限 10,000 元）；踩到別人的店要付過路費，錢不夠就破產出局。</p>
         <p>📰 正式版全系統：<b>遊戲日曆</b>（一回合＝一週，過年紅包・媽祖遶境・<b>花東豐年祭</b>・雙11・跨年煙火）、<b>新聞快報</b>、<b>颱風地震＋保險</b>、<b>股市</b>、<b>機會命運卡 33 張</b>、<b>監獄/醫院</b>、<b>高鐵搭車</b>、<b>國營事業</b>、<b>3 座機場</b>、<b>溫泉景點</b>、<b>釣魚台探險</b>！</p>
         <p>🖱️ 地圖可以<b>拖曳旋轉</b>、滾輪或雙指<b>拉近拉遠</b>；按「跟隨」鏡頭會自動跟著走的人。</p>
         <div class="pfGroup">
@@ -458,6 +505,9 @@ var COUNTY_OF = {
   '苗栗':'苗栗縣','竹南':'苗栗縣','內灣':'新竹縣','司馬庫斯':'新竹縣','馬祖':'連江縣','新竹':'新竹市','桃園機場':'桃園市','桃園':'桃園市','中壢':'桃園市','板橋':'新北市','新北':'新北市','起點・基隆':'基隆市'
 };
 CELLS.forEach(function(c){ if(!c.county) c.county = COUNTY_OF[c.name] || null; });
+/* 台鐵站格（交通事業分紅用）：環島線上的車站城市 */
+var RAIL_STATIONS = {'起點・基隆':1,'台北':1,'板橋':1,'桃園':1,'中壢':1,'新竹':1,'竹南':1,'苗栗':1,'台中':1,'彰化':1,'員林':1,'斗六':1,'嘉義':1,'台南':1,'高雄':1,'屏東':1,'宜蘭':1,'羅東':1,'花蓮':1,'玉里':1,'台東':1};
+CELLS.forEach(function(c){ if(RAIL_STATIONS[c.name]) c.rail = true; });
 var DIAOYU_IDX = CELLS.findIndex(function(c){ return c.t === 'special'; });
 var POLICE_IDX = CELLS.findIndex(function(c){ return c.t === 'police'; });
 var HOSPITAL_IDX = CELLS.findIndex(function(c){ return c.t === 'hospital'; });
@@ -576,6 +626,8 @@ function newState(){
     stats: { cards:0, jail:0, hosp:0, hsr:0, news:0, disasters:0 },
     firedEvents: {}, seasonLog: [],
     infl: 1, lastYear: 1, chain: [], campaigns: [], monoState: {},
+    bizCorp: { rail:{owner:-1, mult:1}, hsr:{owner:-1, mult:1}, air:{owner:-1, mult:1}, port:{owner:-1, mult:1} },
+    corpCnt: { rail:0, airportFees:0 }, auctionCd: 26, auctionIdx: 0, auctionDue: false,
     lastMonth:1, lastDice:0, fast:!!G_FAST, turbo:!!G_TURBO, paused:false
   };
 }
@@ -676,7 +728,7 @@ var renderer, scene, camera, clock;
 var hemiLight = null, sunLight = null, SKY_CLEAR = null, SKY_DARK = null, SEA_CLEAR = null, SEA_DARK = null;
 var windMul = 1, swayTrees = [];
 var tileMeshes = [], tileTopY = [], buildingGroups = {}, tokenGroups = {};
-var seaMesh, diceMesh, lightHouseLight;
+var seaMesh, diceMesh, diceMesh2, lightHouseLight;
 var ufoGroup = null, ufoBeam = null;
 var stageEl, labelsEl;
 
@@ -2476,6 +2528,10 @@ function buildDice(){
   diceMesh.castShadow = true;
   diceMesh.visible = false;
   scene.add(diceMesh);
+  diceMesh2 = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 2.3), mats);
+  diceMesh2.castShadow = true;
+  diceMesh2.visible = false;
+  scene.add(diceMesh2);
 }
 var DICE_Q = {
   1: new THREE.Quaternion(),
@@ -2485,13 +2541,18 @@ var DICE_Q = {
   3: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2)),
   4: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -Math.PI / 2))
 };
-function throwDice(value, atPos){
+function throwDice(value, atPos, value2){
   Music.sfx('dice');
+  var jobs = [animateDie(diceMesh, value, atPos)];
+  if(value2){ jobs.push(animateDie(diceMesh2, value2, new THREE.Vector3(atPos.x + 3.1, atPos.y, atPos.z + 0.9))); }
+  return Promise.all(jobs);
+}
+function animateDie(mesh, value, atPos){
   return new Promise(function(res){
     var target = DICE_Q[value].clone();
     var spin = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.floor(Math.random() * 4) * Math.PI / 2, 0));
     target = spin.multiply(target);
-    diceMesh.visible = true;
+    mesh.visible = true;
     var startY = atPos.y + 15, endY = atPos.y + 1.16;
     var t0 = performance.now(), dur = (S && S.turbo) ? 70 : (S && S.fast ? 240 : 640);
     var rx = (Math.random() * 6 + 7), rz = (Math.random() * 6 + 7);
@@ -2500,14 +2561,14 @@ function throwDice(value, atPos){
       var drop = 1 - Math.pow(1 - k, 2);
       var y = startY + (endY - startY) * drop;
       if(k > 0.72){ var b = (k - 0.72) / 0.28; y += Math.sin(b * Math.PI) * 1.1 * (1 - b); }
-      diceMesh.position.set(atPos.x, y, atPos.z);
+      mesh.position.set(atPos.x, y, atPos.z);
       if(k < 0.62){
-        diceMesh.rotation.x += rx * 0.06; diceMesh.rotation.z += rz * 0.06;
+        mesh.rotation.x += rx * 0.06; mesh.rotation.z += rz * 0.06;
       } else {
-        diceMesh.quaternion.slerp(target, 0.35);
+        mesh.quaternion.slerp(target, 0.35);
       }
       if(k < 1) requestAnimationFrame(anim);
-      else { diceMesh.quaternion.copy(target); setTimeout(function(){ diceMesh.visible = false; res(); }, (S && S.turbo) ? 10 : 260); }
+      else { mesh.quaternion.copy(target); setTimeout(function(){ mesh.visible = false; res(); }, (S && S.turbo) ? 10 : 260); }
     })();
   });
 }
@@ -3137,7 +3198,7 @@ function refreshCards(){
     var d = document.createElement('div');
     d.className = 'pcard' + (S.started && S.turn === p.id && p.alive ? ' turn' : '') + (!p.alive ? ' dead' : '');
     d.style.borderColor = p.alive && S.turn === p.id ? '#ffb300' : p.css;
-    var flags = '';
+    var flags = '', cb = '';
     if(p.alive){
       if(p.jail > 0) flags += ' 🚔關押';
       if(p.hosp > 0) flags += ' 🏥住院';
@@ -3155,13 +3216,61 @@ function refreshCards(){
       if(p.discount > 0) flags += ' 🎟️券';
       var stockN = p.shares.reduce(function(a, b){ return a + b; }, 0) + (p.chainShares ? Object.keys(p.chainShares).reduce(function(a, k){ return a + (p.chainShares[k] || 0); }, 0) : 0);
       if(stockN > 0) flags += ' 📈' + stockN;
+      /* 手機緊縮徽章：只給計數與簡稱，不逐一列縣市、不換行爆炸（點卡看明細） */
+      if(p.jail > 0) cb += ' 🚔';
+      if(p.hosp > 0) cb += ' 🏥';
+      if(p.car) cb += ' ' + carOf(p).icon;
+      if(monoF.length) cb += ' 🏙️×' + monoF.length;
+      if(p.listed) cb += ' 🔔';
+      if(p.office) cb += ' 🗳️' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '·' + p.office.county.replace(/[縣市]$/, '');
+      if(luxCount(p) > 0) cb += ' 💎×' + luxCount(p);
+      if(p.insTurns > 0) cb += ' 🛡️' + p.insTurns;
+      if(stockN > 0) cb += ' 📈' + stockN;
     }
-    d.innerHTML = '<div class="nm" style="color:' + p.css + '">' + p.icon + ' ' + p.name + (p.ai ? ' 🤖' : ' 👤') + flags + '</div>' +
+    d.innerHTML = '<div class="nm" style="color:' + p.css + '">' + p.icon + ' ' + p.name + (p.ai ? ' 🤖' : ' 👤') + '<span class="fflags">' + flags + '</span><span class="cbadge">' + cb + '</span></div>' +
       (p.alive
         ? '<div>💰 <span class="cash">' + p.cash + '</span></div><div>🏦 資產 <span class="asset">' + assetsOf(p) + '</span></div>'
         : '<div>💀 破產出局</div>');
+    d.onclick = function(){ openPlayerDetail(p.id); };
     wrap.appendChild(d);
   });
+}
+/* 點玩家卡 → 完整明細（壟斷清單／頭銜任期／持股／精品／貸款） */
+function openPlayerDetail(pid){
+  var p = S.players[pid]; if(!p) return;
+  $('playerPopTitle').innerHTML = p.icon + ' ' + p.name + (p.ai ? ' 🤖' : ' 👤') + ' 的明細';
+  var rows = [];
+  function row(k, v){ rows.push('<div class="pdetail-row"><span>' + k + '</span><b>' + v + '</b></div>'); }
+  if(!p.alive){
+    row('狀態', '💀 破產出局');
+  } else {
+    row('💰 現金', p.cash + ' 元');
+    row('🏦 總資產', assetsOf(p) + ' 元');
+    var nProp = 0, nShop = 0;
+    Object.keys(S.props).forEach(function(k){ var pr = S.props[k]; if(pr.owner === p.id){ nProp++; if(pr.biz) nShop++; } });
+    row('🏠 名下地產', nProp + ' 塊（已開業 ' + nShop + ' 間）');
+    var cc = carOf(p); if(cc) row('🚗 座車', cc.icon + ' ' + cc.name + '（' + cc.perf + '）'); if(!cc) row('🚗 座車', '🚶 步行（1 顆骰・1–6 步）');
+    var mono = monopolyList(p.id);
+    if(mono.length) row('🏙️ 區域壟斷', mono.join('、') + '（租金 +50%）');
+    if(p.office) row('🗳️ 頭銜', (p.office.type === 'mayor' ? '縣市長' : '議員') + '・' + p.office.county + '（任期剩 ' + Math.max(0, p.office.until - S.round + 1) + ' 回合）');
+    if(p.listed) row('🔔 連鎖上市', '股價 ' + (chainOf(p.id) ? chainOf(p.id).price : '—') + ' 元');
+    var sh = [];
+    STOCK_DEFS.forEach(function(sd, si){ if((p.shares[si] || 0) > 0) sh.push(sd.icon + sd.name + ' ' + p.shares[si] + ' 股'); });
+    (S.chain || []).forEach(function(cs){ var n = (p.chainShares && p.chainShares[cs.pid]) || 0; if(n > 0) sh.push('🔔' + S.players[cs.pid].name + '連鎖 ' + n + ' 股'); });
+    if(sh.length) row('📈 持股', sh.join('、'));
+    var lx = [];
+    (p.lux || []).forEach(function(n, li){ if(n > 0) lx.push(LUX[li].icon + LUX[li].name + '×' + n); });
+    if(lx.length) row('💎 精品', lx.join('、') + '（租金加成 +' + Math.round(luxRentBonus(p) * 100) + '%）');
+    if(p.bankLoan > 0) row('🏦 銀行貸款', '欠 ' + p.bankLoan + ' 元');
+    if(p.sharkLoan > 0) row('🦈 錢莊借款', '欠 ' + p.sharkLoan + ' 元');
+    if(p.jail > 0) row('🚔 狀態', '關押中（剩 ' + p.jail + ' 回合）');
+    if(p.hosp > 0) row('🏥 狀態', '住院中（剩 ' + p.hosp + ' 回合）');
+    if(p.insTurns > 0) row('🛡️ 保險', '剩 ' + p.insTurns + ' 回合');
+    if(p.shield > 0) row('🍀 幸運符', '×' + p.shield);
+  }
+  $('playerPopBody').innerHTML = rows.join('');
+  $('playerPop').classList.remove('hidden');
+  $('playerCloseBtn').onclick = function(){ $('playerPop').classList.add('hidden'); };
 }
 function setActions(o){
   $('btnExtra').classList.toggle('hidden', !o.extra);
@@ -3203,6 +3312,7 @@ async function moveBy(p, steps){
     var next = (p.pos + 1) % NCELL;
     await hopTo(p, next);
     p.pos = next;
+    if(CELLS[next].rail && S.bizCorp){ S.corpCnt.rail++; corpUse('rail'); }
     if(next === 0){
       var baseSal = goSalary();
       var salMult = (p.car === 'jet') ? 3 : (p.car === 'super' ? 2 : 1);
@@ -3267,6 +3377,7 @@ function bankrupt(p){
   if(p.office){ log('🗳️ ' + p.name + ' 破產，【' + p.office.county + '】' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '職位出缺。'); p.office = null; }
   if(S.campaigns) S.campaigns = S.campaigns.filter(function(cm){ return cm.pid !== p.id; });
   if(S.monoState) S.monoState[p.id] = [];
+  if(S.bizCorp){ CORP_ORDER.forEach(function(k){ if(S.bizCorp[k].owner === p.id){ S.bizCorp[k].owner = -1; log('🏢 ' + p.name + ' 破產，' + CORPS[k].icon + ' ' + CORPS[k].name + ' 釋出，下場競標會重新上標。'); } }); }
   var tk = tokenGroups[p.id];
   if(tk){ tk.rotation.z = Math.PI / 2; tk.position.y = tileTopY[p.pos] + 0.4; }
   log('💀 <b>' + p.name + '</b> 破產出局！名下的店全部收回。');
@@ -3439,7 +3550,8 @@ async function onLand(p, opts){
         } else {
           say('✈️ ' + p.name + ' 在 ' + owner.name + ' 的【' + c.name + '】付機場服務費：骰子 ' + S.lastDice + ' 點 × ' + (acnt === 1 ? 15 : acnt === 2 ? 30 : 60) + ' = ' + afee + ' 元！');
           await wait(550);
-          transfer(p, owner, afee, '機場服務費');
+          var paidFee = transfer(p, owner, afee, '機場服務費');
+          if(S.bizCorp){ S.corpCnt.airportFees += paidFee; corpUse('port'); }
         }
       } else if(S.fx.closed[idx]){
         say('🚪 ' + p.name + ' 來到【' + c.name + '】，剛好休息整修中，免付過路費！');
@@ -3540,7 +3652,7 @@ async function doTurn(p){
   refreshCards();
   if(camMode === 'follow') setCamMode('follow');
   saveGame();
-  /* 每週營業收入：名下已開業店家（有選業種）照目前過路費發 12%，給店家日常現金流 */
+  /* 每週營業收入：名下已開業店家（有選業種）照目前過路費發 6%，每回合上限 10,000 元（避免店越多印越多、後期現金爆量） */
   (function(){
     var total = 0, nShop = 0;
     Object.keys(S.props).forEach(function(k){
@@ -3550,13 +3662,32 @@ async function doTurn(p){
       if(ct === 'util' || ct === 'airport') return;
       nShop++; total += rentOf(k);
     });
-    var income = Math.round(total * 0.12 / 10) * 10;
+    var income = Math.min(10000, Math.round(total * 0.06 / 10) * 10);
     if(nShop > 0 && income > 0){
       p.cash += income;
       log('💰 ' + p.icon + ' <b>' + p.name + '</b> 本週營業收入 +' + income + ' 元（' + nShop + ' 間店）');
       refreshCards();
     }
   })();
+  /* 交通事業分紅結算：台鐵每人次 200、機場抽成本回合機場費 30%，在事業老闆回合開始入帳 */
+  if(S.bizCorp){
+    if(corpOwner('rail') && corpOwner('rail').id === p.id && S.corpCnt.rail > 0){
+      var railDiv = S.corpCnt.rail * 200;
+      p.cash += railDiv;
+      log('🚂 ' + p.icon + ' <b>' + p.name + '</b> 台鐵分紅 +' + railDiv + ' 元（本回合共 ' + S.corpCnt.rail + ' 人次停靠火車站）');
+      S.corpCnt.rail = 0;
+      refreshCards();
+    }
+    if(corpOwner('port') && corpOwner('port').id === p.id && S.corpCnt.airportFees > 0){
+      var portDiv = Math.round(S.corpCnt.airportFees * 0.3);
+      if(portDiv > 0){
+        p.cash += portDiv;
+        log('🛫 ' + p.icon + ' <b>' + p.name + '</b> 機場事業抽成 +' + portDiv + ' 元（本回合機場服務費共 ' + S.corpCnt.airportFees + ' 元的 30%）');
+      }
+      S.corpCnt.airportFees = 0;
+      refreshCards();
+    }
+  }
   /* 選舉薪水：現任議員/縣市長每回合入帳 */
   if(p.office && S.round <= p.office.until){
     var offSal = p.office.type === 'mayor' ? 8000 : 3000;
@@ -3650,7 +3781,8 @@ async function doTurn(p){
       }
     }
   } else if(p.car === 'jet'){
-    say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發，或搭私人飛機直飛一格。');
+    say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發，或搭私人飛機直飛一格。<br><span style="font-size:12.5px;color:#777;">' + carPerfLine(p) + '</span>');
+    $('btnRoll').textContent = '🎲 擲骰子（2 顆）';
     var cdNow = p.flyCd || 0;
     setActions({ roll: true, extra: true, extraLabel: cdNow > 0 ? ('🛩️ 飛機冷卻中（剩 ' + cdNow + ' 回合）') : '🛩️ 搭飛機' });
     var actFly = await new Promise(function(res){
@@ -3673,11 +3805,17 @@ async function doTurn(p){
       }
     }
   } else {
-    say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發。');
+    say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發。<br><span style="font-size:12.5px;color:#777;">' + carPerfLine(p) + '</span>');
+    $('btnRoll').textContent = diceConfig(p).n === 2 ? '🎲 擲骰子（2 顆）' : '🎲 擲骰子';
     setActions({ roll: true });
     await new Promise(function(res){ $('btnRoll').onclick = function(){ setActions({}); res(); }; });
   }
   if(flew){
+    if(S.bizCorp){
+      corpUse('air');
+      var airOwner = corpOwner('air');
+      if(airOwner && airOwner.id !== p.id && airOwner.alive){ transfer(p, airOwner, 500, '航空使用費'); }
+    }
     if(p.alive) await onLand(p, { noHSR: true });
     if(p.ai && p.alive){ aiLuxShopping(p); aiLateGame(p); }
     S.busy = false;
@@ -3686,20 +3824,26 @@ async function doTurn(p){
     return;
   }
   p.rerollUsed = false;
-  var dice = 1 + Math.floor(Math.random() * 6);
+  var dc = diceConfig(p);
+  function rollSet(){ var r = []; for(var ri = 0; ri < dc.n; ri++) r.push(1 + Math.floor(Math.random() * 6)); return r; }
+  function sumOf(r){ return r.reduce(function(a, b){ return a + b; }, 0) + dc.bonus; }
+  var rolls = rollSet();
+  var dice = sumOf(rolls);
   S.lastDice = dice;
   var tp = tokenPos(p.pos, p.id);
-  await throwDice(dice, new THREE.Vector3(tp.x, tileTopY[p.pos], tp.z));
-  log('🎲 ' + p.name + ' 擲出 <b>' + dice + '</b> 點');
+  await throwDice(rolls[0], new THREE.Vector3(tp.x, tileTopY[p.pos], tp.z), dc.n === 2 ? rolls[1] : undefined);
+  var rollTxt = (dc.n === 2 ? (rolls[0] + '＋' + rolls[1]) : ('' + rolls[0])) + (dc.bonus ? ('＋' + dc.bonus + '（轎車加步）') : '');
+  log('🎲 ' + p.name + ' 擲出 ' + rollTxt + ' ＝ <b>' + dice + '</b> 點');
   say('🎲 ' + p.name + ' 擲出 ' + dice + ' 點！');
-  if(carTier(p) >= 2 && !p.rerollUsed){
+  if(dc.reroll && !p.rerollUsed){
     p.rerollUsed = true;
-    var doReroll = p.ai ? (dice <= 2) : await ask(p.name + '，你的' + carOf(p).icon + carOf(p).name + '可以重骰一次！<br>剛擲出 ' + dice + ' 點，要重骰嗎？（取較大的）', '🏎️ 重骰', '保留 ' + dice + ' 點');
+    var doReroll = p.ai ? ((dice - dc.bonus) <= 4) : await ask(p.name + '，你的' + carOf(p).icon + carOf(p).name + '可以重骰一次！<br>剛擲出 ' + rollTxt + ' ＝ ' + dice + ' 點，要重骰嗎？（取較大的）', '🏎️ 重骰', '保留 ' + dice + ' 點');
     if(doReroll){
-      var d2 = 1 + Math.floor(Math.random() * 6);
-      log('🏎️ ' + p.name + ' 用跑車重骰：' + dice + ' → ' + d2 + '，取 ' + Math.max(dice, d2) + ' 點！');
+      var rolls2 = rollSet();
+      var d2 = sumOf(rolls2);
+      log('🏎️ ' + p.name + ' 用' + carOf(p).name + '重骰：' + dice + ' → ' + d2 + '，取 ' + Math.max(dice, d2) + ' 點！');
       say('🏎️ ' + p.name + ' 重骰出 ' + d2 + ' 點，取 ' + Math.max(dice, d2) + ' 點！');
-      if(d2 > dice){ dice = d2; S.lastDice = dice; var tp2 = tokenPos(p.pos, p.id); await throwDice(dice, new THREE.Vector3(tp2.x, tileTopY[p.pos], tp2.z)); }
+      if(d2 > dice){ dice = d2; S.lastDice = dice; var tp2 = tokenPos(p.pos, p.id); await throwDice(rolls2[0], new THREE.Vector3(tp2.x, tileTopY[p.pos], tp2.z), dc.n === 2 ? rolls2[1] : undefined); }
       else await wait(350);
     }
   }
@@ -3724,6 +3868,7 @@ async function gameLoop(){
     if(S.paused){ await wait(60); continue; }
     var p = S.players[S.turn];
     if(!p.alive){ nextTurn(); continue; }
+    if(S.auctionDue){ S.auctionDue = false; await runAuction(); if(S.over) break; }
     await doTurn(p);
     if(checkEnd()) break;
     nextTurn();
@@ -4120,13 +4265,124 @@ async function drawCard(p, deck){
   refreshCards();
 }
 
+/* ---------- 交通事業競標（台鐵／高鐵／航空／機場） ---------- */
+var CORPS = {
+  rail: { name:'台鐵', icon:'🚂', base:20000 },
+  hsr:  { name:'高鐵', icon:'🚄', base:30000 },
+  air:  { name:'航空', icon:'✈️', base:25000 },
+  port: { name:'機場', icon:'🛫', base:25000 }
+};
+var CORP_ORDER = ['rail', 'hsr', 'air', 'port'];
+function corpValue(key){
+  var c = S && S.bizCorp && S.bizCorp[key];
+  return Math.round(CORPS[key].base * ((S && S.infl) || 1) * ((c && c.mult) || 1));
+}
+function corpOwner(key){
+  var c = S && S.bizCorp && S.bizCorp[key];
+  return (c && c.owner >= 0 && S.players[c.owner]) ? S.players[c.owner] : null;
+}
+function corpUse(key){
+  var c = S && S.bizCorp && S.bizCorp[key];
+  if(c) c.mult = (c.mult || 1) + 0.01; /* 每被使用一次，身價 +1% */
+}
+function openCorpPop(){
+  if(!S || !S.bizCorp) return;
+  var rows = CORP_ORDER.map(function(k){
+    var B = CORPS[k], own = corpOwner(k), est = '';
+    if(k === 'rail') est = '累積 ' + S.corpCnt.rail + ' 人次 → 分紅 ' + (S.corpCnt.rail * 200) + ' 元';
+    else if(k === 'port') est = '累積機場費 ' + S.corpCnt.airportFees + ' 元 → 抽成 ' + Math.round(S.corpCnt.airportFees * 0.3) + ' 元';
+    else if(k === 'hsr') est = '每次搭乘抽 150 元（即時入帳）';
+    else if(k === 'air') est = '每次直飛抽 500 元（即時入帳）';
+    return '<div class="pdetail-row"><span>' + B.icon + ' ' + B.name + '<br><span style="font-size:12px;color:#888;">本回合分紅：' + est + '</span></span><b>身價 ' + corpValue(k) + ' 元<br>' + (own ? own.icon + ' ' + own.name : '（無主）') + '</b></div>';
+  }).join('');
+  $('corpPopBody').innerHTML = rows + '<div style="font-size:12.5px;color:#888;margin-top:8px;text-align:left;">🏢 競標會每 26 回合舉辦一場（下場約 ' + (S.auctionCd != null ? S.auctionCd : 26) + ' 回合後），輪流標售無主事業；持有者破產會釋出重標。</div>';
+  $('corpPop').classList.remove('hidden');
+  $('corpCloseBtn').onclick = function(){ $('corpPop').classList.add('hidden'); };
+}
+function auctionLog(html){
+  var el = $('auctionLog'); if(!el) return;
+  var d = document.createElement('div'); d.innerHTML = html; el.appendChild(d); el.scrollTop = el.scrollHeight;
+  log(html);
+}
+function auctionRender(key, cur, leader){
+  var B = CORPS[key];
+  $('auctionInfo').innerHTML = B.icon + ' <b>' + B.name + '</b>｜身價 ' + corpValue(key) + ' 元<br>目前最高價：<b>' + (leader >= 0 ? (cur + ' 元（' + S.players[leader].name + '）') : ('尚無人出價（起標 ' + cur + ' 元）')) + '</b>';
+}
+function auctionAskHuman(minBid){
+  return new Promise(function(res){
+    $('auctionBidBtn').textContent = '🔨 出價 ' + minBid + ' 元';
+    $('auctionBidBtn').onclick = function(){ res(true); };
+    $('auctionPassBtn').onclick = function(){ res(false); };
+  });
+}
+async function runAuction(){
+  if(!S || !S.bizCorp || S.over) return;
+  var key = null;
+  for(var i = 0; i < 4; i++){
+    var k = CORP_ORDER[(S.auctionIdx + i) % 4];
+    if(S.bizCorp[k].owner < 0){ key = k; S.auctionIdx = (S.auctionIdx + i + 1) % 4; break; }
+  }
+  if(!key) return;
+  var alive = S.players.filter(function(p){ return p.alive; });
+  if(!alive.length) return;
+  var B = CORPS[key], val = corpValue(key);
+  showNews('🏢 競標會開標：' + B.icon + ' ' + B.name + '（身價 ' + val + ' 元）');
+  log('🏢 競標會：' + B.icon + ' <b>' + B.name + '</b> 開放競標，身價 ' + val + ' 元！');
+  $('auctionTitle').textContent = '🏢 競標會：' + B.icon + ' ' + B.name;
+  $('auctionLog').innerHTML = '';
+  $('auctionPop').classList.remove('hidden');
+  var cur = Math.max(1000, Math.floor(val * 0.5 / 100) * 100);
+  var leader = -1, passed = {};
+  auctionRender(key, cur, leader);
+  auctionLog('🏢 起標價 ' + cur + ' 元，每次加價至少 1,000 元。');
+  var guard = 0;
+  while(guard++ < 300){
+    var anyActive = false;
+    for(var ai2 = 0; ai2 < alive.length; ai2++){
+      var p = alive[ai2];
+      if(leader === p.id || passed[p.id]) continue;
+      anyActive = true;
+      var minBid = (leader < 0 ? cur : cur + 1000);
+      var want = false;
+      if(p.cash >= minBid){
+        if(p.ai){
+          var cap = Math.min(val * 1.2, p.cash * 0.6);
+          want = minBid <= cap && Math.random() < 0.85;
+          await wait(S.turbo ? 20 : 300);
+        } else {
+          want = await auctionAskHuman(minBid);
+        }
+      }
+      if(want){ cur = minBid; leader = p.id; auctionLog('🔨 ' + p.icon + ' <b>' + p.name + '</b> 出價 <b>' + cur + '</b> 元'); }
+      else { passed[p.id] = true; auctionLog('🔨 ' + p.name + ' 放棄'); }
+      auctionRender(key, cur, leader);
+    }
+    if(!anyActive) break;
+    if(leader >= 0 && alive.every(function(q){ return q.id === leader || passed[q.id]; })) break;
+    if(leader < 0 && alive.every(function(q){ return passed[q.id]; })) break;
+  }
+  await wait(S.turbo ? 30 : 600);
+  $('auctionPop').classList.add('hidden');
+  if(leader >= 0){
+    var winner = S.players[leader];
+    winner.cash -= cur;
+    S.bizCorp[key].owner = leader;
+    showNews('🏢 ' + winner.name + ' 以 ' + cur + ' 元標下 ' + B.icon + B.name + '！');
+    log('🏢 🎉 ' + winner.icon + ' <b>' + winner.name + '</b> 以 ' + cur + ' 元標下 ' + B.icon + ' <b>' + B.name + '</b>，開始收分紅！');
+    markEvent('競標');
+  } else {
+    log('🏢 ' + B.icon + ' ' + B.name + ' 本場流標，下場競標會再上標。');
+  }
+  refreshCards();
+}
+
 /* ---------- 精品車庫：車 / 奢侈品 ---------- */
 var CARS = [
-  { id:'sedan', name:'國產轎車', icon:'🚗', price:3000 },
-  { id:'suv', name:'進口休旅', icon:'🚙', price:8000 },
-  { id:'coupe', name:'雙門跑車', icon:'🏎️', price:20000 },
-  { id:'super', name:'限量超跑', icon:'🚀', price:50000 },
-  { id:'jet', name:'私人飛機', icon:'✈️', price:150000 }
+  { id:'sedan', name:'國產轎車', icon:'🚗', price:3000, perf:'1 顆骰＋2 步（3–8 步）' },
+  { id:'suv', name:'進口休旅', icon:'🚙', price:8000, perf:'2 顆骰（2–12 步）' },
+  { id:'coupe', name:'雙門跑車', icon:'🏎️', price:20000, perf:'2 顆骰（2–12 步）・可重擲取大' },
+  { id:'super', name:'限量超跑', icon:'🚀', price:50000, perf:'2 顆骰（2–12 步）・可重擲取大・起點獎金 ×2' },
+  { id:'jet', name:'私人飛機', icon:'✈️', price:150000, perf:'可直飛任一格（冷卻 3 回合）・起點獎金 ×3・機場/高鐵免費・擲骰 2 顆（2–12 步）＋可重擲取大' }
 ];
 var LUX = [
   { name:'名錶', icon:'⌚', price:5000 },
@@ -4140,8 +4396,21 @@ var LUX = [
 ];
 function carOf(p){ if(!p || !p.car) return null; for(var i = 0; i < CARS.length; i++) if(CARS[i].id === p.car) return CARS[i]; return null; }
 function carTier(p){ var c = carOf(p); return c ? CARS.indexOf(c) : -1; }
+/* 車輛性能：照車等給骰子顆數/加步/重擲（步行 1 顆、轎車 1 顆+2、休旅以上 2 顆、跑車以上可重擲取大） */
+function diceConfig(p){
+  var t = carTier(p);
+  if(t < 0) return { n:1, bonus:0, reroll:false };
+  if(t === 0) return { n:1, bonus:2, reroll:false };
+  if(t === 1) return { n:2, bonus:0, reroll:false };
+  return { n:2, bonus:0, reroll:true };
+}
+function carPerfLine(p){
+  var c = carOf(p);
+  if(!c) return '🚶 步行｜1 顆骰・1–6 步';
+  return c.icon + ' ' + c.name + '｜' + c.perf;
+}
 function luxCount(p){ return ((p && p.lux) || []).reduce(function(a, b){ return a + (b || 0); }, 0); }
-function luxRentBonus(p){ return Math.min(0.24, 0.03 * luxCount(p)); } /* 8 種收滿頂到 +24% */
+function luxRentBonus(p){ return Math.min(0.24, 0.03 * luxKinds(p)); } /* 每種只認 1 件：8 種收滿頂到 +24%（舊存檔重複件不灌加成） */
 function luxKinds(p){ return ((p && p.lux) || []).reduce(function(a, b){ return a + ((b || 0) > 0 ? 1 : 0); }, 0); }
 function collectionText(p){
   var parts = [];
@@ -4158,7 +4427,7 @@ function buyCar(p, carId){
   if(p.cash < need) return false;
   p.cash -= need;
   p.car = carId;
-  log('🚗 ' + p.name + ' 買下' + nc.icon + nc.name + '！' + (old ? '（舊車' + old.name + ' 7 折回收 +' + credit + ' 元）' : '') + '（實付 ' + need + ' 元）' + (carId === 'coupe' || carId === 'super' || carId === 'jet' ? ' 每回合可重骰一次！' : '') + (carId === 'super' ? ' 過起點獎金加倍！' : '') + (carId === 'jet' ? ' 每回合可直飛任一格（冷卻 3 回合）、過起點獎金 ×3、機場/高鐵費全免！' : ''));
+  log('🚗 ' + p.name + ' 買下' + nc.icon + nc.name + '！' + (old ? '（舊車' + old.name + ' 7 折回收 +' + credit + ' 元）' : '') + '（實付 ' + need + ' 元）性能：' + nc.perf);
   markEvent('買車');
   buildCarVisual(p.id);
   refreshCards();
@@ -4168,6 +4437,7 @@ function buyLux(p, li){
   var it = LUX[li]; if(!it) return false;
   if(!p.lux) p.lux = [0, 0, 0, 0, 0, 0, 0, 0];
   while(p.lux.length < LUX.length) p.lux.push(0);
+  if((p.lux[li] || 0) >= 1) return false; /* 精品每種限購 1 件（共 8 件），避免重複灌資產與加成 */
   if(p.cash < it.price) return false;
   p.cash -= it.price; p.lux[li]++;
   log('🛍️ ' + p.name + ' 買了' + it.icon + it.name + '（' + it.price + ' 元），名下店面人氣加成 +' + Math.round(luxRentBonus(p) * 100) + '%！');
@@ -4308,7 +4578,7 @@ function renderLuxPop(p){
     var owned = p.car === c.id;
     var old = carOf(p);
     var need = c.price - (old && !owned ? Math.round(old.price * 0.7) : 0);
-    row.innerHTML = '<span style="font-size:24px;">' + c.icon + '</span><span style="flex:1;text-align:left;"><b>' + c.name + '</b><br><span style="font-size:12px;color:#666;">' + c.price + ' 元' + (c.id === 'coupe' || c.id === 'super' || c.id === 'jet' ? '・每回合可重骰一次' : '') + (c.id === 'super' ? '・過起點獎金加倍' : '') + (c.id === 'jet' ? '・可直飛任一格（冷卻 3 回合）・過起點 ×3・機場/高鐵免費' : '') + '</span></span>';
+    row.innerHTML = '<span style="font-size:24px;">' + c.icon + '</span><span style="flex:1;text-align:left;"><b>' + c.name + '</b><br><span style="font-size:12px;color:#666;">' + c.price + ' 元<br>🏁 性能：' + c.perf + '</span></span>';
     var b = document.createElement('button');
     b.className = 'hsrBtn'; b.style.cssText = 'width:auto;margin:0;padding:8px 14px;';
     b.textContent = owned ? '✅ 愛車' : (need >= 0 ? ('買 ' + need + ' 元') : ('換車退 ' + (-need) + ' 元'));
@@ -4325,7 +4595,7 @@ function renderLuxPop(p){
     row.innerHTML = '<span style="font-size:24px;">' + it.icon + '</span><span style="flex:1;text-align:left;"><b>' + it.name + '</b> ×' + own + '<br><span style="font-size:12px;color:#666;">' + it.price + ' 元・賣回 ' + Math.round(it.price * 0.7) + ' 元</span></span>';
     var bb = document.createElement('button');
     bb.className = 'hsrBtn'; bb.style.cssText = 'width:auto;margin:0;padding:8px 12px;';
-    bb.textContent = '買'; bb.disabled = p.cash < it.price;
+    bb.textContent = own >= 1 ? '已擁有' : '買'; bb.disabled = p.cash < it.price || own >= 1;
     bb.onclick = function(){ buyLux(p, li); renderLuxPop(p); };
     row.appendChild(bb);
     var bs = document.createElement('button');
@@ -4884,13 +5154,15 @@ function updateStocks(){
     S.fx.stockBias[si] = 0;
     S.stockPrices[si] = Math.max(10, Math.round(S.stockPrices[si] * (1 + chg / 100)));
   }
-  /* 玩家連鎖股：股價朝「老闆總資產 ÷ 100」靠攏，一樣受 ±10% 漲跌停約束 */
+  /* 玩家連鎖股：股價朝「老闆總資產 ÷ 200」靠攏，每回合最多朝目標移動 5%（切斷資產漲→股價漲→資產再漲的循環），一樣受 ±10% 漲跌停約束 */
   (S.chain || []).forEach(function(cs){
     var owner = S.players[cs.pid];
     if(!owner || !owner.alive) return;
     cs.prev = cs.price;
-    var target = Math.max(10, Math.round(assetsOf(owner) / 100));
-    var chg2 = clampChg((target - cs.price) / cs.price * 100);
+    var target = Math.max(10, Math.round(assetsOf(owner) / 200));
+    var rawChg = (target - cs.price) / cs.price * 100;
+    var stepChg = Math.max(-5, Math.min(5, rawChg));
+    var chg2 = clampChg(stepChg);
     cs.price = Math.max(10, Math.round(cs.price * (1 + chg2 / 100)));
   });
 }
@@ -4936,7 +5208,7 @@ function doIPO(p){
   var proceeds = Math.round(assetsOf(p) * 0.20);
   p.cash += proceeds;
   p.listed = true;
-  var startPrice = Math.max(10, Math.round(assetsOf(p) / 100));
+  var startPrice = Math.max(10, Math.round(assetsOf(p) / 200));
   if(!S.chain) S.chain = [];
   S.chain.push({ pid: p.id, price: startPrice, prev: startPrice });
   showNews('🔔 ' + p.name + ' 的連鎖事業掛牌上市！承銷入股金 +' + proceeds + ' 元！');
@@ -5059,23 +5331,43 @@ function seasonInfo(){
   if(m === 10) return '🌀 颱風季尾聲';
   return '平常日子';
 }
+/* 手機版季節列短文案（避免被截斷） */
+function seasonInfoShort(){
+  var m = curMonth();
+  if(m === 1 || m === 2) return '🧧 過年：收入 +20%';
+  if(m === 3) return '🏮 媽祖遶境：中部加倍';
+  if(m === 5 || m === 6) return '🌧️ 梅雨季：可能少 1 步';
+  if(m === 7 || m === 8) return '🌾 豐年祭：花東加倍';
+  if(m === 9) return '🎒 開學季';
+  if(m === 11) return '🛒 雙11：買地 9 折';
+  if(m === 12) return '🎆 跨年月：101 大獎';
+  if(m === 10) return '🌀 颱風季尾聲';
+  return '平常日子';
+}
 function refreshDateBar(){
   var el = $('dateText');
   if(!el || !S) return;
   var d = dateInfo();
   el.textContent = '🗓️ 第 ' + d.year + ' 年 · ' + d.month + ' 月第 ' + d.week + ' 週（回合 ' + S.round + '）';
-  $('seasonText').textContent = seasonInfo();
+  $('seasonText').textContent = (window.matchMedia && window.matchMedia('(max-width:640px)').matches) ? seasonInfoShort() : seasonInfo();
   if(window.Music) Music.checkSeason();
 }
 function onRoundStart(){
   if(!S.started || S.over) return;
+  /* 交通事業：無主事業的本回合計數直接重置；競標會每 26 回合一場 */
+  if(S.bizCorp){
+    if(!corpOwner('rail')) S.corpCnt.rail = 0;
+    if(!corpOwner('port')) S.corpCnt.airportFees = 0;
+    S.auctionCd = (S.auctionCd == null ? 26 : S.auctionCd) - 1;
+    if(S.auctionCd <= 0){ S.auctionDue = true; S.auctionCd = 26; }
+  }
   S.players.forEach(function(p){ if(p.insTurns > 0){ p.insTurns--; if(p.insTurns === 0) log('🛡️ ' + p.name + ' 的保險到期了。'); } });
   /* 通膨：每跨一年，全島地價 ×1.1（租金跟著現值走） */
   var yrNow = Math.floor((S.round - 1) / 52) + 1;
   if(!S.lastYear) S.lastYear = yrNow;
   while(S.lastYear < yrNow){
     S.lastYear++;
-    S.infl = (S.infl || 1) * 1.1;
+    S.infl = Math.min(3.0, (S.infl || 1) * 1.1); /* 通膨倍率封頂 ×3，避免長局資產紙上灌水 */
     showNews('📈 新的一年：全島地價上漲 10%！');
     log('📈 跨入第 ' + S.lastYear + ' 年：全島地價上漲 10%，租金跟著漲！（累計通膨 ×' + S.infl.toFixed(2) + '）');
     markEvent('通膨');
@@ -5265,7 +5557,12 @@ async function offerHSR(p){
 async function rideHSR(p, ti){
   var fare = (p.car === 'jet') ? 0 : HSR_FARE;
   if(p.cash < fare){ say('😢 ' + p.name + ' 錢不夠搭高鐵。'); return; }
-  if(fare > 0) payOut(p, fare, '高鐵車資');
+  if(fare > 0){
+    payOut(p, fare, '高鐵車資');
+    corpUse('hsr');
+    var hsrOwner = corpOwner('hsr');
+    if(hsrOwner && hsrOwner.id !== p.id && hsrOwner.alive){ hsrOwner.cash += 150; log('🚄 高鐵分紅：' + hsrOwner.icon + ' <b>' + hsrOwner.name + '</b> 身為高鐵老闆抽成 +150 元。'); refreshCards(); }
+  }
   else log('✈️ ' + p.name + ' 有私人飛機，高鐵費全免（這次搭來體驗一下）！');
   S.stats.hsr++;
   markEvent('高鐵搭車');
@@ -5289,7 +5586,8 @@ function saveGame(){
           shares:p.shares, insTurns:p.insTurns, jail:p.jail, hosp:p.hosp, skip:p.skip, alien:p.alien || 0, bankLoan:p.bankLoan || 0, credit:p.credit || 50, sharkLoan:p.sharkLoan || 0, sharkDue:p.sharkDue || 0, casinoUsed:p.casinoUsed || 0, car:p.car || null, lux:p.lux || [0,0,0,0,0,0,0,0], chainShares:p.chainShares || {}, listed:!!p.listed, office:p.office || null, wasCouncilor:!!p.wasCouncilor, flyCd:p.flyCd || 0, shield:p.shield, discount:p.discount, insider:p.insider, rank:p.rank };
       }),
       props:S.props, stockPrices:S.stockPrices, stockPrev:S.stockPrev, fx:S.fx, infl:S.infl || 1, lastYear:S.lastYear || 1, chain:S.chain || [], campaigns:S.campaigns || [], monoState:S.monoState || {},
-      stats:S.stats, firedEvents:S.firedEvents, seasonLog:S.seasonLog
+      stats:S.stats, firedEvents:S.firedEvents, seasonLog:S.seasonLog,
+      bizCorp:S.bizCorp, corpCnt:S.corpCnt, auctionCd:S.auctionCd, auctionIdx:S.auctionIdx
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch(e){}
@@ -5315,13 +5613,23 @@ function loadGame(){
     if(!p.chainShares) p.chainShares = {};
     if(!p.lux) p.lux = [0, 0, 0, 0, 0, 0, 0, 0];
     while(p.lux.length < LUX.length) p.lux.push(0);
+    for(var li2 = 0; li2 < p.lux.length; li2++) if(p.lux[li2] > 1) p.lux[li2] = 1; /* 舊存檔精品每種只認第一件 */
     if(!p.credit) p.credit = 50;
   });
   S.props = data.props || {};
   S.stockPrices = data.stockPrices || S.stockPrices;
   S.stockPrev = data.stockPrev || S.stockPrev;
   S.fx = data.fx || S.fx;
-  S.infl = data.infl || 1;
+  S.infl = Math.min(3.0, data.infl || 1); /* 通膨封頂 ×3（舊存檔一併收斂） */
+  if(data.bizCorp) S.bizCorp = data.bizCorp;
+  if(data.corpCnt) S.corpCnt = data.corpCnt;
+  if(data.auctionCd != null) S.auctionCd = data.auctionCd;
+  if(data.auctionIdx != null) S.auctionIdx = data.auctionIdx;
+  CORP_ORDER.forEach(function(k){
+    if(!S.bizCorp[k]) S.bizCorp[k] = { owner:-1, mult:1 };
+    if(S.bizCorp[k].owner == null) S.bizCorp[k].owner = -1;
+    if(!S.bizCorp[k].mult) S.bizCorp[k].mult = 1;
+  });
   S.lastYear = data.lastYear || (Math.floor((S.round - 1) / 52) + 1);
   S.chain = data.chain || [];
   S.campaigns = data.campaigns || [];
@@ -5585,7 +5893,8 @@ window.GAME = {
   startCampaign: startCampaign, resolveCampaigns: resolveCampaigns, canRun: canRun, supportOf: supportOf, doCityBuild: doCityBuild, OFFICE_DEFS: OFFICE_DEFS,
   updateStocks: updateStocks, clampChg: clampChg, feeOf: feeOf,
   pickFlightTarget: pickFlightTarget, aiPickFlightTarget: aiPickFlightTarget, buildPlaneVisual: buildPlaneVisual, aiLateGame: aiLateGame,
-  countyProps: countyProps, countyShopCount: countyShopCount, electableCounties: electableCounties, luxKinds: luxKinds,
+  countyProps: countyProps, countyShopCount: countyShopCount, electableCounties: electableCounties, luxKinds: luxKinds, diceConfig: diceConfig, carPerfLine: carPerfLine,
+  CORPS: CORPS, corpValue: corpValue, corpOwner: corpOwner, corpUse: corpUse, runAuction: runAuction, openCorpPop: openCorpPop,
   sendToJail: sendToJail, hospitalize: hospitalize, applyDiaoyu: diaoyutaiEvent,
   rideHSR: rideHSR, drawCard: drawCard, buyInsurance: buyInsurance,
   saveGame: saveGame, loadGame: loadGame, startGame: startGame, hasSave: hasSave,
@@ -5660,6 +5969,7 @@ function init(){
     if(window.__flyResolve){ var rf = window.__flyResolve; window.__flyResolve = null; rf(-1); }
   };
   /* 銀行隨時辦：真人玩家自己的回合內，點頂欄「🏦 銀行」即可開銀行面板借/還（規則同踩到銀行格） */
+  $('btnCorp').onclick = function(){ if(!S || !S.started || S.over) return; openCorpPop(); };
   $('btnBank').onclick = function(){
     if(!S || !S.started || S.over) return;
     var me = S.players[0];
