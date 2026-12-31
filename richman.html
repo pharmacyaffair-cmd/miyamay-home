@@ -138,6 +138,7 @@
     <button class="hbtn" id="btnStock">📈 股市</button>
     <button class="hbtn" id="btnLux">🛍️ 精品</button>
     <button class="hbtn" id="btnBank">🏦 銀行</button>
+    <button class="hbtn" id="btnElection">🗳️ 選舉</button>
     <button class="hbtn" id="btnFast">⏩</button>
     <button class="hbtn" id="btnMusic">🔊</button>
   </header>
@@ -156,7 +157,9 @@
         <h3>📈 Mimi 證券交易所</h3>
         <div style="text-align:center;font-size:14px;margin-bottom:6px;">💰 你的現金：<b id="stockCash">0</b> 元</div>
         <div class="sdisc">⚠️ 遊戲內股價為模擬，非真實行情</div>
+        <div class="sdisc">📏 漲跌停 ±10%、買賣手續費 0.1425%、賣出含證交稅 0.3%（比照台股）</div>
         <div id="stockRows"></div>
+        <div id="stockChain"></div>
         <button class="popClose" id="stockCloseBtn">關閉</button>
       </div>
     </div>
@@ -166,7 +169,7 @@
         <div id="luxInfo" style="text-align:center;font-size:14px;margin-bottom:6px;line-height:1.6;"></div>
         <div style="font-weight:900;text-align:left;margin:6px 0 2px;">🚗 車庫（只能持有一台，換車舊車 7 折回收）</div>
         <div id="luxCars"></div>
-        <div style="font-weight:900;text-align:left;margin:10px 0 2px;">💎 精品櫃（每件店面過路費 +3%，上限 +15%，可 7 折賣回）</div>
+        <div style="font-weight:900;text-align:left;margin:10px 0 2px;">💎 精品櫃（每件店面過路費 +3%，上限 +24%，可 7 折賣回）</div>
         <div id="luxItems"></div>
         <button class="popClose" id="luxCloseBtn">關閉</button>
       </div>
@@ -251,6 +254,22 @@
         <div id="acqInfo"></div>
         <div id="acqBtns"></div>
         <button class="popClose" id="acqCloseBtn">不收購</button>
+      </div>
+    </div>
+    <div class="pop hidden" id="electionPop">
+      <div class="box" style="max-width:520px;">
+        <h3>🗳️ 選舉中心</h3>
+        <div id="elecInfo" style="font-size:14px;line-height:1.7;text-align:left;"></div>
+        <div id="elecBtns"></div>
+        <button class="popClose" id="elecCloseBtn">關閉</button>
+      </div>
+    </div>
+    <div class="pop hidden" id="flyPop">
+      <div class="box" style="max-width:520px;">
+        <h3>🛩️ 私人飛機：飛去哪一格？</h3>
+        <div style="text-align:center;font-size:13px;color:#666;margin-bottom:6px;">點一格直接降落，落地後照常結算（買地／踩店／事件）。用完冷卻 3 回合。</div>
+        <div id="flyList" style="max-height:46vh;overflow-y:auto;"></div>
+        <button class="popClose" id="flyCloseBtn">不飛了・改擲骰子</button>
       </div>
     </div>
     <div class="overlay" id="startOverlay">
@@ -418,7 +437,7 @@ var CELLS = [
   {t:'prop',     name:'苗栗',   price:1400, x:2.95, y:1.22, region:'north'},
   {t:'prop',     name:'竹南',   price:1100, x:3.30, y:0.80, region:'north'},
   {t:'prop',     name:'內灣',   price:1200, scenic:true, x:3.90, y:1.02, region:'north'},
-  {t:'prop',     name:'司馬庫斯', price:900, scenic:true, rentMult:[0,2,6,14], x:4.18, y:2.05, region:'north'},
+  {t:'prop',     name:'司馬庫斯', price:900, scenic:true, rentMult:[0,2,6,14,42], x:4.18, y:2.05, region:'north'},
   {t:'prop',     name:'馬祖',   price:1300, island:true, sea:true, x:1.55, y:0.85, region:'north'},
   {t:'prop',     name:'新竹',   price:2200, hsr:true, x:3.62, y:0.30, region:'north'},
   {t:'airport',  name:'桃園機場', icon:'✈️', price:2600, x:3.98, y:0.10, region:'north'},
@@ -429,6 +448,16 @@ var CELLS = [
   {t:'prop',     name:'新北',   price:2600, x:5.75, y:0.58, region:'north'}
 ];
 var NCELL = CELLS.length;
+/* 縣市歸屬（壟斷/選舉用）：照地名實際地理歸屬 */
+var COUNTY_OF = {
+  '野柳女王頭':'新北市','淡水':'新北市','北投溫泉':'台北市','台北':'台北市','猴硐貓村':'新北市','松山機場':'台北市','九份':'新北市','平溪天燈':'新北市',
+  '礁溪溫泉':'宜蘭縣','宜蘭':'宜蘭縣','羅東':'宜蘭縣','花蓮':'花蓮縣','玉里':'花蓮縣','伯朗大道':'台東縣','綠島':'台東縣','成功':'台東縣','台東':'台東縣','蘭嶼':'台東縣',
+  '墾丁':'屏東縣','小琉球':'屏東縣','屏東':'屏東縣','台電':'屏東縣','小港機場':'高雄市','高雄':'高雄市','中油':'高雄市','台南':'台南市','台水':'台南市',
+  '嘉義':'嘉義市','阿里山':'嘉義縣','台糖':'嘉義縣','澎湖':'澎湖縣','金門':'金門縣','雲林':'雲林縣','斗六':'雲林縣',
+  '員林':'彰化縣','彰化':'彰化縣','鹿港老街':'彰化縣','南投':'南投縣','集集':'南投縣','日月潭':'南投縣','清境農場':'南投縣','台中':'台中市','逢甲夜市':'台中市',
+  '苗栗':'苗栗縣','竹南':'苗栗縣','內灣':'新竹縣','司馬庫斯':'新竹縣','馬祖':'連江縣','新竹':'新竹市','桃園機場':'桃園市','桃園':'桃園市','中壢':'桃園市','板橋':'新北市','新北':'新北市','起點・基隆':'基隆市'
+};
+CELLS.forEach(function(c){ if(!c.county) c.county = COUNTY_OF[c.name] || null; });
 var DIAOYU_IDX = CELLS.findIndex(function(c){ return c.t === 'special'; });
 var POLICE_IDX = CELLS.findIndex(function(c){ return c.t === 'police'; });
 var HOSPITAL_IDX = CELLS.findIndex(function(c){ return c.t === 'hospital'; });
@@ -458,16 +487,16 @@ function markEvent(k){ if(S) S.firedEvents[k] = true; }
 var START_CASH = 25000, GO_SALARY = 2500, ISLAND_BONUS = 300;
 /* 起點獎金隨年份成長：第 1 年 2500、第 2 年 3000、第 3 年起 3500 封頂 */
 function goSalary(){ var yr = Math.floor((((S && S.round) || 1) - 1) / 52) + 1; return yr <= 1 ? 2500 : (yr === 2 ? 3000 : 3500); }
-var RENT_MULT = [0, 1, 3, 7];
+var RENT_MULT = [0, 1, 3, 7, 21]; /* Lv4 = Lv3 的 3 倍 */
 /* 選業種制：買地後第一次升級時選定，之後不改。curve=各 Lv 租金倍率、upMul=升級費倍率、fixMul=整修倍率（停業回合） */
 var BIZ_DEFS = {
-  drink:      { name:'飲料店', icon:'🧋', curve:[0, 0.85, 0.95, 1.05], upMul:0.7, fixMul:0.7, tip:'便宜好養、收入穩，波動最小' },
-  restaurant: { name:'餐廳', icon:'🍜', curve:[0, 1.0, 1.25, 1.5], upMul:1.0, fixMul:1.0, tip:'收入較高，過年/連假/選舉造勢月再 +30%' },
-  pharmacy:   { name:'藥局', icon:'💊', curve:[0, 0.95, 1.1, 1.25], upMul:0.9, fixMul:0.8, tip:'Mimi 本業！最穩，天災疫情新聞全免疫' },
-  conv:       { name:'便利商店', icon:'🏪', curve:[0, 0.95, 1.15, 1.35], upMul:0.95, fixMul:0.9, tip:'隔壁是車站/高鐵/機場時 +30%' },
-  office:     { name:'商辦大樓', icon:'🏢', curve:[0, 1.1, 1.5, 2.0], upMul:1.6, fixMul:1.8, tip:'只能蓋六都，收入最高，但升級與整修最貴' },
-  apart:      { name:'公寓樓房', icon:'🏠', curve:[0, 0.95, 1.1, 1.2], upMul:0.9, fixMul:0.7, tip:'中價穩定，幾乎不受任何事件波動' },
-  hotel:      { name:'飯店', icon:'🏨', curve:[0, 0.9, 1.2, 1.6], upMul:1.2, fixMul:1.2, tip:'適合觀光區，旺季大賺（暑假 ×1.6），颱風季有風險' }
+  drink:      { name:'飲料店', icon:'🧋', curve:[0, 0.85, 0.95, 1.05, 1.05], upMul:0.7, fixMul:0.7, tip:'便宜好養、收入穩，波動最小' },
+  restaurant: { name:'餐廳', icon:'🍜', curve:[0, 1.0, 1.25, 1.5, 1.5], upMul:1.0, fixMul:1.0, tip:'收入較高，過年/連假/選舉造勢月再 +30%' },
+  pharmacy:   { name:'藥局', icon:'💊', curve:[0, 0.95, 1.1, 1.25, 1.25], upMul:0.9, fixMul:0.8, tip:'Mimi 本業！最穩，天災疫情新聞全免疫' },
+  conv:       { name:'便利商店', icon:'🏪', curve:[0, 0.95, 1.15, 1.35, 1.35], upMul:0.95, fixMul:0.9, tip:'隔壁是車站/高鐵/機場時 +30%' },
+  office:     { name:'商辦大樓', icon:'🏢', curve:[0, 1.1, 1.5, 2.0, 2.0], upMul:1.6, fixMul:1.8, tip:'只能蓋六都，收入最高，但升級與整修最貴' },
+  apart:      { name:'公寓樓房', icon:'🏠', curve:[0, 0.95, 1.1, 1.2, 1.2], upMul:0.9, fixMul:0.7, tip:'中價穩定，幾乎不受任何事件波動' },
+  hotel:      { name:'飯店', icon:'🏨', curve:[0, 0.9, 1.2, 1.6, 1.6], upMul:1.2, fixMul:1.2, tip:'適合觀光區，旺季大賺（暑假 ×1.6），颱風季有風險' }
 };
 var METRO_SET = { '台北':1, '新北':1, '板橋':1, '桃園':1, '台中':1, '台南':1, '高雄':1 };
 function bizAllowed(key, idx){
@@ -486,9 +515,24 @@ function aiPickBiz(p, idx){
   var pool = ['drink', 'restaurant', 'apart', 'pharmacy'].filter(function(k){ return opts.indexOf(k) >= 0; });
   return pool[Math.floor(Math.random() * pool.length)];
 }
-var LV_NAME = ['', '分店', '大店', '旗艦店'];
+var LV_NAME = ['', '分店', '大店', '旗艦店', '摩天大樓'];
 function baseRent(price){ return Math.round(price * 0.18 / 10) * 10; }
-function upCost(idx, toLv){ var p = CELLS[idx].price; return toLv === 2 ? Math.round(p * 0.6 / 10) * 10 : p; }
+/* 通膨：現值地價 = 原價 × S.infl（每跨一年 ×1.1）；買地/升級/收購/資產全部用現值 */
+function priceNow(idx){ var f = (typeof S !== 'undefined' && S && S.infl) ? S.infl : 1; return Math.round(CELLS[idx].price * f / 10) * 10; }
+function upCost(idx, toLv){
+  var p = priceNow(idx);
+  if(toLv === 2) return Math.round(p * 0.6 / 10) * 10;
+  if(toLv === 4) return Math.max(30000, p * 10); /* 摩天大樓：現值×10、下限 30,000 */
+  return p;
+}
+/* 一間店的現值（現值地價＋已投入升級費淨額，地標 ×2） */
+function propValue(idx){
+  var pr = S.props[idx]; if(!pr) return 0;
+  var base0 = (pr.boughtPrice != null) ? pr.boughtPrice : CELLS[idx].price;
+  var v = priceNow(idx) + Math.max(0, pr.invested - base0);
+  if(CELLS[idx].landmark) v *= 2;
+  return Math.round(v);
+}
 
 /* v4 台灣輪廓（同座標系） */
 var OUTLINE = [
@@ -522,7 +566,7 @@ function newState(){
     players: PLAYER_DEFS.map(function(d, i){
       return { id:i, name:d.name, icon:d.icon, css:d.css, ai:d.ai, kind:d.kind, outfit:d.outfit || null,
         cash:START_CASH, pos:0, alive:true,
-        shares:[0,0,0,0,0,0], insTurns:0, jail:0, hosp:0, skip:false, alien:0,
+        shares:[0,0,0,0,0,0], chainShares:{}, listed:false, office:null, wasCouncilor:false, flyCd:0, insTurns:0, jail:0, hosp:0, skip:false, alien:0,
         shield:0, discount:0, insider:0, rank:0, bankLoan:0, credit:50, sharkLoan:0, sharkDue:0, casinoUsed:0, car:null, lux:[0,0,0,0], rerollUsed:false };
     }),
     props: {}, /* idx -> {owner, level, invested} */
@@ -531,6 +575,7 @@ function newState(){
     fx: { boost:{}, slump:{}, closed:{}, stockBias:[0,0,0,0,0,0], pendingTyphoon:false, buySale:0 },
     stats: { cards:0, jail:0, hosp:0, hsr:0, news:0, disasters:0 },
     firedEvents: {}, seasonLog: [],
+    infl: 1, lastYear: 1, chain: [], campaigns: [], monoState: {},
     lastMonth:1, lastDice:0, fast:!!G_FAST, turbo:!!G_TURBO, paused:false
   };
 }
@@ -539,13 +584,45 @@ function dateInfo(){
   var wk = (S.round - 1) % 52, yr = Math.floor((S.round - 1) / 52) + 1;
   return { year: yr, month: Math.floor(wk * 12 / 52) + 1, week: Math.floor(wk % 4.33) + 1 };
 }
+/* ---------- 區域壟斷 ---------- */
+function countyProps(county){
+  var arr = [];
+  CELLS.forEach(function(c, i){ if(c.t === 'prop' && c.county === county) arr.push(i); });
+  return arr;
+}
+function monopolyOf(pid, county){
+  if(!county || !S || !S.props) return false;
+  var arr = countyProps(county);
+  if(arr.length < 2) return false;
+  for(var j = 0; j < arr.length; j++){ var pr = S.props[arr[j]]; if(!pr || pr.owner !== pid) return false; }
+  return true;
+}
+function monopolyList(pid){
+  var seen = {}, out = [];
+  CELLS.forEach(function(c){ if(c.t === 'prop' && c.county && !seen[c.county]){ seen[c.county] = 1; if(monopolyOf(pid, c.county)) out.push(c.county); } });
+  return out;
+}
+function checkMonopoly(p){
+  if(!S.monoState) S.monoState = {};
+  var now = monopolyList(p.id);
+  var before = S.monoState[p.id] || [];
+  now.forEach(function(ct){
+    if(before.indexOf(ct) < 0){
+      showNews('🏙️ ' + p.name + ' 壟斷了【' + ct + '】！該縣市店面租金 +50%！');
+      log('🏙️ ' + p.name + ' 買下【' + ct + '】全部店面，形成區域壟斷！該縣市租金 +50%！');
+      markEvent('壟斷');
+    }
+  });
+  S.monoState[p.id] = now;
+  refreshCards();
+}
 function rentOf(idx){
   var pr = S.props[idx]; if(!pr) return 0;
   var c = CELLS[idx];
   if(c.t === 'util' || c.t === 'airport') return 0; /* 費用用骰子算，不走租金公式 */
   if(S.fx.closed[idx]) return 0;
   var mult = c.rentMult || RENT_MULT;
-  var r = baseRent(c.price) * mult[pr.level];
+  var r = baseRent(priceNow(idx)) * mult[pr.level];
   if(c.landmark) r *= 2;
   var m = curMonth();
   if(m === 1 || m === 2) r = Math.round(r * 1.2);
@@ -569,7 +646,12 @@ function rentOf(idx){
     }
     if(pr.biz === 'hotel' && (m === 7 || m === 8)) r = Math.round(r * 1.6);
   }
+  if(pr.devBoost) r = Math.round(r * 1.5); /* 市政建設永久加成 */
+  if(c.county && monopolyOf(pr.owner, c.county)) r = Math.round(r * 1.5); /* 區域壟斷 +50% */
   var ownerP = S.players[pr.owner];
+  if(ownerP && ownerP.office && ownerP.office.county === c.county && S.round <= ownerP.office.until){
+    r = Math.round(r * (ownerP.office.type === 'mayor' ? 1.4 : 1.2)); /* 議員 +20% / 縣市長 +40% */
+  }
   if(ownerP && luxCount(ownerP) > 0) r = Math.round(r * (1 + luxRentBonus(ownerP)));
   return r;
 }
@@ -578,11 +660,12 @@ function assetsOf(p){
   Object.keys(S.props).forEach(function(k){
     var pr = S.props[k];
     if(pr.owner !== p.id) return;
-    var v = pr.invested * (CELLS[k].landmark ? 2 : 1);
+    var v = propValue(+k);
     if(CELLS[k].t === 'airport' && airportCount(p.id) >= 3) v = Math.round(v * 1.5);
     a += v;
   });
   for(var si = 0; si < STOCK_DEFS.length; si++) a += (p.shares[si] || 0) * S.stockPrices[si];
+  (S.chain || []).forEach(function(cs){ a += ((p.chainShares && p.chainShares[cs.pid]) || 0) * cs.price; });
   var cc2 = carOf(p); if(cc2) a += cc2.price;
   ((p && p.lux) || []).forEach(function(n, li){ a += (n || 0) * LUX[li].price; });
   return a;
@@ -1844,8 +1927,28 @@ function buildHouse(idx, pr){
   var c = CELLS[idx], wx = WX(c.x), wz = WZ(c.y), top = tileTopY[idx];
   var g = new THREE.Group();
   var pc = PLAYER_DEFS[pr.owner].color;
+  if(pr.level >= 4){
+    /* Lv4 摩天大樓：約 Lv3 塔的 2 倍高＋頂部發光招牌 */
+    if(!WIN_TEX) WIN_TEX = windowsTexture();
+    var tMat4 = new THREE.MeshStandardMaterial({ map: WIN_TEX, roughness: 0.35, metalness: 0.3, emissive: 0xffca66, emissiveMap: WIN_TEX, emissiveIntensity: 0.7 });
+    var tw4 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 19, 4.2), tMat4);
+    tw4.castShadow = true; tw4.receiveShadow = true; tw4.position.y = 9.5; g.add(tw4);
+    var base4 = box(4.6, 1.0, 4.6, pc); base4.position.y = 0.5; g.add(base4);
+    var sign4 = box(4.5, 1.1, 0.3, pc, { emissive: pc, emissiveIntensity: 1.3 }); sign4.position.set(0, 17.6, 2.2); g.add(sign4);
+    var sign4b = box(4.5, 1.1, 0.3, pc, { emissive: pc, emissiveIntensity: 1.3 }); sign4b.position.set(0, 17.6, -2.2); g.add(sign4b);
+    var ant4 = cyl(0.06, 0.06, 2.6, 0x90a4ae, 6); ant4.position.y = 20.2; g.add(ant4);
+    var beacon4 = sph(0.28, 0xff5252, { emissive: 0xff1744, emissiveIntensity: 1.6 }); beacon4.position.y = 21.6; g.add(beacon4);
+    if(pr.devBoost){ var st4 = new THREE.Mesh(new THREE.OctahedronGeometry(0.85), mat(0xffd700, { emissive: 0xffb300, emissiveIntensity: 1.2 })); st4.position.set(2.4, 15.2, 0); g.add(st4); }
+    var dia4 = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), mat(pc, { emissive: pc, emissiveIntensity: 0.45 }));
+    dia4.position.y = 22.8; dia4.name = 'marker'; g.add(dia4);
+    g.position.set(wx, top, wz);
+    scene.add(g);
+    buildingGroups[idx] = g;
+    return;
+  }
   if(pr.biz && pr.level >= 2){
     buildBizHouse(g, pr, pc);
+    if(pr.devBoost){ var stB = new THREE.Mesh(new THREE.OctahedronGeometry(0.7), mat(0xffd700, { emissive: 0xffb300, emissiveIntensity: 1.2 })); stB.position.set(1.9, (pr.level === 3 ? 10.6 : 6.2), 1.9); g.add(stB); }
     var diaB = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), mat(pc, { emissive: pc, emissiveIntensity: 0.45 }));
     diaB.position.y = (pr.level === 3 ? 11.6 : 6.6);
     diaB.name = 'marker';
@@ -1874,6 +1977,7 @@ function buildHouse(idx, pr){
     var cross = box(1.3, 0.4, 0.35, 0xffffff); cross.position.set(0, 7.6, 2.0); g.add(cross);
     var cross2 = box(0.4, 1.3, 0.35, 0xffffff); cross2.position.set(0, 7.6, 2.0); g.add(cross2);
   }
+  if(pr.devBoost){ var stG = new THREE.Mesh(new THREE.OctahedronGeometry(0.7), mat(0xffd700, { emissive: 0xffb300, emissiveIntensity: 1.2 })); stG.position.set(1.9, (pr.level === 3 ? 10.8 : 6.6), 1.9); g.add(stG); }
   /* 所有權標記：玩家色小鑽石浮在上方 */
   var dia = new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
     mat(pc, { emissive: pc, emissiveIntensity: 0.45 }));
@@ -2587,18 +2691,18 @@ function labelText(i){
   var c = CELLS[i], pr = S ? S.props[i] : null;
   var sub = '';
   if(c.t === 'prop' || c.t === 'util'){
-    sub = pr ? ('Lv' + pr.level + ' ' + LV_NAME[pr.level] + '・租 ' + rentOf(i)) : ('$' + c.price + (c.landmark ? '・地標×2' : ''));
+    sub = pr ? ('Lv' + pr.level + ' ' + LV_NAME[pr.level] + '・租 ' + rentOf(i)) : ('$' + priceNow(i) + (c.landmark ? '・地標×2' : ''));
   } else if(c.t === 'special'){ sub = '探險格'; }
-  else if(c.island){ sub = '$' + c.price; }
+  else if(c.island){ sub = '$' + priceNow(i); }
   return c.icon ? (c.icon + ' ' + c.name) : c.name;
 }
 function labelSub(i){
   var c = CELLS[i], pr = S ? S.props[i] : null;
   var tail = (c.hsr ? '・🚄高鐵' : '') + (c.util ? '・🏭國營' : '');
   if(S && S.fx.closed[i]) return '🚪休息中';
-  if(c.t === 'airport') return pr ? '✈️機場・費 骰×' + (airportCount(pr.owner) === 1 ? 15 : airportCount(pr.owner) === 2 ? 30 : 60) : ('$' + c.price + '・✈️機場');
-  if(c.t === 'util') return pr ? '🏭國營・費 骰×' + (10 * utilCount(pr.owner)) : ('$' + c.price + tail);
-  if(c.t === 'prop') return pr ? ('Lv' + pr.level + (pr.biz ? '・' + BIZ_DEFS[pr.biz].icon + BIZ_DEFS[pr.biz].name : '') + '・租 ' + rentOf(i)) : ('$' + c.price + (c.landmark ? '・地標×2' : '') + (c.scenic ? '・♨景點' : '') + (c.night ? '・🌙夜市' : '') + tail);
+  if(c.t === 'airport') return pr ? '✈️機場・費 骰×' + (airportCount(pr.owner) === 1 ? 15 : airportCount(pr.owner) === 2 ? 30 : 60) : ('$' + priceNow(i) + '・✈️機場');
+  if(c.t === 'util') return pr ? '🏭國營・費 骰×' + (10 * utilCount(pr.owner)) : ('$' + priceNow(i) + tail);
+  if(c.t === 'prop') return pr ? ('Lv' + pr.level + (pr.biz ? '・' + BIZ_DEFS[pr.biz].icon + BIZ_DEFS[pr.biz].name : '') + '・租 ' + rentOf(i)) : ('$' + priceNow(i) + (c.landmark ? '・地標×2' : '') + (c.scenic ? '・♨景點' : '') + (c.night ? '・🌙夜市' : '') + tail);
   if(c.t === 'special') return '探險';
   if(c.t === 'bank') return '🏦貸款・還款';
   if(c.t === 'casino') return '🎰押大押小';
@@ -3041,11 +3145,15 @@ function refreshCards(){
       if(p.bankLoan > 0) flags += ' 🏦欠' + p.bankLoan;
       if(p.sharkLoan > 0) flags += ' 🦈欠' + p.sharkLoan;
       if(p.car) flags += ' ' + carOf(p).icon;
+      var monoF = monopolyList(p.id);
+      if(monoF.length) flags += ' 🏙️壟斷' + monoF.join('・');
+      if(p.listed) flags += ' 🔔上市';
+      if(p.office) flags += ' 🗳️' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '・' + p.office.county + '（剩' + Math.max(0, p.office.until - S.round + 1) + '）';
       if(luxCount(p) > 0) flags += ' 💎×' + luxCount(p);
       if(p.insTurns > 0) flags += ' 🛡️保' + p.insTurns;
       if(p.shield > 0) flags += ' 🍀×' + p.shield;
       if(p.discount > 0) flags += ' 🎟️券';
-      var stockN = p.shares.reduce(function(a, b){ return a + b; }, 0);
+      var stockN = p.shares.reduce(function(a, b){ return a + b; }, 0) + (p.chainShares ? Object.keys(p.chainShares).reduce(function(a, k){ return a + (p.chainShares[k] || 0); }, 0) : 0);
       if(stockN > 0) flags += ' 📈' + stockN;
     }
     d.innerHTML = '<div class="nm" style="color:' + p.css + '">' + p.icon + ' ' + p.name + (p.ai ? ' 🤖' : ' 👤') + flags + '</div>' +
@@ -3097,9 +3205,10 @@ async function moveBy(p, steps){
     p.pos = next;
     if(next === 0){
       var baseSal = goSalary();
-      var sal = (p.car === 'super') ? baseSal * 2 : baseSal;
+      var salMult = (p.car === 'jet') ? 3 : (p.car === 'super' ? 2 : 1);
+      var sal = baseSal * salMult;
       p.cash += sal;
-      log('🏁 ' + p.icon + ' <b>' + p.name + '</b> 經過起點，領 ' + sal + ' 元！' + (p.car === 'super' ? '（🚀 超跑獎金加倍！）' : ''));
+      log('🏁 ' + p.icon + ' <b>' + p.name + '</b> 經過起點，領 ' + sal + ' 元！' + (p.car === 'jet' ? '（✈️ 私人飛機獎金 ×3！）' : (p.car === 'super' ? '（🚀 超跑獎金加倍！）' : '')));
       refreshCards();
     }
   }
@@ -3135,6 +3244,29 @@ function bankrupt(p){
   Object.keys(S.props).forEach(function(k){
     if(S.props[k].owner === p.id){ delete S.props[k]; clearBuilding(+k); refreshTileOwner(+k); }
   });
+  if(p.listed){
+    p.listed = false;
+    if(S.chain){
+      var csi = -1;
+      for(var ci2 = 0; ci2 < S.chain.length; ci2++) if(S.chain[ci2].pid === p.id) csi = ci2;
+      if(csi >= 0){
+        var csp = S.chain[csi].price;
+        S.players.forEach(function(q){
+          if(q.chainShares && q.chainShares[p.id]){
+            var back = q.chainShares[p.id] * csp;
+            q.cash += back;
+            if(q.id !== p.id) log('🔔 ' + q.name + ' 持有的 ' + p.name + '連鎖股因公司倒閉，以 ' + csp + ' 元強制結算 +' + back + ' 元。');
+            q.chainShares[p.id] = 0;
+          }
+        });
+        S.chain.splice(csi, 1);
+        log('🔔 ' + p.name + ' 的連鎖事業隨老闆破產下市。');
+      }
+    }
+  }
+  if(p.office){ log('🗳️ ' + p.name + ' 破產，【' + p.office.county + '】' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '職位出缺。'); p.office = null; }
+  if(S.campaigns) S.campaigns = S.campaigns.filter(function(cm){ return cm.pid !== p.id; });
+  if(S.monoState) S.monoState[p.id] = [];
   var tk = tokenGroups[p.id];
   if(tk){ tk.rotation.z = Math.PI / 2; tk.position.y = tileTopY[p.pos] + 0.4; }
   log('💀 <b>' + p.name + '</b> 破產出局！名下的店全部收回。');
@@ -3209,9 +3341,10 @@ async function doUpgradeFlow(p, idx, pr){
     log('🏗️ ' + p.name + ' 決定在【' + c.name + '】開' + bd0.icon + bd0.name + '！（' + bd0.tip + '）');
     say('🏗️ ' + p.name + ' 在【' + c.name + '】選了業種：' + bd0.icon + bd0.name + '！');
   }
-  var cost = Math.round(base * BIZ_DEFS[pr.biz].upMul / 10) * 10;
+  var toLv4 = (pr.level + 1 === 4);
+  var cost = toLv4 ? base : Math.round(base * BIZ_DEFS[pr.biz].upMul / 10) * 10;
   if(p.cash >= cost){
-    var doUp = p.ai ? (p.cash - cost >= 2500) : (justPicked ? true : await askUpgrade(p, idx, cost));
+    var doUp = p.ai ? (p.cash - cost >= (toLv4 ? 5000 : 2500)) : (justPicked ? true : await askUpgrade(p, idx, cost));
     if(doUp && p.cash >= cost){
       p.cash -= cost; pr.level++; pr.invested += cost;
       clearBuilding(idx); buildHouse(idx, pr);
@@ -3251,9 +3384,10 @@ async function onLand(p, opts){
         if(buy && p.cash >= price){
           p.cash -= price;
           if(p.discount > 0 && c.t === 'prop'){ p.discount--; log('🎟️ ' + p.name + ' 用掉一張買地折價券。'); }
-          S.props[idx] = { owner: p.id, level: 1, invested: c.price };
+          S.props[idx] = { owner: p.id, level: 1, invested: price, boughtPrice: price };
           buildHouse(idx, S.props[idx]);
           refreshTileOwner(idx);
+          if(c.t === 'prop') checkMonopoly(p);
           log('🏠 ' + p.icon + ' <b>' + p.name + '</b> 買下【' + c.name + '】' + (c.landmark ? '（地標）' : '') + '！（-' + price + ' 元）');
           if(c.t === 'prop') showNews('🏠 ' + p.name + ' 買下【' + c.name + '】開分店！');
           if(c.t === 'airport'){
@@ -3280,10 +3414,10 @@ async function onLand(p, opts){
         say('✈️ ' + p.name + ' 巡視自己的【' + c.name + '】，航班起降順暢。'); await wait(300);
       } else if(S.fx.closed[idx]){
         say('🚪 【' + c.name + '】休息整修中，沒辦法升級。'); await wait(300);
-      } else if(pr.level < 3){
+      } else if(pr.level < 4){
         await doUpgradeFlow(p, idx, pr);
       } else {
-        say('🏬 ' + p.name + ' 的【' + c.name + '】已經是旗艦店了！');
+        say('🏙️ ' + p.name + ' 的【' + c.name + '】已經是摩天大樓了，最高等級！');
         await wait(350);
       }
     } else {
@@ -3298,9 +3432,15 @@ async function onLand(p, opts){
         var acnt = airportCount(pr.owner);
         var afee = airportFee(S.lastDice, acnt);
         markEvent('機場收費');
-        say('✈️ ' + p.name + ' 在 ' + owner.name + ' 的【' + c.name + '】付機場服務費：骰子 ' + S.lastDice + ' 點 × ' + (acnt === 1 ? 15 : acnt === 2 ? 30 : 60) + ' = ' + afee + ' 元！');
-        await wait(550);
-        transfer(p, owner, afee, '機場服務費');
+        if(p.car === 'jet'){
+          say('✈️ ' + p.name + ' 開自己的私人飛機降落【' + c.name + '】，機場服務費全免！');
+          log('✈️ ' + p.name + ' 有私人飛機，免付機場服務費（省 ' + afee + ' 元）！');
+          await wait(450);
+        } else {
+          say('✈️ ' + p.name + ' 在 ' + owner.name + ' 的【' + c.name + '】付機場服務費：骰子 ' + S.lastDice + ' 點 × ' + (acnt === 1 ? 15 : acnt === 2 ? 30 : 60) + ' = ' + afee + ' 元！');
+          await wait(550);
+          transfer(p, owner, afee, '機場服務費');
+        }
       } else if(S.fx.closed[idx]){
         say('🚪 ' + p.name + ' 來到【' + c.name + '】，剛好休息整修中，免付過路費！');
         await wait(400);
@@ -3342,7 +3482,7 @@ async function onLand(p, opts){
 }
 
 function buyPriceFor(p, idx){
-  var c = CELLS[idx], price = c.price;
+  var c = CELLS[idx], price = priceNow(idx);
   if(c.t === 'prop'){
     if(S.fx.buySale > 0) price = Math.round(price * 0.9 / 10) * 10;
     if(p.discount > 0) price = Math.round(price * 0.8 / 10) * 10;
@@ -3352,9 +3492,9 @@ function buyPriceFor(p, idx){
 function askBuy(p, idx, price, loanAmt){
   return new Promise(function(res){
     var c = CELLS[idx];
-    if(price === undefined) price = c.price;
+    if(price === undefined) price = priceNow(idx);
     var tag = c.landmark ? '（地標！資產與過路費翻倍）' : (c.t === 'airport' ? '（機場：收服務費，不能蓋房子）' : (c.t === 'util' ? '（國營事業：收服務費，不能蓋房子）' : (c.scenic ? '（景點：可以升級擴建）' : '')));
-    var disc = price < c.price ? '（優惠價！原價 ' + c.price + ' 元）' : '';
+    var disc = price < priceNow(idx) ? '（優惠價！原價 ' + priceNow(idx) + ' 元）' : '';
     if(loanAmt > 0){
       say('🏠 【' + c.name + '】' + price + ' 元' + tag + '，但你現金只有 ' + p.cash + ' 元，還差 ' + loanAmt + ' 元！<br>🏦 <b>銀行專案貸款</b>：當場借你 <b>' + loanAmt + ' 元</b>（利率 1.5%/回合），買下後銀行貸款餘額變 ' + (p.bankLoan + loanAmt) + ' 元。要貸款買下嗎？');
       setActions({ buy: true, buyLabel: '🏦 貸款買下（借 ' + loanAmt + ' 元）', pass: true, passLabel: '不買・結束' });
@@ -3417,6 +3557,13 @@ async function doTurn(p){
       refreshCards();
     }
   })();
+  /* 選舉薪水：現任議員/縣市長每回合入帳 */
+  if(p.office && S.round <= p.office.until){
+    var offSal = p.office.type === 'mayor' ? 8000 : 3000;
+    p.cash += offSal;
+    log('🗳️ ' + p.icon + ' <b>' + p.name + '</b> 領' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '薪水 +' + offSal + ' 元（【' + p.office.county + '】，任期剩 ' + (p.office.until - S.round + 1) + ' 回合）');
+    refreshCards();
+  }
   if(p.alien > 0){
     p.alien = 0;
     markEvent('外星人');
@@ -3486,13 +3633,57 @@ async function doTurn(p){
     S.busy = false; refreshCards();
     return;
   }
+  var flew = false;
   if(p.ai){
     say('🤖 輪到 ' + p.icon + ' <b>' + p.name + '</b>，思考中…');
     await wait(650);
+    if(p.car === 'jet' && (p.flyCd || 0) <= 0 && Math.random() < 0.35){
+      var ftAI = aiPickFlightTarget(p);
+      if(ftAI >= 0){
+        p.flyCd = 3;
+        log('🛩️ ' + p.name + ' 搭私人飛機直飛【' + CELLS[ftAI].name + '】！');
+        say('🛩️ ' + p.name + ' 搭私人飛機起飛！');
+        Music.sfx('event');
+        await flyTo(p, ftAI);
+        p.pos = ftAI;
+        flew = true;
+      }
+    }
+  } else if(p.car === 'jet'){
+    say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發，或搭私人飛機直飛一格。');
+    var cdNow = p.flyCd || 0;
+    setActions({ roll: true, extra: true, extraLabel: cdNow > 0 ? ('🛩️ 飛機冷卻中（剩 ' + cdNow + ' 回合）') : '🛩️ 搭飛機' });
+    var actFly = await new Promise(function(res){
+      $('btnRoll').onclick = function(){ setActions({}); res('roll'); };
+      $('btnExtra').onclick = function(){
+        if((p.flyCd || 0) > 0){ say('🛩️ 私人飛機保養中，還要冷卻 ' + p.flyCd + ' 回合，這回合先擲骰子吧！'); return; }
+        setActions({}); res('fly');
+      };
+    });
+    if(actFly === 'fly'){
+      var ftg = await pickFlightTarget(p);
+      if(ftg >= 0){
+        p.flyCd = 3;
+        log('🛩️ ' + p.name + ' 搭私人飛機直飛【' + CELLS[ftg].name + '】！（冷卻 3 回合）');
+        say('🛩️ ' + p.name + ' 搭私人飛機起飛，前往【' + CELLS[ftg].name + '】！');
+        Music.sfx('event');
+        await flyTo(p, ftg);
+        p.pos = ftg;
+        flew = true;
+      }
+    }
   } else {
     say('🎲 輪到你了，' + p.icon + ' <b>' + p.name + '</b>！按骰子出發。');
     setActions({ roll: true });
     await new Promise(function(res){ $('btnRoll').onclick = function(){ setActions({}); res(); }; });
+  }
+  if(flew){
+    if(p.alive) await onLand(p, { noHSR: true });
+    if(p.ai && p.alive){ aiLuxShopping(p); aiLateGame(p); }
+    S.busy = false;
+    refreshCards();
+    saveGame();
+    return;
   }
   p.rerollUsed = false;
   var dice = 1 + Math.floor(Math.random() * 6);
@@ -3523,7 +3714,7 @@ async function doTurn(p){
   }
   await moveBy(p, steps);
   if(p.alive) await onLand(p);
-  if(p.ai && p.alive) aiLuxShopping(p);
+  if(p.ai && p.alive){ aiLuxShopping(p); aiLateGame(p); }
   S.busy = false;
   refreshCards();
   saveGame();
@@ -3934,18 +4125,24 @@ var CARS = [
   { id:'sedan', name:'國產轎車', icon:'🚗', price:3000 },
   { id:'suv', name:'進口休旅', icon:'🚙', price:8000 },
   { id:'coupe', name:'雙門跑車', icon:'🏎️', price:20000 },
-  { id:'super', name:'限量超跑', icon:'🚀', price:50000 }
+  { id:'super', name:'限量超跑', icon:'🚀', price:50000 },
+  { id:'jet', name:'私人飛機', icon:'✈️', price:150000 }
 ];
 var LUX = [
   { name:'名錶', icon:'⌚', price:5000 },
   { name:'名牌包', icon:'👜', price:6000 },
   { name:'鑽石項鍊', icon:'💎', price:12000 },
-  { name:'名畫', icon:'🖼️', price:15000 }
+  { name:'名畫', icon:'🖼️', price:15000 },
+  { name:'珍藏紅酒', icon:'🍷', price:22000 },
+  { name:'限量球鞋', icon:'👟', price:30000 },
+  { name:'名琴', icon:'🎻', price:45000 },
+  { name:'翡翠寶石', icon:'💠', price:60000 }
 ];
 function carOf(p){ if(!p || !p.car) return null; for(var i = 0; i < CARS.length; i++) if(CARS[i].id === p.car) return CARS[i]; return null; }
 function carTier(p){ var c = carOf(p); return c ? CARS.indexOf(c) : -1; }
 function luxCount(p){ return ((p && p.lux) || []).reduce(function(a, b){ return a + (b || 0); }, 0); }
-function luxRentBonus(p){ return Math.min(0.15, 0.03 * luxCount(p)); }
+function luxRentBonus(p){ return Math.min(0.24, 0.03 * luxCount(p)); } /* 8 種收滿頂到 +24% */
+function luxKinds(p){ return ((p && p.lux) || []).reduce(function(a, b){ return a + ((b || 0) > 0 ? 1 : 0); }, 0); }
 function collectionText(p){
   var parts = [];
   var cc = carOf(p); if(cc) parts.push(cc.icon + cc.name);
@@ -3961,7 +4158,7 @@ function buyCar(p, carId){
   if(p.cash < need) return false;
   p.cash -= need;
   p.car = carId;
-  log('🚗 ' + p.name + ' 買下' + nc.icon + nc.name + '！' + (old ? '（舊車' + old.name + ' 7 折回收 +' + credit + ' 元）' : '') + '（實付 ' + need + ' 元）' + (carId === 'coupe' || carId === 'super' ? ' 每回合可重骰一次！' : '') + (carId === 'super' ? ' 過起點獎金加倍！' : ''));
+  log('🚗 ' + p.name + ' 買下' + nc.icon + nc.name + '！' + (old ? '（舊車' + old.name + ' 7 折回收 +' + credit + ' 元）' : '') + '（實付 ' + need + ' 元）' + (carId === 'coupe' || carId === 'super' || carId === 'jet' ? ' 每回合可重骰一次！' : '') + (carId === 'super' ? ' 過起點獎金加倍！' : '') + (carId === 'jet' ? ' 每回合可直飛任一格（冷卻 3 回合）、過起點獎金 ×3、機場/高鐵費全免！' : ''));
   markEvent('買車');
   buildCarVisual(p.id);
   refreshCards();
@@ -3969,7 +4166,8 @@ function buyCar(p, carId){
 }
 function buyLux(p, li){
   var it = LUX[li]; if(!it) return false;
-  if(!p.lux) p.lux = [0, 0, 0, 0];
+  if(!p.lux) p.lux = [0, 0, 0, 0, 0, 0, 0, 0];
+  while(p.lux.length < LUX.length) p.lux.push(0);
   if(p.cash < it.price) return false;
   p.cash -= it.price; p.lux[li]++;
   log('🛍️ ' + p.name + ' 買了' + it.icon + it.name + '（' + it.price + ' 元），名下店面人氣加成 +' + Math.round(luxRentBonus(p) * 100) + '%！');
@@ -3994,11 +4192,47 @@ function sellLuxToCover(p, need){
   }
   if(sold) log('🛍️ ' + p.name + ' 賣掉精品換現金擋債（7 折賣回）。');
 }
+function buildPlaneVisual(wrap, p, pid){
+  var def = PLAYER_DEFS[pid];
+  if(wrap.userData.char && wrap.userData.charMode !== 'sit'){
+    wrap.remove(wrap.userData.char);
+    wrap.userData.char = null;
+  }
+  if(!wrap.userData.char){
+    var nf = buildCharacter(def, true);
+    wrap.add(nf);
+    wrap.userData.char = nf;
+    wrap.userData.charMode = 'sit';
+  }
+  var chr = wrap.userData.char;
+  chr.position.set(0, 0, 0);
+  chr.rotation.set(0, 0, 0);
+  var g = new THREE.Group(); g.name = 'carMesh';
+  var pc = def.color;
+  var fuse = cyl(0.55, 0.36, 4.6, 0xf5f5f5, 12); fuse.rotation.x = Math.PI / 2; fuse.position.set(0, 1.15, 0); g.add(fuse);
+  var nose = sph(0.55, 0xf5f5f5, { roughness: 0.4 }); nose.position.set(0, 1.15, 2.25); g.add(nose);
+  var canopy = sph(0.52, 0x81d4fa, { transparent: true, opacity: 0.55, roughness: 0.15 }); canopy.position.set(0, 1.5, 0.85); canopy.scale.set(1, 0.75, 1.6); g.add(canopy);
+  var wing = box(5.8, 0.12, 1.1, pc, { roughness: 0.5 }); wing.position.set(0, 0.92, 0.3); g.add(wing);
+  var tail = box(0.12, 1.15, 0.8, pc, { roughness: 0.5 }); tail.position.set(0, 1.78, -2.25); g.add(tail);
+  var hstab = box(2.0, 0.1, 0.7, pc, { roughness: 0.5 }); hstab.position.set(0, 1.35, -2.3); g.add(hstab);
+  var stripe = box(1.14, 0.22, 3.2, pc, { roughness: 0.5 }); stripe.position.set(0, 1.15, -0.35); g.add(stripe);
+  [-1, 1].forEach(function(sx){
+    var eng = cyl(0.22, 0.22, 0.9, 0x37474f, 10); eng.rotation.x = Math.PI / 2; eng.position.set(sx * 1.7, 0.88, 0.3); g.add(eng);
+    var wg = cyl(0.16, 0.16, 0.5, 0x212121, 10); wg.rotation.z = Math.PI / 2; wg.position.set(sx * 0.52, 0.32, 1.15); g.add(wg);
+  });
+  var wheelM = cyl(0.18, 0.18, 0.5, 0x212121, 10); wheelM.rotation.z = Math.PI / 2; wheelM.position.set(0, 0.28, 1.95); g.add(wheelM);
+  wrap.add(g);
+  /* 駕駛就座：人坐進駕駛艙（座艙罩下方） */
+  var human = isHumanKind(def.kind);
+  if(human) chr.position.set(0, 1.02, 0.55);
+  else chr.position.set(0, -0.72, 0.45);
+}
 function buildCarVisual(pid){
   var wrap = tokenGroups[pid]; if(!wrap) return;
   var p = (typeof S !== 'undefined' && S) ? S.players[pid] : null;
   var oldCar = wrap.getObjectByName('carMesh');
   if(oldCar) wrap.remove(oldCar);
+  if(p && p.car === 'jet'){ buildPlaneVisual(wrap, p, pid); return; }
   var hasCar = !!(p && p.car);
   var wantMode = hasCar ? 'sit' : 'stand';
   var def = PLAYER_DEFS[pid];
@@ -4066,7 +4300,7 @@ function buildCarVisual(pid){
   else chr.position.set(drvX * 0.8, -1.02, -0.25);
 }
 function renderLuxPop(p){
-  $('luxInfo').innerHTML = '💰 現金 <b>' + p.cash + '</b> 元｜目前愛車：<b>' + (carOf(p) ? carOf(p).icon + carOf(p).name : '（走路）') + '</b>｜精品加成：<b>+' + Math.round(luxRentBonus(p) * 100) + '%</b> 過路費';
+  $('luxInfo').innerHTML = '💰 現金 <b>' + p.cash + '</b> 元｜目前愛車：<b>' + (carOf(p) ? carOf(p).icon + carOf(p).name : '（走路）') + '</b>｜精品加成：<b>+' + Math.round(luxRentBonus(p) * 100) + '%</b> 過路費｜精品收集：<b>' + luxKinds(p) + ' / ' + LUX.length + ' 種</b>（共 ' + luxCount(p) + ' 件）';
   var cw = $('luxCars'); cw.innerHTML = '';
   CARS.forEach(function(c){
     var row = document.createElement('div');
@@ -4074,7 +4308,7 @@ function renderLuxPop(p){
     var owned = p.car === c.id;
     var old = carOf(p);
     var need = c.price - (old && !owned ? Math.round(old.price * 0.7) : 0);
-    row.innerHTML = '<span style="font-size:24px;">' + c.icon + '</span><span style="flex:1;text-align:left;"><b>' + c.name + '</b><br><span style="font-size:12px;color:#666;">' + c.price + ' 元' + (c.id === 'coupe' || c.id === 'super' ? '・每回合可重骰一次' : '') + (c.id === 'super' ? '・過起點獎金加倍' : '') + '</span></span>';
+    row.innerHTML = '<span style="font-size:24px;">' + c.icon + '</span><span style="flex:1;text-align:left;"><b>' + c.name + '</b><br><span style="font-size:12px;color:#666;">' + c.price + ' 元' + (c.id === 'coupe' || c.id === 'super' || c.id === 'jet' ? '・每回合可重骰一次' : '') + (c.id === 'super' ? '・過起點獎金加倍' : '') + (c.id === 'jet' ? '・可直飛任一格（冷卻 3 回合）・過起點 ×3・機場/高鐵免費' : '') + '</span></span>';
     var b = document.createElement('button');
     b.className = 'hsrBtn'; b.style.cssText = 'width:auto;margin:0;padding:8px 14px;';
     b.textContent = owned ? '✅ 愛車' : (need >= 0 ? ('買 ' + need + ' 元') : ('換車退 ' + (-need) + ' 元'));
@@ -4110,10 +4344,11 @@ function openLuxPop(){
 }
 function aiLuxShopping(p){
   var tier = carTier(p);
-  if(tier < 3){
+  if(tier < 4){
     var next = CARS[tier + 1];
     var credit = tier >= 0 ? Math.round(CARS[tier].price * 0.7) : 0;
-    if(p.cash - (next.price - credit) > 3000 && Math.random() < 0.5){ buyCar(p, next.id); return; }
+    var reserve = next.id === 'jet' ? 30000 : 3000;
+    if(p.cash - (next.price - credit) > reserve && Math.random() < 0.5){ buyCar(p, next.id); return; }
   }
   if(p.cash > 12000 && Math.random() < 0.3) buyLux(p, Math.floor(Math.random() * LUX.length));
 }
@@ -4136,6 +4371,7 @@ function doAcquire(buyer, seller, idx, offer){
   buyer.cash -= offer; seller.cash += offer;
   pr.owner = buyer.id;
   refreshTileOwner(idx);
+  checkMonopoly(buyer); checkMonopoly(seller);
   showNews('📰 ' + buyer.name + ' 高價收購【' + CELLS[idx].name + '】！');
   log('💰 ' + buyer.name + ' 以 ' + offer + ' 元收購 ' + seller.name + ' 的【' + CELLS[idx].name + '】（' + LV_NAME[pr.level] + (pr.biz ? '・' + BIZ_DEFS[pr.biz].name : '') + '，業種與等級照舊移交）！');
   markEvent('收購');
@@ -4148,12 +4384,12 @@ async function offerAcquire(p, idx){
   if(!pr || c.t !== 'prop') return;
   var seller = S.players[pr.owner];
   if(!seller || !seller.alive || !p.alive || S.over) return;
-  var base = pr.invested;
+  var base = propValue(idx);
   var offer15 = Math.round(base * 1.5 / 10) * 10, offer20 = base * 2;
   if(!p.ai){
     if(p.cash < offer15) return;
     var choice = await new Promise(function(res){
-      $('acqInfo').innerHTML = '【' + c.name + '】是 ' + seller.name + ' 的店（' + LV_NAME[pr.level] + (pr.biz ? '・' + BIZ_DEFS[pr.biz].name : '') + '），目前總值（地價＋已投入升級費）<b>' + base + '</b> 元。<br>你的現金：<b>' + p.cash + '</b> 元。出價收購？（成交後業種與等級照舊歸你）';
+      $('acqInfo').innerHTML = '【' + c.name + '】是 ' + seller.name + ' 的店（' + LV_NAME[pr.level] + (pr.biz ? '・' + BIZ_DEFS[pr.biz].name : '') + '），目前總值（現值地價＋已投入升級費）<b>' + base + '</b> 元。<br>你的現金：<b>' + p.cash + '</b> 元。出價收購？（成交後業種與等級照舊歸你）';
       var wrap = $('acqBtns'); wrap.innerHTML = '';
       function mk(label, val){
         var b = document.createElement('button'); b.className = 'hsrBtn'; b.textContent = label;
@@ -4205,6 +4441,237 @@ async function offerAcquire(p, idx){
     if(p.cash < offerB) return;
     var decB = aiSellerDecision(seller, idx, multB);
     if(decB.sell) doAcquire(p, seller, idx, offerB);
+  }
+}
+
+/* ---------- 私人飛機：選目標格 ---------- */
+function pickFlightTarget(p){
+  return new Promise(function(res){
+    var list = $('flyList'); list.innerHTML = '';
+    window.__flyResolve = res;
+    CELLS.forEach(function(c, i){
+      if(i === p.pos) return;
+      if(!(c.t === 'prop' || c.t === 'util' || c.t === 'airport' || c.t === 'chance' || c.t === 'fate' || c.t === 'special' || c.hsr)) return;
+      var pr = S.props[i];
+      var b = document.createElement('button');
+      b.className = 'hsrBtn';
+      b.innerHTML = (c.icon ? c.icon + ' ' : '') + '【' + c.name + '】<small>' + (pr ? (S.players[pr.owner].name + ' 的店・租 ' + rentOf(i)) : (c.price ? ('空地 ' + priceNow(i) + ' 元') : '')) + '</small>';
+      b.onclick = function(){ window.__flyResolve = null; $('flyPop').classList.add('hidden'); res(i); };
+      list.appendChild(b);
+    });
+    $('flyPop').classList.remove('hidden');
+  });
+}
+function aiPickFlightTarget(p){
+  var best = -1, bestScore = -1;
+  CELLS.forEach(function(c, i){
+    if(i === p.pos) return;
+    var pr = S.props[i];
+    var sc = -1;
+    if(!pr && (c.t === 'prop' || c.t === 'util' || c.t === 'airport')) sc = priceNow(i);
+    else if(pr && pr.owner === p.id && c.t === 'prop' && pr.level < 4) sc = priceNow(i) * 0.8;
+    if(sc > bestScore){ bestScore = sc; best = i; }
+  });
+  return bestScore >= 1500 ? best : -1;
+}
+
+/* ---------- 選舉系統：議員 / 縣市長 ---------- */
+var OFFICE_DEFS = {
+  councilor: { name:'議員', term:26, salary:3000, rentBonus:0.20, needProps:2 },
+  mayor: { name:'縣市長', term:52, salary:8000, rentBonus:0.40, needProps:3 }
+};
+function countyShopCount(pid, county){
+  var n = 0;
+  CELLS.forEach(function(c, i){ if(c.t === 'prop' && c.county === county){ var pr = S.props[i]; if(pr && pr.owner === pid) n++; } });
+  return n;
+}
+function electableCounties(){
+  var seen = {}, out = [];
+  CELLS.forEach(function(c){ if(c.t === 'prop' && c.county && !seen[c.county]){ seen[c.county] = 1; if(countyProps(c.county).length >= 2) out.push(c.county); } });
+  return out;
+}
+function canRun(p, county, type){
+  if(!p || !p.alive) return '已出局';
+  if(p.office) return '已擔任【' + p.office.county + '】' + OFFICE_DEFS[p.office.type].name + '，卸任後才能再參選';
+  var pend = (S.campaigns || []).some(function(cm){ return cm.pid === p.id; });
+  if(pend) return '已在競選中，等開票';
+  var n = countyShopCount(p.id, county);
+  if(type === 'councilor' && n < OFFICE_DEFS.councilor.needProps) return '在【' + county + '】需要至少 2 塊地（目前 ' + n + '）';
+  if(type === 'mayor'){
+    if(!p.wasCouncilor) return '要先當過議員才能選縣市長';
+    if(assetsOf(p) < 150000) return '總資產需 ≥ 150,000（目前 ' + assetsOf(p) + '）';
+    if(n < OFFICE_DEFS.mayor.needProps) return '在【' + county + '】需要至少 3 塊地（目前 ' + n + '）';
+  }
+  return '';
+}
+function supportOf(p, county, type, spend){
+  var s = countyShopCount(p.id, county) * 10;
+  if(monopolyOf(p.id, county)) s += 30;
+  s += Math.round(Math.sqrt(Math.max(0, spend || 0)));
+  s += Math.round(Math.random() * 20 - 10);
+  return s;
+}
+function startCampaign(p, county, type, spend){
+  var err = canRun(p, county, type);
+  if(err) return { ok:false, err:err };
+  spend = Math.max(0, Math.min(Math.floor(spend) || 0, p.cash));
+  p.cash -= spend;
+  if(!S.campaigns) S.campaigns = [];
+  S.campaigns.push({ pid:p.id, county:county, type:type, spend:spend, resolveRound: S.round + 4 });
+  log('🗳️ ' + p.name + ' 宣布參選【' + county + '】' + OFFICE_DEFS[type].name + '，投入造勢金 ' + spend + ' 元，4 回合後開票！');
+  showNews('🗳️ ' + p.name + ' 參選【' + county + '】' + OFFICE_DEFS[type].name + '！');
+  markEvent('參選');
+  refreshCards();
+  return { ok:true };
+}
+function resolveCampaigns(){
+  if(!S.campaigns || !S.campaigns.length) return;
+  var due = S.campaigns.filter(function(cm){ return cm.resolveRound <= S.round; });
+  if(!due.length) return;
+  S.campaigns = S.campaigns.filter(function(cm){ return cm.resolveRound > S.round; });
+  var groups = {};
+  due.forEach(function(cm){ var k = cm.county + '|' + cm.type; (groups[k] = groups[k] || []).push(cm); });
+  Object.keys(groups).forEach(function(k){
+    var parts = k.split('|'), county = parts[0], type = parts[1];
+    var entries = [];
+    groups[k].forEach(function(cm){
+      var p = S.players[cm.pid];
+      if(p && p.alive) entries.push({ p:p, spend:cm.spend, support: supportOf(p, county, type, cm.spend) });
+    });
+    /* AI 同場搶票：其他合格 AI 有機會臨時參戰（照其規模＋造勢金算支持度） */
+    S.players.forEach(function(q){
+      if(!q.ai || !q.alive || q.office) return;
+      if(entries.some(function(e){ return e.p.id === q.id; })) return;
+      if(canRun(q, county, type)) return;
+      if(Math.random() < 0.55){
+        var spend = Math.min(q.cash, 3000 + Math.floor(Math.random() * 12000));
+        if(spend > 0 && q.cash - spend > 2000){
+          q.cash -= spend;
+          entries.push({ p:q, spend:spend, support: supportOf(q, county, type, spend) });
+          log('🗳️ ' + q.name + ' 也投入 ' + spend + ' 元，參選【' + county + '】' + OFFICE_DEFS[type].name + '搶票！');
+        }
+      }
+    });
+    if(!entries.length) return;
+    entries.sort(function(a, b){ return b.support - a.support; });
+    var win = entries[0];
+    win.p.office = { type:type, county:county, until: S.round + OFFICE_DEFS[type].term - 1, built:false };
+    if(type === 'councilor') win.p.wasCouncilor = true;
+    showNews('🗳️ 開票結果：' + win.p.name + ' 當選【' + county + '】' + OFFICE_DEFS[type].name + '！（支持度 ' + win.support + '）');
+    log('🗳️ 【' + county + '】' + OFFICE_DEFS[type].name + '開票：' + entries.map(function(e){ return e.p.name + ' ' + e.support + ' 分'; }).join('、') + ' → 🎉 ' + win.p.name + ' 當選！任期 ' + OFFICE_DEFS[type].term + ' 回合，每回合薪水 +' + OFFICE_DEFS[type].salary + ' 元、該縣市自家店租金 +' + Math.round(OFFICE_DEFS[type].rentBonus * 100) + '%！');
+    entries.slice(1).forEach(function(e){ log('🗳️ ' + e.p.name + ' 落選【' + county + '】' + OFFICE_DEFS[type].name + '（支持度 ' + e.support + '），造勢金 ' + e.spend + ' 元不退。'); });
+    markEvent('當選');
+    refreshCards();
+  });
+}
+function doCityBuild(p, idx){
+  if(!p.office || p.office.type !== 'mayor' || p.office.built) return false;
+  var pr = S.props[idx];
+  if(!pr || pr.owner !== p.id || CELLS[idx].t !== 'prop' || CELLS[idx].county !== p.office.county) return false;
+  if(pr.devBoost) return false;
+  pr.devBoost = true;
+  p.office.built = true;
+  clearBuilding(idx); buildHouse(idx, pr);
+  showNews('🏗️ ' + p.name + ' 推動市政建設：【' + CELLS[idx].name + '】租金永久 +50%！');
+  log('🏗️ ' + p.name + ' 用市政建設強化【' + CELLS[idx].name + '】，租金永久 +50%（金星標記）！');
+  markEvent('市政建設');
+  refreshCards();
+  return true;
+}
+function renderElectionPop(){
+  var p = S.players[0];
+  var info = $('elecInfo'), btns = $('elecBtns');
+  btns.innerHTML = '';
+  var html = '💰 你的現金：<b>' + p.cash + '</b> 元｜總資產：<b>' + assetsOf(p) + '</b> 元<br>';
+  if(p.office){
+    html += '🎖️ 現任：【' + p.office.county + '】' + OFFICE_DEFS[p.office.type].name + '（任期剩 ' + Math.max(0, p.office.until - S.round + 1) + ' 回合，每回合薪水 +' + OFFICE_DEFS[p.office.type].salary + '）<br>';
+  } else if(p.wasCouncilor){
+    html += '🎖️ 你當過議員，可挑戰縣市長（需總資產 ≥150,000 且該縣市 ≥3 塊地）<br>';
+  }
+  (S.campaigns || []).filter(function(cm){ return cm.pid === p.id; }).forEach(function(cm){
+    html += '🗳️ 競選中：【' + cm.county + '】' + OFFICE_DEFS[cm.type].name + '（造勢金 ' + cm.spend + ' 元，第 ' + cm.resolveRound + ' 回合開票）<br>';
+  });
+  html += '<span style="font-size:12.5px;color:#666;">議員：某縣市 ≥2 塊地可參選，任期 26 回合、薪水 +3,000/回合、該縣市租金 +20%。縣市長：任期 52 回合、薪水 +8,000/回合、租金 +40%，任內一次市政建設（指定一店租金永久 +50%）。落選造勢金不退。</span>';
+  info.innerHTML = html;
+  function mkBtn(label, dis, fn){
+    var b = document.createElement('button');
+    b.className = 'hsrBtn'; b.innerHTML = label; b.disabled = !!dis;
+    if(!dis) b.onclick = fn;
+    btns.appendChild(b);
+    return b;
+  }
+  if(p.office && p.office.type === 'mayor' && !p.office.built){
+    var mh = document.createElement('div');
+    mh.style.cssText = 'font-weight:900;text-align:left;margin:8px 0 4px;';
+    mh.textContent = '🏗️ 市政建設（本任一次）：選你在【' + p.office.county + '】的一間店，租金永久 +50%';
+    btns.appendChild(mh);
+    Object.keys(S.props).forEach(function(k){
+      var pr = S.props[k], c = CELLS[k];
+      if(pr.owner !== p.id || c.t !== 'prop' || c.county !== p.office.county || pr.devBoost) return;
+      mkBtn('🏗️ 建設【' + c.name + '】（' + LV_NAME[pr.level] + '・目前租 ' + rentOf(+k) + ' 元）', false, function(){ doCityBuild(p, +k); renderElectionPop(); });
+    });
+  }
+  if(p.office && p.office.type === 'mayor' && p.office.built){
+    var bd2 = document.createElement('div');
+    bd2.style.cssText = 'font-size:13px;color:#2e7d32;text-align:left;margin:6px 0;';
+    bd2.textContent = '✅ 本任市政建設已使用';
+    btns.appendChild(bd2);
+  }
+  var ch = document.createElement('div');
+  ch.style.cssText = 'font-weight:900;text-align:left;margin:8px 0 4px;';
+  ch.textContent = '🗳️ 我要參選（4 回合後開票，AI 也會同場搶票）';
+  btns.appendChild(ch);
+  electableCounties().forEach(function(county){
+    ['councilor', 'mayor'].forEach(function(type){
+      var err = canRun(p, county, type);
+      var n = countyShopCount(p.id, county);
+      if(type === 'mayor' && !p.wasCouncilor && n < 1) return;
+      var label = (type === 'councilor' ? '🏛️ 議員' : '🏯 縣市長') + '・【' + county + '】（你在這有 ' + n + ' 塊地）' + (err ? '<br><small>🚫 ' + err + '</small>' : '');
+      mkBtn(label, err, function(){ elecSpendStep(p, county, type); });
+    });
+  });
+}
+function elecSpendStep(p, county, type){
+  var info = $('elecInfo'), btns = $('elecBtns');
+  btns.innerHTML = '';
+  info.innerHTML = '參選【' + county + '】' + OFFICE_DEFS[type].name + '：選造勢金（越多支持度越高，開根號邊際遞減；落選不退）。<br>你的現金：<b>' + p.cash + '</b> 元｜你在【' + county + '】有 ' + countyShopCount(p.id, county) + ' 間店（每間 +10 支持度）' + (monopolyOf(p.id, county) ? '｜壟斷 +30 支持度' : '') + '｜支持度另有 ±10 隨機';
+  [0, 3000, 10000, 20000, 40000].forEach(function(amt){
+    var b = document.createElement('button');
+    b.className = 'hsrBtn';
+    b.textContent = amt === 0 ? '💪 不花錢・靠實力（支持度 +0）' : ('💰 造勢金 ' + amt + ' 元（支持度 +' + Math.round(Math.sqrt(amt)) + '）');
+    b.disabled = p.cash < amt;
+    b.onclick = function(){
+      var r = startCampaign(p, county, type, amt);
+      if(r.ok){ $('electionPop').classList.add('hidden'); say('🗳️ 你參選了【' + county + '】' + OFFICE_DEFS[type].name + '，4 回合後開票！'); }
+      else { say('🗳️ ' + r.err); renderElectionPop(); }
+    };
+    btns.appendChild(b);
+  });
+  var back = document.createElement('button');
+  back.className = 'hsrBtn'; back.textContent = '↩️ 回上一頁';
+  back.onclick = function(){ renderElectionPop(); };
+  btns.appendChild(back);
+}
+function openElectionPop(){
+  renderElectionPop();
+  $('electionPop').classList.remove('hidden');
+  $('elecCloseBtn').onclick = function(){ $('electionPop').classList.add('hidden'); refreshCards(); };
+}
+function aiLateGame(p){
+  if(!p || !p.alive) return;
+  /* 連鎖上市：達標就掛牌 */
+  if(!p.listed && shopCount(p.id) >= 10) doIPO(p);
+  /* 參選：有資格的縣市小機率開跑 */
+  if(!p.office && !(S.campaigns || []).some(function(cm){ return cm.pid === p.id; })){
+    var counties = electableCounties();
+    for(var ci = 0; ci < counties.length; ci++){
+      var county = counties[ci];
+      var type = !canRun(p, county, 'mayor') ? 'mayor' : 'councilor';
+      if(!canRun(p, county, type) && p.cash > 12000 && Math.random() < 0.22){
+        var spend = Math.min(p.cash - 5000, 4000 + Math.floor(Math.random() * 14000));
+        if(spend > 0){ startCampaign(p, county, type, spend); break; }
+      }
+    }
   }
 }
 
@@ -4409,19 +4876,32 @@ async function casinoVisit(p){
 }
 
 /* ---------- 股市 ---------- */
+function clampChg(v){ return Math.max(-10, Math.min(10, v)); } /* 台股漲跌停 ±10% */
 function updateStocks(){
   for(var si = 0; si < STOCK_DEFS.length; si++){
     S.stockPrev[si] = S.stockPrices[si];
-    var chg = (Math.random() * 17 - 8) + (S.fx.stockBias[si] || 0);
+    var chg = clampChg((Math.random() * 17 - 8) + (S.fx.stockBias[si] || 0));
     S.fx.stockBias[si] = 0;
     S.stockPrices[si] = Math.max(10, Math.round(S.stockPrices[si] * (1 + chg / 100)));
   }
+  /* 玩家連鎖股：股價朝「老闆總資產 ÷ 100」靠攏，一樣受 ±10% 漲跌停約束 */
+  (S.chain || []).forEach(function(cs){
+    var owner = S.players[cs.pid];
+    if(!owner || !owner.alive) return;
+    cs.prev = cs.price;
+    var target = Math.max(10, Math.round(assetsOf(owner) / 100));
+    var chg2 = clampChg((target - cs.price) / cs.price * 100);
+    cs.price = Math.max(10, Math.round(cs.price * (1 + chg2 / 100)));
+  });
 }
+var FEE_RATE = 0.001425, TAX_RATE = 0.003; /* 台股：手續費 0.1425%、證交稅 0.3% */
+function feeOf(amt){ return Math.ceil(amt * FEE_RATE); }
 function buyStock(p, si, n){
   var cost = S.stockPrices[si] * n;
-  if(p.cash < cost || !p.alive) return false;
-  p.cash -= cost; p.shares[si] += n;
-  log('📈 ' + p.name + ' 買進 ' + STOCK_DEFS[si].name + ' ' + n + ' 股（-' + cost + ' 元）');
+  var fee = feeOf(cost);
+  if(p.cash < cost + fee || !p.alive) return false;
+  p.cash -= (cost + fee); p.shares[si] += n;
+  log('📈 ' + p.name + ' 買進 ' + STOCK_DEFS[si].name + ' ' + n + ' 股（-' + cost + ' 元，手續費 ' + fee + ' 元）');
   markEvent('股市');
   refreshCards();
   return true;
@@ -4429,8 +4909,9 @@ function buyStock(p, si, n){
 function sellStock(p, si, n){
   n = Math.min(n, p.shares[si]);
   if(n <= 0) return false;
-  p.shares[si] -= n; p.cash += S.stockPrices[si] * n;
-  log('📉 ' + p.name + ' 賣出 ' + STOCK_DEFS[si].name + ' ' + n + ' 股（+' + (S.stockPrices[si] * n) + ' 元）');
+  var gross = S.stockPrices[si] * n, sfee = feeOf(gross), stax = Math.ceil(gross * TAX_RATE), snet = gross - sfee - stax;
+  p.shares[si] -= n; p.cash += snet;
+  log('📉 ' + p.name + ' 賣出 ' + STOCK_DEFS[si].name + ' ' + n + ' 股（+' + snet + ' 元，已扣手續費 ' + sfee + '＋證交稅 ' + stax + ' 元）');
   markEvent('股市');
   refreshCards();
   return true;
@@ -4438,9 +4919,55 @@ function sellStock(p, si, n){
 function sellStocksToCover(p, need){
   var sold = false;
   for(var si = 0; si < STOCK_DEFS.length && p.cash < need; si++){
-    while(p.shares[si] > 0 && p.cash < need){ p.shares[si]--; p.cash += S.stockPrices[si]; sold = true; }
+    while(p.shares[si] > 0 && p.cash < need){ var g1 = S.stockPrices[si]; p.shares[si]--; p.cash += g1 - feeOf(g1) - Math.ceil(g1 * TAX_RATE); sold = true; }
   }
-  if(sold) log('📉 ' + p.name + ' 賣股票籌錢付帳。');
+  (S.chain || []).forEach(function(cs){
+    if(!p.chainShares) return;
+    while((p.chainShares[cs.pid] || 0) > 0 && p.cash < need){ var g2 = cs.price; p.chainShares[cs.pid]--; p.cash += g2 - feeOf(g2) - Math.ceil(g2 * TAX_RATE); sold = true; }
+  });
+  if(sold) log('📉 ' + p.name + ' 賣股票籌錢付帳（已扣手續費與證交稅）。');
+}
+/* ---------- 玩家連鎖上市 ---------- */
+function chainOf(pid){ if(!S.chain) S.chain = []; for(var i = 0; i < S.chain.length; i++) if(S.chain[i].pid === pid) return S.chain[i]; return null; }
+function shopCount(pid){ var n = 0; Object.keys(S.props).forEach(function(k){ var pr = S.props[k]; if(pr.owner === pid && CELLS[k].t === 'prop' && pr.biz) n++; }); return n; }
+function doIPO(p){
+  if(!p || !p.alive || p.listed) return false;
+  if(shopCount(p.id) < 10) return false;
+  var proceeds = Math.round(assetsOf(p) * 0.20);
+  p.cash += proceeds;
+  p.listed = true;
+  var startPrice = Math.max(10, Math.round(assetsOf(p) / 100));
+  if(!S.chain) S.chain = [];
+  S.chain.push({ pid: p.id, price: startPrice, prev: startPrice });
+  showNews('🔔 ' + p.name + ' 的連鎖事業掛牌上市！承銷入股金 +' + proceeds + ' 元！');
+  log('🔔 ' + p.name + ' 連鎖上市！一次入袋 ' + proceeds + ' 元（總資產 20%），股票「' + p.name + '連鎖」以 ' + startPrice + ' 元掛牌，全場可買賣！');
+  markEvent('上市');
+  refreshCards();
+  return true;
+}
+function buyChainStock(p, pid, n){
+  var cs = chainOf(pid); if(!cs || !p.alive) return false;
+  var cost = cs.price * n, fee = feeOf(cost);
+  if(p.cash < cost + fee) return false;
+  p.cash -= (cost + fee);
+  if(!p.chainShares) p.chainShares = {};
+  p.chainShares[pid] = (p.chainShares[pid] || 0) + n;
+  log('📈 ' + p.name + ' 買進 ' + S.players[pid].name + '連鎖 ' + n + ' 股（-' + cost + ' 元，手續費 ' + fee + ' 元）');
+  markEvent('股市');
+  refreshCards();
+  return true;
+}
+function sellChainStock(p, pid, n){
+  var cs = chainOf(pid); if(!cs) return false;
+  if(!p.chainShares) p.chainShares = {};
+  n = Math.min(n, p.chainShares[pid] || 0);
+  if(n <= 0) return false;
+  var gross = cs.price * n, fee = feeOf(gross), tax = Math.ceil(gross * TAX_RATE), net = gross - fee - tax;
+  p.chainShares[pid] -= n; p.cash += net;
+  log('📉 ' + p.name + ' 賣出 ' + S.players[pid].name + '連鎖 ' + n + ' 股（+' + net + ' 元，已扣手續費 ' + fee + '＋證交稅 ' + tax + ' 元）');
+  markEvent('股市');
+  refreshCards();
+  return true;
 }
 function renderStockPanel(){
   var p = S.players[0];
@@ -4469,6 +4996,54 @@ function renderStockPanel(){
     row.appendChild(btns);
     wrap.appendChild(row);
   });
+  /* 玩家連鎖股 + 上市入口 */
+  var cw = $('stockChain');
+  if(cw){
+    cw.innerHTML = '';
+    var me = p;
+    var head = document.createElement('div');
+    head.style.cssText = 'font-weight:900;text-align:left;margin:10px 0 4px;';
+    head.textContent = '🏪 玩家連鎖股（股價跟著老闆總資產走，一樣 ±10% 漲跌停）';
+    cw.appendChild(head);
+    if(!me.listed){
+      var ib = document.createElement('button');
+      ib.className = 'hsrBtn';
+      var scn = shopCount(me.id);
+      ib.textContent = scn >= 10 ? ('🔔 連鎖上市（入袋總資產 20%：' + Math.round(assetsOf(me) * 0.2) + ' 元）') : ('🔔 連鎖上市（已開業分店 ' + scn + ' / 10 間）');
+      ib.disabled = scn < 10;
+      ib.onclick = function(){ doIPO(me); renderStockPanel(); };
+      cw.appendChild(ib);
+    } else {
+      var st = document.createElement('div');
+      st.style.cssText = 'font-size:13px;color:#2e7d32;text-align:left;margin-bottom:4px;';
+      st.textContent = '✅ 你的連鎖事業已上市！目前股價 ' + (chainOf(me.id) ? chainOf(me.id).price : '—') + ' 元';
+      cw.appendChild(st);
+    }
+    (S.chain || []).forEach(function(cs){
+      var owner = S.players[cs.pid];
+      var price = cs.price, prev = cs.prev || price;
+      var chg = prev ? Math.round((price - prev) / prev * 100) : 0;
+      var row = document.createElement('div');
+      row.className = 'srow';
+      var hold = (me.chainShares && me.chainShares[cs.pid]) || 0;
+      row.innerHTML = '<span class="snm">🏪 ' + owner.name + '連鎖（' + owner.icon + '）</span>' +
+        '<span class="shold">持有 ' + hold + ' 股</span>' +
+        '<span class="schg" style="color:' + (chg >= 0 ? '#2e7d32' : '#c62828') + '">' + (chg >= 0 ? '▲' : '▼') + ' ' + Math.abs(chg) + '%</span>' +
+        '<span class="spr">' + price + ' 元</span>';
+      var btns = document.createElement('div');
+      btns.className = 'sbtns';
+      [['買 1 股', 'sbuy', function(){ buyChainStock(me, cs.pid, 1); renderStockPanel(); }],
+       ['買 5 股', 'sbuy', function(){ buyChainStock(me, cs.pid, 5); renderStockPanel(); }],
+       ['賣 1 股', 'ssell', function(){ sellChainStock(me, cs.pid, 1); renderStockPanel(); }],
+       ['全賣出', 'ssell', function(){ sellChainStock(me, cs.pid, (me.chainShares && me.chainShares[cs.pid]) || 0); renderStockPanel(); }]].forEach(function(bd){
+        var b = document.createElement('button');
+        b.className = bd[1]; b.textContent = bd[0]; b.onclick = bd[2];
+        btns.appendChild(b);
+      });
+      row.appendChild(btns);
+      cw.appendChild(row);
+    });
+  }
 }
 
 /* ---------- 遊戲日曆 ---------- */
@@ -4495,6 +5070,26 @@ function refreshDateBar(){
 function onRoundStart(){
   if(!S.started || S.over) return;
   S.players.forEach(function(p){ if(p.insTurns > 0){ p.insTurns--; if(p.insTurns === 0) log('🛡️ ' + p.name + ' 的保險到期了。'); } });
+  /* 通膨：每跨一年，全島地價 ×1.1（租金跟著現值走） */
+  var yrNow = Math.floor((S.round - 1) / 52) + 1;
+  if(!S.lastYear) S.lastYear = yrNow;
+  while(S.lastYear < yrNow){
+    S.lastYear++;
+    S.infl = (S.infl || 1) * 1.1;
+    showNews('📈 新的一年：全島地價上漲 10%！');
+    log('📈 跨入第 ' + S.lastYear + ' 年：全島地價上漲 10%，租金跟著漲！（累計通膨 ×' + S.infl.toFixed(2) + '）');
+    markEvent('通膨');
+  }
+  /* 私人飛機冷卻遞減 */
+  S.players.forEach(function(p){ if(p.flyCd > 0) p.flyCd--; });
+  /* 選舉：任期屆滿卸任 */
+  S.players.forEach(function(p){
+    if(p.office && S.round > p.office.until){
+      log('🗳️ ' + p.name + ' 的' + (p.office.type === 'mayor' ? '縣市長' : '議員') + '任期屆滿，卸任【' + p.office.county + '】。');
+      p.office = null;
+    }
+  });
+  resolveCampaigns();
   S.players.forEach(function(p){
     if(!p.alive) return;
     if(p.bankLoan > 0){
@@ -4642,7 +5237,7 @@ function fireworks(idx){
 /* ---------- 高鐵搭車 ---------- */
 async function offerHSR(p){
   var others = HSR_CELLS.filter(function(i){ return i !== p.pos; });
-  if(!others.length || p.cash < HSR_FARE + 200 || S.over) return;
+  if(!others.length || (p.car !== 'jet' && p.cash < HSR_FARE + 200) || S.over) return;
   markEvent('高鐵站');
   if(p.ai){
     if(Math.random() < 0.25 && p.cash > 4000){
@@ -4668,8 +5263,10 @@ async function offerHSR(p){
   if(choice >= 0) await rideHSR(p, choice);
 }
 async function rideHSR(p, ti){
-  if(p.cash < HSR_FARE){ say('😢 ' + p.name + ' 錢不夠搭高鐵。'); return; }
-  payOut(p, HSR_FARE, '高鐵車資');
+  var fare = (p.car === 'jet') ? 0 : HSR_FARE;
+  if(p.cash < fare){ say('😢 ' + p.name + ' 錢不夠搭高鐵。'); return; }
+  if(fare > 0) payOut(p, fare, '高鐵車資');
+  else log('✈️ ' + p.name + ' 有私人飛機，高鐵費全免（這次搭來體驗一下）！');
   S.stats.hsr++;
   markEvent('高鐵搭車');
   log('🚄 ' + p.name + ' 搭高鐵到【' + CELLS[ti].name + '】！');
@@ -4689,9 +5286,9 @@ function saveGame(){
       v:1, round:S.round, turn:S.turn, lastMonth:S.lastMonth, lastDice:S.lastDice,
       players: S.players.map(function(p){
         return { name:p.name, icon:p.icon, css:p.css, ai:p.ai, kind:p.kind, outfit:p.outfit, cash:p.cash, pos:p.pos, alive:p.alive,
-          shares:p.shares, insTurns:p.insTurns, jail:p.jail, hosp:p.hosp, skip:p.skip, alien:p.alien || 0, bankLoan:p.bankLoan || 0, credit:p.credit || 50, sharkLoan:p.sharkLoan || 0, sharkDue:p.sharkDue || 0, casinoUsed:p.casinoUsed || 0, car:p.car || null, lux:p.lux || [0,0,0,0], shield:p.shield, discount:p.discount, insider:p.insider, rank:p.rank };
+          shares:p.shares, insTurns:p.insTurns, jail:p.jail, hosp:p.hosp, skip:p.skip, alien:p.alien || 0, bankLoan:p.bankLoan || 0, credit:p.credit || 50, sharkLoan:p.sharkLoan || 0, sharkDue:p.sharkDue || 0, casinoUsed:p.casinoUsed || 0, car:p.car || null, lux:p.lux || [0,0,0,0,0,0,0,0], chainShares:p.chainShares || {}, listed:!!p.listed, office:p.office || null, wasCouncilor:!!p.wasCouncilor, flyCd:p.flyCd || 0, shield:p.shield, discount:p.discount, insider:p.insider, rank:p.rank };
       }),
-      props:S.props, stockPrices:S.stockPrices, stockPrev:S.stockPrev, fx:S.fx,
+      props:S.props, stockPrices:S.stockPrices, stockPrev:S.stockPrev, fx:S.fx, infl:S.infl || 1, lastYear:S.lastYear || 1, chain:S.chain || [], campaigns:S.campaigns || [], monoState:S.monoState || {},
       stats:S.stats, firedEvents:S.firedEvents, seasonLog:S.seasonLog
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -4713,14 +5310,22 @@ function loadGame(){
   S.round = data.round; S.turn = data.turn; S.lastMonth = data.lastMonth; S.lastDice = data.lastDice || 0;
   data.players.forEach(function(sp, i){
     var p = S.players[i];
-    ['name','icon','css','ai','kind','outfit','cash','pos','alive','insTurns','jail','hosp','skip','alien','bankLoan','credit','sharkLoan','sharkDue','casinoUsed','car','lux','shield','discount','insider','rank'].forEach(function(k){ p[k] = sp[k]; });
+    ['name','icon','css','ai','kind','outfit','cash','pos','alive','insTurns','jail','hosp','skip','alien','bankLoan','credit','sharkLoan','sharkDue','casinoUsed','car','lux','chainShares','listed','office','wasCouncilor','flyCd','shield','discount','insider','rank'].forEach(function(k){ p[k] = sp[k]; });
     p.shares = sp.shares || [0, 0, 0, 0, 0, 0];
+    if(!p.chainShares) p.chainShares = {};
+    if(!p.lux) p.lux = [0, 0, 0, 0, 0, 0, 0, 0];
+    while(p.lux.length < LUX.length) p.lux.push(0);
     if(!p.credit) p.credit = 50;
   });
   S.props = data.props || {};
   S.stockPrices = data.stockPrices || S.stockPrices;
   S.stockPrev = data.stockPrev || S.stockPrev;
   S.fx = data.fx || S.fx;
+  S.infl = data.infl || 1;
+  S.lastYear = data.lastYear || (Math.floor((S.round - 1) / 52) + 1);
+  S.chain = data.chain || [];
+  S.campaigns = data.campaigns || [];
+  S.monoState = data.monoState || {};
   S.stats = data.stats || S.stats;
   S.firedEvents = data.firedEvents || {};
   S.seasonLog = data.seasonLog || [];
@@ -4975,6 +5580,12 @@ window.GAME = {
   disasterFX: function(){ return { quake: !!quakeFX, quakeStr: quakeFX ? quakeFX.strength : 0, typhoon: !!typhoonFX, typhoonLeft: typhoonFX ? typhoonFX.roundsLeft : 0, tInt: typhoonIntensity(), rainVisible: !!(rainSeg && rainSeg.visible) }; },
   viewComp: viewComp,
   buyStock: buyStock, sellStock: sellStock,
+  priceNow: priceNow, propValue: propValue, monopolyOf: monopolyOf, monopolyList: monopolyList, checkMonopoly: checkMonopoly,
+  doIPO: doIPO, buyChainStock: buyChainStock, sellChainStock: sellChainStock, chainOf: chainOf, shopCount: shopCount,
+  startCampaign: startCampaign, resolveCampaigns: resolveCampaigns, canRun: canRun, supportOf: supportOf, doCityBuild: doCityBuild, OFFICE_DEFS: OFFICE_DEFS,
+  updateStocks: updateStocks, clampChg: clampChg, feeOf: feeOf,
+  pickFlightTarget: pickFlightTarget, aiPickFlightTarget: aiPickFlightTarget, buildPlaneVisual: buildPlaneVisual, aiLateGame: aiLateGame,
+  countyProps: countyProps, countyShopCount: countyShopCount, electableCounties: electableCounties, luxKinds: luxKinds,
   sendToJail: sendToJail, hospitalize: hospitalize, applyDiaoyu: diaoyutaiEvent,
   rideHSR: rideHSR, drawCard: drawCard, buyInsurance: buyInsurance,
   saveGame: saveGame, loadGame: loadGame, startGame: startGame, hasSave: hasSave,
@@ -5035,6 +5646,19 @@ function init(){
     if(window.__hsrResolve){ var r = window.__hsrResolve; window.__hsrResolve = null; r(-1); }
   };
   $('btnLux').onclick = function(){ if(S && S.started) openLuxPop(); };
+  $('btnElection').onclick = function(){
+    if(!S || !S.started || S.over) return;
+    var me = S.players[0];
+    if(!me || me.ai) return;
+    if(!me.alive){ say('🗳️ 你已經出局了，選舉跟你沒關係了…'); return; }
+    if(S.turn !== me.id){ say('⏳ 現在是 ' + S.players[S.turn].icon + ' <b>' + S.players[S.turn].name + '</b> 的回合，等你的回合再來參選！'); return; }
+    if(document.querySelector('.pop:not(.hidden)')){ say('🗳️ 先處理眼前這件事，再來選舉中心喔！'); return; }
+    openElectionPop();
+  };
+  $('flyCloseBtn').onclick = function(){
+    $('flyPop').classList.add('hidden');
+    if(window.__flyResolve){ var rf = window.__flyResolve; window.__flyResolve = null; rf(-1); }
+  };
   /* 銀行隨時辦：真人玩家自己的回合內，點頂欄「🏦 銀行」即可開銀行面板借/還（規則同踩到銀行格） */
   $('btnBank').onclick = function(){
     if(!S || !S.started || S.over) return;
