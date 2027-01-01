@@ -46,6 +46,13 @@
   .local-picker .ppl{display:flex; gap:8px; margin-top:8px;}
   .local-picker button{flex:1; padding:12px 4px; border-radius:12px; border:1.5px solid var(--line);
     background:#fff; font-size:15px; font-weight:600; cursor:pointer;}
+  /* App 內建瀏覽器登入提示（storage 分區環境 Google 登入會失敗） */
+  .inapp-warn{display:none; background:#fdecea; border:2px solid #d9534f; color:#7a1f1a;
+    border-radius:14px; padding:12px 14px; margin-bottom:14px; font-size:15px; line-height:1.6;}
+  .inapp-warn.show{display:block;}
+  .inapp-warn b{color:#a02622;}
+  .inapp-warn .copy-btn{margin-top:10px; width:100%; padding:11px; border-radius:999px;
+    border:1.5px solid #d9534f; background:#fff; color:#a02622; font-size:15px; font-weight:700; cursor:pointer;}
   /* 程度與進度 */
   .seg{display:flex; background:#f3e9db; border-radius:999px; padding:4px; gap:4px;}
   .seg button{flex:1; border:none; background:transparent; border-radius:999px; padding:8px 2px;
@@ -193,6 +200,12 @@
       <div class="feat"><span>🎙️</span><div>按麥克風直接講英文，AI 會聽、會回話、會唸給你聽。</div></div>
       <div class="feat"><span>✏️</span><div>講錯的地方 AI 會輕輕糾正；新單字幫你收進單字本，往 7,000 字慢慢累積。</div></div>
       <div class="feat"><span>👨‍👩‍👧</span><div>每個人用自己的 Google 帳號登入，進度、單字本都是自己的，換手機也看得到。</div></div>
+      <div class="inapp-warn" id="inAppWarn">
+        <b id="inAppWarnTitle">⚠️ 你現在是在 App 裡面開這個網頁，Google 登入會失敗。</b>
+        <div>請點畫面角落的「⋯」或指南針圖示，選「用 Safari／Chrome 開啟」，再登入就可以。</div>
+        <div id="inAppWarnHint" style="display:none; margin-top:6px;">如果登入一直失敗，可能是你在 App 裡面開網頁，改用 Safari／Chrome 開啟這個網址再試。</div>
+        <button class="copy-btn" id="copyUrlBtn" type="button">📋 複製網址</button>
+      </div>
       <div style="margin-top:14px;">
         <button class="google-btn" id="googleLoginBtn">
           <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
@@ -594,6 +607,36 @@ function signOut(){
   else onSignedOut();
 }
 
+/* ══════════ App 內建瀏覽器偵測（登入相容） ══════════
+   LINE／FB／IG 等 App 內建瀏覽器的 storage 是分區的，Firebase 跳轉登入
+   會跳出「missing initial state」錯誤。在這類環境先出聲提醒改用
+   Safari／Chrome 開啟；一般瀏覽器完全不顯示，不影響既有體驗。 */
+var INAPP_UA_TOKENS = ['Line/', 'FBAN', 'FBAV', 'FB_IAB', 'Instagram',
+  'MicroMessenger', 'Snapchat', 'TikTok', 'musical_ly', 'KAKAOTALK'];
+function isInAppBrowser(){
+  var ua = navigator.userAgent || '';
+  for (var i = 0; i < INAPP_UA_TOKENS.length; i++)
+    if (ua.indexOf(INAPP_UA_TOKENS[i]) !== -1) return true;
+  return false;
+}
+function showInAppWarn(fromFail){
+  var box = el('inAppWarn'); if (!box) return;
+  if (fromFail) {
+    el('inAppWarnHint').style.display = 'block';
+    if (!isInAppBrowser())
+      el('inAppWarnTitle').textContent = '⚠️ 登入沒有完成嗎？';
+  }
+  box.classList.add('show');
+}
+function copyPageUrl(){
+  var url = location.href;
+  function done(){ toast('網址複製好了，貼到 Safari／Chrome 開啟就能登入。'); }
+  function fallback(){ window.prompt('複製這個網址，貼到 Safari／Chrome 開啟：', url); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(fallback);
+  } else fallback();
+}
+
 function initAuth(){
   if (FB_READY) {
     try {
@@ -605,7 +648,10 @@ function initAuth(){
       });
       el('googleLoginBtn').addEventListener('click', function(){
         AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-          .catch(function(){ toast('登入沒有完成，再試一次看看。'); });
+          .catch(function(){
+            toast('登入沒有完成，再試一次看看。');
+            showInAppWarn(true);
+          });
       });
     } catch (e) {
       FB_READY = false;
@@ -1291,6 +1337,8 @@ function init(){
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendUserText(el('textIn').value); }
   });
   if (!GEMINI_PROXY_URL) { el('sendBtn').disabled = true; el('micBtn').disabled = true; }
+  if (isInAppBrowser()) showInAppWarn(false);
+  el('copyUrlBtn').addEventListener('click', copyPageUrl);
   initSpeech();
   initShadowSpeech();
   renderShadowDone();
@@ -1322,7 +1370,10 @@ window.App = {
   shadowPass: shadowPass,
   shadowNext: shadowNext,
   shadowState: function(){ return SH; },
-  getShadowRecog: function(){ return shadowRecog; }
+  getShadowRecog: function(){ return shadowRecog; },
+  isInAppBrowser: isInAppBrowser,
+  showInAppWarn: showInAppWarn,
+  copyPageUrl: copyPageUrl
 };
 </script>
 </body>
