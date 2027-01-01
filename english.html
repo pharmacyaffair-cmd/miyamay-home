@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>英文口說練習｜真人 AI 老師</title>
+<style>
+  :root{
+    --bg:#fdf8f1; --card:#ffffff; --ink:#33302b; --sub:#8a8175;
+    --accent:#e07856; --accent-dark:#c95f3d; --teal:#2e8b84;
+    --line:#eee2d3; --bubble-ai:#fff4e8; --bubble-me:#dff2ee;
+    --warn-bg:#fff3cd; --warn-ink:#7a5b00; --ok:#2e8b84;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;}
+  .wrap{max-width:560px; margin:0 auto; padding:12px 12px 24px;}
+  header{display:flex; align-items:center; gap:10px; padding:6px 2px 10px;}
+  header .logo{font-size:30px;}
+  header h1{font-size:20px; margin:0;}
+  header p{margin:0; color:var(--sub); font-size:13px;}
+  .userchip{margin-left:auto; display:none; align-items:center; gap:8px;}
+  .userchip img{width:34px; height:34px; border-radius:50%;}
+  .userchip .avatar-fallback{width:34px; height:34px; border-radius:50%; background:var(--teal);
+    color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700;}
+  .userchip .uname{font-size:14px; font-weight:600; max-width:110px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap;}
+  .btn{border:none; border-radius:999px; padding:10px 18px; font-size:15px; font-weight:600;
+    background:var(--accent); color:#fff; cursor:pointer;}
+  .btn:active{background:var(--accent-dark);}
+  .btn.ghost{background:#fff; color:var(--accent-dark); border:1.5px solid var(--accent);}
+  .btn.small{padding:6px 12px; font-size:13px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .banner{border-radius:12px; padding:10px 12px; font-size:14px; margin:0 0 10px; display:none;}
+  .banner.warn{background:var(--warn-bg); color:var(--warn-ink); display:block;}
+  .banner.info{background:#e8f4f2; color:#1d5c57; display:block;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:14px; margin-bottom:12px;}
+  /* 登入畫面 */
+  #loginView .feat{display:flex; gap:10px; margin:10px 0; font-size:15px;}
+  #loginView .feat span:first-child{font-size:22px;}
+  .google-btn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+    background:#fff; border:1.5px solid #dadce0; border-radius:999px; padding:12px;
+    font-size:16px; font-weight:600; color:#3c4043; cursor:pointer;}
+  .local-picker{display:none;}
+  .local-picker .ppl{display:flex; gap:8px; margin-top:8px;}
+  .local-picker button{flex:1; padding:12px 4px; border-radius:12px; border:1.5px solid var(--line);
+    background:#fff; font-size:15px; font-weight:600; cursor:pointer;}
+  /* 程度與進度 */
+  .seg{display:flex; background:#f3e9db; border-radius:999px; padding:4px; gap:4px;}
+  .seg button{flex:1; border:none; background:transparent; border-radius:999px; padding:8px 2px;
+    font-size:14px; font-weight:600; color:var(--sub); cursor:pointer;}
+  .seg button.on{background:#fff; color:var(--accent-dark); box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .progress-wrap{margin-top:12px;}
+  .progress-label{display:flex; justify-content:space-between; font-size:13px; color:var(--sub);}
+  .progress-bar{height:12px; background:#f3e9db; border-radius:999px; overflow:hidden; margin-top:4px;}
+  .progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--teal),#57b8ae);
+    border-radius:999px; transition:width .4s;}
+  /* 分頁 */
+  .tabs{display:flex; gap:8px; margin-bottom:12px;}
+  .tabs button{flex:1; padding:10px; border-radius:12px; border:1.5px solid var(--line);
+    background:#fff; font-size:15px; font-weight:600; cursor:pointer; color:var(--sub);}
+  .tabs button.on{border-color:var(--accent); color:var(--accent-dark); background:#fff7f1;}
+  /* 情境 */
+  .scen-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .scen{border:1.5px solid var(--line); background:#fff; border-radius:14px; padding:12px 10px;
+    text-align:left; cursor:pointer; font-size:15px;}
+  .scen .ic{font-size:24px; display:block; margin-bottom:4px;}
+  .scen small{display:block; color:var(--sub); font-size:12px; margin-top:2px;}
+  .scen.on{border-color:var(--accent); background:#fff7f1;}
+  /* 對話 */
+  #chatBox{display:none;}
+  .chat-log{max-height:52vh; overflow-y:auto; padding:4px 2px; display:flex; flex-direction:column; gap:10px;}
+  .msg{max-width:88%; padding:10px 12px; border-radius:16px; font-size:16px; word-break:break-word;}
+  .msg.ai{background:var(--bubble-ai); align-self:flex-start; border-bottom-left-radius:4px;}
+  .msg.me{background:var(--bubble-me); align-self:flex-end; border-bottom-right-radius:4px;}
+  .msg .tools{margin-top:6px; display:flex; gap:8px;}
+  .msg .tools button{background:none; border:none; color:var(--teal); font-size:13px;
+    cursor:pointer; padding:2px 0; font-weight:600;}
+  .msg .zh{display:none; margin-top:6px; padding-top:6px; border-top:1px dashed #e5cfb8;
+    color:#6b5d4f; font-size:14px;}
+  .msg .zh.open{display:block;}
+  .corr{align-self:flex-end; max-width:88%; background:#fff; border:1px dashed #e0a58e;
+    border-radius:12px; padding:8px 10px; font-size:13.5px; color:#7a4a35;}
+  .corr b{color:var(--accent-dark);}
+  .corr .fix{color:var(--ok); font-weight:700;}
+  .newwords{align-self:flex-start; max-width:95%; display:none; flex-wrap:wrap; gap:6px;}
+  .newwords.show{display:flex;}
+  .nw-chip{background:#eef7f5; border:1px solid #bfe0da; border-radius:999px; padding:5px 6px 5px 12px;
+    font-size:13.5px; display:flex; align-items:center; gap:8px;}
+  .nw-chip button{border:none; background:var(--teal); color:#fff; border-radius:999px;
+    padding:3px 10px; font-size:12.5px; font-weight:700; cursor:pointer;}
+  .nw-chip button.done{background:#b9cfcb;}
+  .sys-note{align-self:center; color:var(--sub); font-size:13px; text-align:center; padding:2px 8px;}
+  .inputbar{display:flex; gap:8px; margin-top:10px; align-items:flex-end;}
+  #micBtn{width:52px; height:52px; border-radius:50%; border:none; background:var(--accent);
+    color:#fff; font-size:24px; cursor:pointer; flex:none;}
+  #micBtn.rec{background:#d33; animation:pulse 1s infinite;}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  #textIn{flex:1; border:1.5px solid var(--line); border-radius:14px; padding:12px;
+    font-size:16px; resize:none; font-family:inherit; min-height:52px;}
+  #sendBtn{height:52px; padding:0 18px;}
+  .hint{font-size:12.5px; color:var(--sub); margin-top:6px;}
+  /* 單字本 */
+  .word-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .wcard{border:1.5px solid var(--line); border-radius:14px; padding:12px; background:#fff;
+    cursor:pointer; min-height:96px;}
+  .wcard .w{font-size:18px; font-weight:700;}
+  .wcard .src{font-size:11px; color:#fff; background:var(--teal); border-radius:999px;
+    padding:1px 8px; display:inline-block; margin-top:4px;}
+  .wcard .src.used{background:#b07cc6;}
+  .wcard .back{display:none; margin-top:6px; font-size:14px; color:#5c5347;}
+  .wcard.flipped .back{display:block;}
+  .wcard.flipped .front-hint{display:none;}
+  .wcard .front-hint{color:var(--sub); font-size:12.5px; margin-top:6px;}
+  .wcard .speak{background:none; border:none; font-size:16px; cursor:pointer; padding:0;}
+  /* 紀錄 */
+  .sess{border-bottom:1px solid var(--line); padding:10px 2px; font-size:14.5px;}
+  .sess:last-child{border-bottom:none;}
+  .sess small{color:var(--sub); display:block;}
+  .empty{color:var(--sub); text-align:center; padding:18px 0; font-size:14.5px;}
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+    background:#33302b; color:#fff; padding:10px 16px; border-radius:999px; font-size:14px;
+    opacity:0; transition:all .3s; z-index:50; max-width:92vw; text-align:center;}
+  #toast.show{transform:translateX(-50%) translateY(0); opacity:1;}
+  .foot-note{font-size:12px; color:var(--sub); text-align:center; margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🗣️</div>
+    <div>
+      <h1>英文口說練習</h1>
+      <p>真人 AI 老師・日常生活對話</p>
+    </div>
+    <div class="userchip" id="userChip">
+      <span id="userAvatar"></span>
+      <span class="uname" id="userName"></span>
+      <button class="btn ghost small" id="logoutBtn">登出</button>
+    </div>
+  </header>
+
+  <div class="banner" id="statusBanner"></div>
+
+  <!-- ═══ 登入畫面 ═══ -->
+  <div id="loginView">
+    <div class="card">
+      <div style="font-size:17px; font-weight:700;">跟 AI 老師開口說英文 👋</div>
+      <div class="feat"><span>🎭</span><div>10 個日常生活情境：點餐、問路、飯店、看醫生、在藥局買藥…選一個，AI 先開口跟你聊。</div></div>
+      <div class="feat"><span>🎙️</span><div>按麥克風直接講英文，AI 會聽、會回話、會唸給你聽。</div></div>
+      <div class="feat"><span>✏️</span><div>講錯的地方 AI 會輕輕糾正；新單字幫你收進單字本，往 7,000 字慢慢累積。</div></div>
+      <div class="feat"><span>👨‍👩‍👧</span><div>每個人用自己的 Google 帳號登入，進度、單字本都是自己的，換手機也看得到。</div></div>
+      <div style="margin-top:14px;">
+        <button class="google-btn" id="googleLoginBtn">
+          <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          用 Google 帳號登入
+        </button>
+        <div class="local-picker" id="localPicker">
+          <div style="font-size:14px; color:var(--sub); margin-top:12px;">登入功能還沒接通，現在是<b>本機試用模式</b>：選你是誰先試用看看（紀錄只存在這台裝置，不會同步）。</div>
+          <div class="ppl">
+            <button data-person="chang">👨 我</button>
+            <button data-person="wife">👩 太太</button>
+            <button data-person="mom">👵 媽媽</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 練習主畫面 ═══ -->
+  <div id="mainView" style="display:none;">
+    <div class="card">
+      <div class="seg" id="levelSeg">
+        <button data-level="A2">初級 A2</button>
+        <button data-level="B1">中級 B1</button>
+        <button data-level="B2">中高級 B2</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>我的單字量</span><span id="progressText">已累積 0 / 7,000 字</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="tabs" id="mainTabs">
+      <button data-tab="practice" class="on">🎙️ 練習</button>
+      <button data-tab="words">📖 單字本</button>
+      <button data-tab="records">📅 紀錄</button>
+    </div>
+
+    <!-- 練習分頁 -->
+    <div id="tab-practice">
+      <div class="card" id="scenCard">
+        <div style="font-weight:700; margin-bottom:8px;">選一個情境開始聊天</div>
+        <div class="scen-grid" id="scenGrid"></div>
+      </div>
+      <div class="card" id="chatBox">
+        <div style="display:flex; align-items:center; margin-bottom:8px;">
+          <div style="font-weight:700;" id="chatTitle">對話中</div>
+          <button class="btn ghost small" id="endChatBtn" style="margin-left:auto;">結束這次練習</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="inputbar">
+          <button id="micBtn" title="按一下開始講">🎙️</button>
+          <textarea id="textIn" rows="1" placeholder="用英文回答，或按麥克風直接講…"></textarea>
+          <button class="btn" id="sendBtn">送出</button>
+        </div>
+        <div class="hint" id="micHint"></div>
+      </div>
+    </div>
+
+    <!-- 單字本分頁 -->
+    <div id="tab-words" style="display:none;">
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:6px;">我的單字本（點卡片翻面看中文）</div>
+        <div class="word-grid" id="wordGrid"></div>
+        <div class="empty" id="wordEmpty">還沒有單字。去練習聊天，AI 教的新單字按「記住了」就會收進來；你在對話裡自己用出的進階單字也會自動收。</div>
+      </div>
+    </div>
+
+    <!-- 紀錄分頁 -->
+    <div id="tab-records" style="display:none;">
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:6px;">最近練習紀錄</div>
+        <div id="sessList"></div>
+        <div class="empty" id="sessEmpty">還沒有練習紀錄，今天就來聊第一場吧。</div>
+      </div>
+    </div>
+
+    <div class="foot-note" id="dataNote"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   英文口說練習｜設定區（部署時只需要改這兩個地方）
+   1. GEMINI_PROXY_URL：Apps Script 代理（gas_gemini_proxy.gs）的 /exec 網址
+   2. FIREBASE_CONFIG：Firebase 專案的網頁設定（Google 登入 + Firestore）
+   兩者留空時：頁面照常開啟，顯示白話狀態，並退回「本機試用模式」
+   （紀錄只存這台裝置），不會假裝已登入或已同步。
+   ══════════════════════════════════════════════════════════════ */
+var GEMINI_PROXY_URL = '';
+var FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  appId: ''
+};
+var WORD_GOAL = 7000;
+
+/* ── 情境清單 ── */
+var SCENARIOS = [
+  { id:'bargain',    icon:'🛍️', name:'買東西殺價',   brief:'在夜市或服飾店買東西，跟老闆講價錢。' },
+  { id:'restaurant', icon:'🍽️', name:'餐廳點餐',     brief:'在餐廳看菜單、點餐、跟服務生應對。' },
+  { id:'directions', icon:'🧭', name:'旅行問路',     brief:'在國外街上問路、問怎麼搭車。' },
+  { id:'hotel',      icon:'🏨', name:'飯店入住',     brief:'到飯店櫃檯辦入住、問早餐和退房時間。' },
+  { id:'airport',    icon:'✈️', name:'機場海關',     brief:'過海關、回答來做什麼、要待幾天。' },
+  { id:'doctor',     icon:'🩺', name:'看醫生',       brief:'跟醫生說哪裡不舒服、有什麼症狀。' },
+  { id:'pharmacy',   icon:'💊', name:'在藥局買藥',   brief:'跟藥師說症狀、買成藥、問怎麼吃。' },
+  { id:'phone',      icon:'📞', name:'電話預約',     brief:'打電話訂餐廳、預約看診時間。' },
+  { id:'smalltalk',  icon:'☕', name:'跟朋友閒聊',   brief:'跟外國朋友聊週末、聊興趣、聊近況。' },
+  { id:'meeting',    icon:'💼', name:'工作開會開場', brief:'開會開場白、自我介紹、寒暄暖場。' }
+];
+var SCEN_BY_ID = {};
+SCENARIOS.forEach(function(s){ SCEN_BY_ID[s.id] = s; });
+
+var LEVELS = { A2:'初級', B1:'中級', B2:'中高級' };
+var LOCAL_PEOPLE = {
+  chang: { name:'我（CHANG）', emoji:'👨' },
+  wife:  { name:'太太',       emoji:'👩' },
+  mom:   { name:'媽媽',       emoji:'👵' }
+};
+
+/* ── 全域狀態 ── */
+var FB_READY = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId &&
+                  typeof firebase !== 'undefined');
+var AUTH = null, DB = null;
+var S = {
+  user: null,          // {uid, name, photo}
+  mode: 'none',        // 'firebase' | 'local'
+  level: 'B1',
+  words: {},           // word -> {word, zh, example, source, addedAt}
+  sessions: [],        // [{id, date, ts, scenario, level, turns, newWords}]
+  scenario: null,
+  messages: [],        // [{role:'user'|'ai', text}]
+  sessionId: null,
+  sessionTurns: 0,
+  sessionNewWords: 0,
+  busy: false,
+  aiFailed: false
+};
+
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate(); }
+function toast(msg){
+  var t = el('toast'); t.textContent = msg; t.className = 'show';
+  clearTimeout(toast._h); toast._h = setTimeout(function(){ t.className = ''; }, 2600);
+}
+
+/* ══════════ 資料層：本機模式（localStorage） ══════════ */
+var LS_KEY = 'engspeak_local_v1';
+function lsAll(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch(e){ return {}; } }
+function lsSaveAll(d){ try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch(e){} }
+function lsPerson(uid){
+  var all = lsAll();
+  if (!all[uid]) all[uid] = { level:'B1', words:{}, sessions:[] };
+  return all;
+}
+function lsWrite(uid, fn){ var all = lsPerson(uid); fn(all[uid]); lsSaveAll(all); }
+
+/* ══════════ 資料層：共用介面（依 S.mode 分流） ══════════ */
+function userDocRef(){ return DB.collection('users').doc(S.user.uid); }
+
+function backendLoadAll(){
+  if (S.mode === 'local') {
+    var d = lsPerson(S.user.uid)[S.user.uid];
+    return Promise.resolve({ level: d.level || 'B1', words: d.words || {}, sessions: d.sessions || [] });
+  }
+  var ref = userDocRef();
+  return Promise.all([
+    ref.get(),
+    ref.collection('words').get(),
+    ref.collection('sessions').get()
+  ]).then(function(res){
+    var profile = res[0].exists ? (res[0].data() || {}) : {};
+    var words = {};
+    res[1].forEach(function(doc){ var w = doc.data(); if (w && w.word) words[w.word] = w; });
+    var sessions = [];
+    res[2].forEach(function(doc){ var s = doc.data(); if (s) { s.id = doc.id; sessions.push(s); } });
+    sessions.sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+    return { level: profile.level || 'B1', words: words, sessions: sessions.slice(0, 30) };
+  });
+}
+
+function backendSaveProfile(){
+  if (S.mode === 'local') {
+    lsWrite(S.user.uid, function(d){ d.level = S.level; });
+    return Promise.resolve();
+  }
+  return userDocRef().set({
+    displayName: S.user.name || '', photoURL: S.user.photo || '', level: S.level,
+    updatedAt: new Date().toISOString()
+  }, { merge: true });
+}
+
+function backendAddWord(w){
+  if (S.mode === 'local') {
+    lsWrite(S.user.uid, function(d){ d.words[w.word] = w; });
+    return Promise.resolve();
+  }
+  var docId = w.word.replace(/\//g, '-');
+  return userDocRef().collection('words').doc(docId).set(w);
+}
+
+function backendCreateSession(sess){
+  if (S.mode === 'local') {
+    var id = 's' + sess.ts;
+    lsWrite(S.user.uid, function(d){ d.sessions.unshift(Object.assign({ id: id }, sess)); });
+    return Promise.resolve(id);
+  }
+  return userDocRef().collection('sessions').add(sess).then(function(ref){ return ref.id; });
+}
+
+function backendUpdateSession(id, fields){
+  if (!id) return Promise.resolve();
+  if (S.mode === 'local') {
+    lsWrite(S.user.uid, function(d){
+      for (var i = 0; i < d.sessions.length; i++)
+        if (d.sessions[i].id === id) { Object.assign(d.sessions[i], fields); break; }
+    });
+    return Promise.resolve();
+  }
+  return userDocRef().collection('sessions').doc(id).update(fields).catch(function(){});
+}
+
+/* ══════════ 狀態橫幅（誠實顯示接通狀況） ══════════ */
+function refreshBanner(){
+  var parts = [];
+  if (!FB_READY) parts.push('登入功能還沒接通：現在是<b>本機試用模式</b>，紀錄只存在這台裝置、不會同步，也還不是真正的 Google 登入。');
+  if (!GEMINI_PROXY_URL) parts.push('AI 大腦還沒接通：可以先看畫面和選情境，但還不能真的對話。');
+  else if (S.aiFailed) parts.push('AI 大腦剛剛連不上線，先休息一下，等一下再按「結束這次練習」重新開始。');
+  var b = el('statusBanner');
+  if (!parts.length) { b.className = 'banner'; b.innerHTML = ''; return; }
+  b.className = 'banner warn'; b.innerHTML = parts.join('<br>');
+}
+
+/* ══════════ 登入 / 登出 ══════════ */
+function onSignedIn(user, mode){
+  S.user = user; S.mode = mode;
+  el('loginView').style.display = 'none';
+  el('mainView').style.display = 'block';
+  var chip = el('userChip'); chip.style.display = 'flex';
+  el('userName').textContent = user.name || '';
+  el('userAvatar').innerHTML = user.photo
+    ? '<img src="' + esc(user.photo) + '" alt="">'
+    : '<span class="avatar-fallback">' + esc((user.name || '我').charAt(0)) + '</span>';
+  el('dataNote').textContent = (mode === 'firebase')
+    ? '你的進度、單字本和紀錄都存在你的 Google 帳號裡，換裝置登入同一個帳號就看得到。'
+    : '本機試用模式：紀錄只存在這台裝置，換裝置看不到；接通 Google 登入後就會同步。';
+  backendLoadAll().then(function(d){
+    S.level = LEVELS[d.level] ? d.level : 'B1';
+    S.words = d.words || {};
+    S.sessions = d.sessions || [];
+    renderLevel(); renderProgress(); renderSessions(); renderWords();
+    backendSaveProfile();
+  }).catch(function(){
+    toast('讀取你的資料時出了一點問題，先用空白進度開始。');
+    renderLevel(); renderProgress(); renderSessions(); renderWords();
+  });
+  refreshBanner();
+}
+
+function onSignedOut(){
+  S.user = null; S.mode = 'none'; S.words = {}; S.sessions = [];
+  S.scenario = null; S.messages = []; S.sessionId = null;
+  el('mainView').style.display = 'none';
+  el('userChip').style.display = 'none';
+  el('loginView').style.display = 'block';
+  refreshBanner();
+}
+
+function signInLocal(person){
+  var p = LOCAL_PEOPLE[person]; if (!p) return;
+  onSignedIn({ uid: 'local-' + person, name: p.name, photo: '' }, 'local');
+}
+function signOut(){
+  if (S.mode === 'firebase' && AUTH) { AUTH.signOut(); }
+  else onSignedOut();
+}
+
+function initAuth(){
+  if (FB_READY) {
+    try {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      AUTH = firebase.auth(); DB = firebase.firestore();
+      AUTH.onAuthStateChanged(function(u){
+        if (u) onSignedIn({ uid: u.uid, name: u.displayName || '我', photo: u.photoURL || '' }, 'firebase');
+        else onSignedOut();
+      });
+      el('googleLoginBtn').addEventListener('click', function(){
+        AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+          .catch(function(){ toast('登入沒有完成，再試一次看看。'); });
+      });
+    } catch (e) {
+      FB_READY = false;
+      initLocalFallback();
+    }
+  } else {
+    initLocalFallback();
+  }
+  refreshBanner();
+}
+
+function initLocalFallback(){
+  el('googleLoginBtn').style.display = 'none';
+  el('localPicker').style.display = 'block';
+  var btns = el('localPicker').querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function(){ signInLocal(this.getAttribute('data-person')); });
+  }
+}
+
+/* ══════════ 程度 / 進度 ══════════ */
+function setLevel(level){
+  if (!LEVELS[level]) return;
+  S.level = level; renderLevel(); backendSaveProfile();
+}
+function renderLevel(){
+  var btns = el('levelSeg').querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++)
+    btns[i].className = (btns[i].getAttribute('data-level') === S.level) ? 'on' : '';
+}
+function wordCount(){ return Object.keys(S.words).length; }
+function renderProgress(){
+  var n = wordCount();
+  el('progressText').textContent = '已累積 ' + n.toLocaleString() + ' / ' + WORD_GOAL.toLocaleString() + ' 字';
+  el('progressFill').style.width = Math.min(100, n / WORD_GOAL * 100) + '%';
+}
+
+/* ══════════ 情境與對話 ══════════ */
+function renderScenarioGrid(){
+  var g = el('scenGrid'); g.innerHTML = '';
+  SCENARIOS.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'scen' + (S.scenario && S.scenario.id === s.id ? ' on' : '');
+    b.innerHTML = '<span class="ic">' + s.icon + '</span>' + esc(s.name) + '<small>' + esc(s.brief) + '</small>';
+    b.addEventListener('click', function(){ startScenario(s.id); });
+    g.appendChild(b);
+  });
+}
+
+function sysNote(text){
+  var d = document.createElement('div');
+  d.className = 'sys-note'; d.textContent = text;
+  el('chatLog').appendChild(d); scrollChat();
+}
+function scrollChat(){ var l = el('chatLog'); l.scrollTop = l.scrollHeight; }
+
+function appendUserBubble(text){
+  var d = document.createElement('div');
+  d.className = 'msg me'; d.textContent = text;
+  el('chatLog').appendChild(d); scrollChat();
+  return d;
+}
+function appendCorrections(list){
+  if (!list || !list.length) return;
+  var d = document.createElement('div');
+  d.className = 'corr';
+  var html = '<b>小提醒，下次可以這樣說：</b>';
+  list.forEach(function(c){
+    html += '<div>「' + esc(c.wrong) + '」→ <span class="fix">「' + esc(c.right) + '」</span>' +
+            (c.note ? '<br>' + esc(c.note) : '') + '</div>';
+  });
+  d.innerHTML = html;
+  el('chatLog').appendChild(d); scrollChat();
+}
+function appendAiBubble(reply, replyZh){
+  var d = document.createElement('div');
+  d.className = 'msg ai';
+  var txt = document.createElement('div'); txt.textContent = reply; d.appendChild(txt);
+  var tools = document.createElement('div'); tools.className = 'tools';
+  var sp = document.createElement('button'); sp.textContent = '🔊 再聽一次';
+  sp.addEventListener('click', function(){ speak(reply); });
+  tools.appendChild(sp);
+  if (replyZh) {
+    var zb = document.createElement('button'); zb.textContent = '看中文翻譯';
+    var zh = document.createElement('div'); zh.className = 'zh'; zh.textContent = replyZh;
+    zb.addEventListener('click', function(){
+      zh.className = (zh.className.indexOf('open') >= 0) ? 'zh' : 'zh open';
+    });
+    tools.appendChild(zb);
+    d.appendChild(tools); d.appendChild(zh);
+  } else {
+    d.appendChild(tools);
+  }
+  el('chatLog').appendChild(d); scrollChat();
+}
+function appendNewWordChips(list){
+  if (!list || !list.length) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'newwords show';
+  list.forEach(function(w){
+    var chip = document.createElement('span');
+    chip.className = 'nw-chip';
+    var label = document.createElement('span');
+    label.textContent = '✨ ' + w.word + '（' + (w.zh || '') + '）';
+    var btn = document.createElement('button');
+    if (S.words[w.word]) { btn.textContent = '已記 ✓'; btn.className = 'done'; btn.disabled = true; }
+    else {
+      btn.textContent = '記住了';
+      btn.addEventListener('click', function(){
+        learnWord(w, btn);
+      });
+    }
+    chip.appendChild(label); chip.appendChild(btn);
+    wrap.appendChild(chip);
+  });
+  el('chatLog').appendChild(wrap); scrollChat();
+}
+
+function learnWord(w, btn){
+  if (S.words[w.word]) return Promise.resolve();
+  var obj = { word: w.word, zh: w.zh || '', example: w.example || '', source: 'ai', addedAt: Date.now() };
+  S.words[w.word] = obj;
+  renderProgress(); renderWords();
+  if (btn) { btn.textContent = '已記 ✓'; btn.className = 'done'; btn.disabled = true; }
+  bumpSessionNewWords(1);
+  return backendAddWord(obj);
+}
+function autoLearnUsedWords(list){
+  if (!list || !list.length) return;
+  var added = [];
+  list.forEach(function(w){
+    if (w && w.word && !S.words[w.word]) {
+      var obj = { word: w.word, zh: w.zh || '', example: w.example || '', source: 'used', addedAt: Date.now() };
+      S.words[w.word] = obj; added.push(w.word);
+      backendAddWord(obj);
+    }
+  });
+  if (added.length) {
+    renderProgress(); renderWords();
+    bumpSessionNewWords(added.length);
+    toast('你剛剛自己用出了進階單字：' + added.join('、') + '，已收進單字本 🎉');
+  }
+}
+function bumpSessionNewWords(n){
+  S.sessionNewWords += n;
+  var s = findCurrentSession();
+  if (s) s.newWords = S.sessionNewWords;
+  backendUpdateSession(S.sessionId, { newWords: S.sessionNewWords });
+  renderSessions();
+}
+function findCurrentSession(){
+  for (var i = 0; i < S.sessions.length; i++) if (S.sessions[i].id === S.sessionId) return S.sessions[i];
+  return null;
+}
+
+function startScenario(id){
+  var sc = SCEN_BY_ID[id]; if (!sc || !S.user) return;
+  S.scenario = sc; S.messages = []; S.sessionTurns = 0; S.sessionNewWords = 0; S.sessionId = null;
+  renderScenarioGrid();
+  el('chatBox').style.display = 'block';
+  el('chatTitle').textContent = sc.icon + ' ' + sc.name + '（' + LEVELS[S.level] + ' ' + S.level + '）';
+  el('chatLog').innerHTML = '';
+  sysNote('情境開始：' + sc.brief + 'AI 先開口，你用英文回答就好，講錯沒關係。');
+  var sess = { date: todayStr(), ts: Date.now(), scenario: sc.name, level: S.level, turns: 0, newWords: 0 };
+  backendCreateSession(sess).then(function(newId){
+    S.sessionId = newId;
+    S.sessions.unshift(Object.assign({ id: newId }, sess));
+    renderSessions();
+  });
+  S.messages.push({ role: 'user', text: '(Please start the roleplay now. Greet me and say your first line as your character in this scenario.)' });
+  callAI(true);
+}
+
+function endChat(){
+  S.scenario = null; S.messages = []; S.sessionId = null;
+  el('chatBox').style.display = 'none';
+  renderScenarioGrid();
+}
+
+function setBusy(b){
+  S.busy = b;
+  el('sendBtn').disabled = b || !GEMINI_PROXY_URL || S.aiFailed;
+  el('micBtn').disabled = b || !GEMINI_PROXY_URL || S.aiFailed;
+}
+
+function callAI(isKickoff){
+  if (!GEMINI_PROXY_URL) {
+    sysNote('AI 大腦還沒接通，現在還沒辦法真的對話。等接通後，這裡就會開始聊天。');
+    setBusy(false);
+    el('sendBtn').disabled = true; el('micBtn').disabled = true;
+    return;
+  }
+  setBusy(true);
+  var payload = {
+    messages: S.messages.slice(-20),
+    level: S.level,
+    scenario: S.scenario ? S.scenario.name : '日常閒聊'
+  };
+  fetch(GEMINI_PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); }).then(function(data){
+    setBusy(false);
+    if (!data || !data.ok || !data.reply) throw new Error('bad response');
+    S.messages.push({ role: 'ai', text: data.reply });
+    if (!isKickoff) {
+      appendCorrections(data.corrections || []);
+      S.sessionTurns++;
+      var s = findCurrentSession(); if (s) s.turns = S.sessionTurns;
+      backendUpdateSession(S.sessionId, { turns: S.sessionTurns });
+      renderSessions();
+    }
+    appendAiBubble(data.reply, data.replyZh || '');
+    speak(data.reply);
+    if (!isKickoff) {
+      appendNewWordChips(data.newWords || []);
+      autoLearnUsedWords(data.usedWords || []);
+    }
+  }).catch(function(){
+    setBusy(false);
+    S.aiFailed = true; refreshBanner();
+    el('sendBtn').disabled = true; el('micBtn').disabled = true;
+    sysNote('AI 大腦連不上線，這一回合沒有回話（不是你的問題）。等接通後按「結束這次練習」再重新開始。');
+  });
+}
+
+function sendUserText(text){
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!text || S.busy || !S.scenario) return;
+  el('textIn').value = '';
+  S.messages.push({ role: 'user', text: text });
+  appendUserBubble(text);
+  callAI(false);
+}
+
+/* ══════════ 語音：聽（SpeechRecognition）與說（speechSynthesis） ══════════ */
+function speak(text){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = (S.level === 'A2') ? 0.82 : 0.95;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++)
+      if (/^en[-_]US/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+var recog = null;
+function initSpeech(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    el('micHint').textContent = '這台裝置的瀏覽器不能用麥克風收音，建議用 Chrome 開這頁；也可以直接在框框打字回答，一樣可以練。';
+    return;
+  }
+  el('micHint').textContent = '按麥克風直接講英文；也可以打字。AI 回話會自動唸出來。';
+  recog = new SR();
+  recog.lang = 'en-US'; recog.interimResults = false; recog.maxAlternatives = 1;
+  recog.onresult = function(ev){
+    var text = ev.results[0][0].transcript || '';
+    el('micBtn').className = '';
+    if (text) sendUserText(text);
+  };
+  recog.onend = function(){ el('micBtn').className = ''; };
+  recog.onerror = function(){
+    el('micBtn').className = '';
+    toast('麥克風沒有聽清楚，再按一次慢慢講，或改用打字。');
+  };
+  el('micBtn').addEventListener('click', function(){
+    if (S.busy) return;
+    try { recog.start(); el('micBtn').className = 'rec'; }
+    catch (e) { toast('麥克風啟動失敗，改用打字也可以。'); }
+  });
+}
+
+/* ══════════ 單字本 / 紀錄渲染 ══════════ */
+function renderWords(){
+  var g = el('wordGrid'); g.innerHTML = '';
+  var list = Object.keys(S.words).map(function(k){ return S.words[k]; });
+  list.sort(function(a,b){ return (b.addedAt||0) - (a.addedAt||0); });
+  el('wordEmpty').style.display = list.length ? 'none' : 'block';
+  list.forEach(function(w){
+    var card = document.createElement('div');
+    card.className = 'wcard';
+    var front = document.createElement('div');
+    front.innerHTML = '<span class="w">' + esc(w.word) + '</span> ' +
+      '<button class="speak" title="唸出來">🔊</button><br>' +
+      '<span class="src' + (w.source === 'used' ? ' used' : '') + '">' +
+      (w.source === 'used' ? '自己用出的' : 'AI 教的') + '</span>' +
+      '<div class="front-hint">點卡片看中文意思</div>';
+    var back = document.createElement('div');
+    back.className = 'back';
+    back.innerHTML = '<b>' + esc(w.zh || '（這個字是你自己用出來的）') + '</b>' +
+      (w.example ? '<br>📝 ' + esc(w.example) : '');
+    card.appendChild(front); card.appendChild(back);
+    card.addEventListener('click', function(){ card.className = (card.className.indexOf('flipped') >= 0) ? 'wcard' : 'wcard flipped'; });
+    front.querySelector('.speak').addEventListener('click', function(ev){ ev.stopPropagation(); speak(w.word); });
+    g.appendChild(card);
+  });
+}
+function renderSessions(){
+  var box = el('sessList'); box.innerHTML = '';
+  el('sessEmpty').style.display = S.sessions.length ? 'none' : 'block';
+  S.sessions.slice(0, 30).forEach(function(s){
+    var d = document.createElement('div');
+    d.className = 'sess';
+    d.innerHTML = esc(s.date || '') + '｜' + esc(s.scenario || '') +
+      '<small>程度 ' + esc(s.level || '') + '・聊了 ' + (s.turns || 0) + ' 回合・新學 ' + (s.newWords || 0) + ' 個單字</small>';
+    box.appendChild(d);
+  });
+}
+
+/* ══════════ 分頁與初始化 ══════════ */
+function switchTab(name){
+  var btns = el('mainTabs').querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++)
+    btns[i].className = (btns[i].getAttribute('data-tab') === name) ? 'on' : '';
+  el('tab-practice').style.display = (name === 'practice') ? 'block' : 'none';
+  el('tab-words').style.display = (name === 'words') ? 'block' : 'none';
+  el('tab-records').style.display = (name === 'records') ? 'block' : 'none';
+  if (name === 'words') renderWords();
+  if (name === 'records') renderSessions();
+}
+
+function init(){
+  renderScenarioGrid();
+  var segBtns = el('levelSeg').querySelectorAll('button');
+  for (var i = 0; i < segBtns.length; i++)
+    segBtns[i].addEventListener('click', function(){ setLevel(this.getAttribute('data-level')); });
+  var tabBtns = el('mainTabs').querySelectorAll('button');
+  for (var j = 0; j < tabBtns.length; j++)
+    tabBtns[j].addEventListener('click', function(){ switchTab(this.getAttribute('data-tab')); });
+  el('logoutBtn').addEventListener('click', signOut);
+  el('endChatBtn').addEventListener('click', endChat);
+  el('sendBtn').addEventListener('click', function(){ sendUserText(el('textIn').value); });
+  el('textIn').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendUserText(el('textIn').value); }
+  });
+  if (!GEMINI_PROXY_URL) { el('sendBtn').disabled = true; el('micBtn').disabled = true; }
+  initSpeech();
+  initAuth();
+}
+init();
+
+/* 供本機驗證 harness 使用 */
+window.App = {
+  state: S,
+  startScenario: startScenario,
+  sendUserText: sendUserText,
+  learnWord: learnWord,
+  setLevel: setLevel,
+  signInLocal: signInLocal,
+  signOut: signOut,
+  switchTab: switchTab,
+  scenarios: SCENARIOS
+};
+</script>
+</body>
+</html>
