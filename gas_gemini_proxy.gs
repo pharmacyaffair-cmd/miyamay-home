@@ -144,7 +144,7 @@ function callGemini_(key, messages, level, scenario) {
     contents: contents,
     generationConfig: {
       temperature: 0.8,
-      maxOutputTokens: 600,
+      maxOutputTokens: 1500,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -207,9 +207,9 @@ function callGemini_(key, messages, level, scenario) {
     data = {};
     try { data = JSON.parse(res.getContentText() || '{}'); } catch (e) { data = {}; }
     if (code === 200) break;
-    /* 404=模型已停用、400=該模型不吃這個請求格式：都換下一個模型再試；
-       其他錯誤（金鑰、額度）換模型也沒用，直接往下回報。 */
-    if (code !== 404 && code !== 400) break;
+    /* 404=模型已停用、400=該模型不吃這個請求格式、503/429=該模型忙碌或限流：
+       都換下一個模型再試；其他錯誤（金鑰）換模型也沒用，直接往下回報。 */
+    if (code !== 404 && code !== 400 && code !== 503 && code !== 429) break;
   }
   if (code !== 200) {
     var msg = (data.error && data.error.message) ? data.error.message : ('Gemini API HTTP ' + code);
