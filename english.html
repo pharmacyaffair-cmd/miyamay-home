@@ -705,7 +705,7 @@ function callAI(isKickoff){
     body: JSON.stringify(payload)
   }).then(function(r){ return r.json(); }).then(function(data){
     setBusy(false);
-    if (!data || !data.ok || !data.reply) throw new Error('bad response');
+    if (!data || !data.ok || !data.reply) throw new Error((data && data.error) ? ('proxy: ' + data.error) : 'bad response');
     S.messages.push({ role: 'ai', text: data.reply });
     if (!isKickoff) {
       appendCorrections(data.corrections || []);
@@ -723,12 +723,12 @@ function callAI(isKickoff){
       appendNewWordChips(data.newWords || []);
       autoLearnUsedWords(data.usedWords || []);
     }
-  }).catch(function(){
+  }).catch(function(err){
     setBusy(false);
     stopTalk();
     S.aiFailed = true; refreshBanner();
     el('sendBtn').disabled = true; el('micBtn').disabled = true;
-    sysNote('AI 大腦連不上線，這一回合沒有回話（不是你的問題）。等接通後按「結束這次練習」再重新開始。');
+    sysNote('AI 大腦連不上線，這一回合沒有回話（不是你的問題）。等接通後按「結束這次練習」再重新開始。' + ((err && err.message) ? '（錯誤訊息：' + err.message + '）' : ''));
   });
 }
 
