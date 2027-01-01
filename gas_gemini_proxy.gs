@@ -43,8 +43,9 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-/* 使用的 Gemini 模型（免費層可用；想換模型改這裡就好） */
-var GEMINI_MODEL = 'gemini-2.0-flash';
+/* 使用的 Gemini 模型（免費層可用）。模型會被 Google 停用換代，
+   所以列成候選清單：第一個不行（404 停用／400 不支援）就自動試下一個。 */
+var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
 /* 對話歷史最多帶幾回合給 AI（控制免費額度與速度） */
 var MAX_TURNS = 20;
@@ -192,17 +193,24 @@ function callGemini_(key, messages, level, scenario) {
     }
   };
 
-  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-            GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key);
-  var res = UrlFetchApp.fetch(url, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-  var code = res.getResponseCode();
-  var data = {};
-  try { data = JSON.parse(res.getContentText() || '{}'); } catch (e) { data = {}; }
+  var res = null, code = 0, data = {};
+  for (var mi = 0; mi < GEMINI_MODELS.length; mi++) {
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+              GEMINI_MODELS[mi] + ':generateContent?key=' + encodeURIComponent(key);
+    res = UrlFetchApp.fetch(url, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    code = res.getResponseCode();
+    data = {};
+    try { data = JSON.parse(res.getContentText() || '{}'); } catch (e) { data = {}; }
+    if (code === 200) break;
+    /* 404=模型已停用、400=該模型不吃這個請求格式：都換下一個模型再試；
+       其他錯誤（金鑰、額度）換模型也沒用，直接往下回報。 */
+    if (code !== 404 && code !== 400) break;
+  }
   if (code !== 200) {
     var msg = (data.error && data.error.message) ? data.error.message : ('Gemini API HTTP ' + code);
     throw new Error(msg);
