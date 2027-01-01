@@ -158,6 +158,14 @@
     opacity:0; transition:all .3s; z-index:50; max-width:92vw; text-align:center;}
   #toast.show{transform:translateX(-50%) translateY(0); opacity:1;}
   .foot-note{font-size:12px; color:var(--sub); text-align:center; margin-top:14px;}
+  /* 跟讀練習 */
+  .shadow-target{font-size:24px; font-weight:700; line-height:1.8; margin:10px 0 4px;}
+  .shadow-target .w-ok{color:var(--ok);}
+  .shadow-target .w-bad{color:#c0392b; background:#fdecea; border-radius:6px; padding:0 3px;}
+  .shadow-zh{color:var(--sub); font-size:14.5px; margin-bottom:6px;}
+  .shadow-btns{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .shadow-score{font-size:17px; font-weight:700; margin:8px 0 2px;}
+  .shadow-extra{font-size:13.5px; color:#c0392b; margin-top:4px;}
 </style>
 </head>
 <body>
@@ -224,6 +232,14 @@
 
     <!-- 練習分頁 -->
     <div id="tab-practice">
+      <div class="card" id="shadowEntryCard">
+        <div style="font-weight:700; margin-bottom:4px;">🗣️ 跟讀練習</div>
+        <div style="font-size:14.5px; color:var(--sub);">聽老師唸一句，你跟著唸，電腦幫你逐字比對：哪些字唸對、哪些字要再練，一看就知道。</div>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="shadowStartBtn">開始跟讀</button>
+          <span style="font-size:14px; color:var(--sub);" id="shadowDoneText">已跟讀完成 0 句</span>
+        </div>
+      </div>
       <div class="card" id="scenCard">
         <div style="font-weight:700; margin-bottom:8px;">選一個情境開始聊天</div>
         <div class="scen-grid" id="scenGrid"></div>
@@ -250,6 +266,31 @@
           <button class="btn" id="sendBtn">送出</button>
         </div>
         <div class="hint" id="micHint"></div>
+      </div>
+      <div class="card" id="shadowView" style="display:none;">
+        <div style="display:flex; align-items:center; margin-bottom:4px;">
+          <div style="font-weight:700;">🗣️ 跟讀練習</div>
+          <button class="btn ghost small" id="shadowBackBtn" style="margin-left:auto;">← 回主畫面</button>
+        </div>
+        <div class="hint" id="shadowSrcLabel"></div>
+        <div class="shadow-target" id="shadowTarget"></div>
+        <div class="shadow-zh" id="shadowZh"></div>
+        <div class="shadow-btns">
+          <button class="btn" id="shadowListenBtn">🔊 聽老師唸</button>
+          <button class="btn ghost" id="shadowSlowBtn">🐢 慢速唸</button>
+          <button class="btn" id="shadowMicBtn">🎙️ 換我唸</button>
+        </div>
+        <div class="hint" id="shadowMicHint"></div>
+        <div id="shadowResult" style="display:none;">
+          <div class="shadow-score" id="shadowScore"></div>
+          <div id="shadowFeedback" style="font-size:14.5px;"></div>
+          <div class="shadow-extra" id="shadowExtra"></div>
+          <div class="shadow-btns">
+            <button class="btn" id="shadowPassBtn" style="display:none;">✅ 這句過了・下一句</button>
+            <button class="btn ghost" id="shadowSkipBtn">先跳過・下一句</button>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:12px;">這是比對聽寫結果，不是專業發音打分；目標是唸到電腦聽得懂。</div>
       </div>
     </div>
 
@@ -315,6 +356,52 @@ var SCEN_BY_ID = {};
 SCENARIOS.forEach(function(s){ SCEN_BY_ID[s.id] = s; });
 
 var LEVELS = { A2:'初級', B1:'中級', B2:'中高級' };
+
+/* ── 跟讀句庫（照程度分級的日常生活短句） ── */
+var SHADOW_BANK = {
+  A2: [
+    { en:'I would like a cup of coffee, please.', zh:'我想要一杯咖啡，謝謝。' },
+    { en:'How much is this?', zh:'這個多少錢？' },
+    { en:'Where is the train station?', zh:'火車站在哪裡？' },
+    { en:'I need to see a doctor.', zh:'我需要看醫生。' },
+    { en:'Can I have the menu, please?', zh:'可以給我菜單嗎？' },
+    { en:'I am looking for my hotel.', zh:'我在找我的飯店。' },
+    { en:'What time does it open?', zh:'它幾點開門？' },
+    { en:'I would like to pay by card.', zh:'我想刷卡付錢。' },
+    { en:'My head hurts a lot today.', zh:'我今天頭很痛。' },
+    { en:'Can you say that again, please?', zh:'可以請你再說一次嗎？' },
+    { en:'I want a table for two.', zh:'我想要一張兩人桌。' },
+    { en:'Is there a pharmacy near here?', zh:'這附近有藥局嗎？' }
+  ],
+  B1: [
+    { en:'Could you tell me how to get to the airport?', zh:'可以告訴我怎麼去機場嗎？' },
+    { en:'I would like to change my reservation, please.', zh:'我想更改我的預約。' },
+    { en:'Do you have this in a smaller size?', zh:'這個有小一點的尺寸嗎？' },
+    { en:'I have been feeling tired since yesterday.', zh:'我從昨天開始就覺得很累。' },
+    { en:'How long does it take to get there?', zh:'到那裡要花多久時間？' },
+    { en:'Can I try this on before I buy it?', zh:'買之前我可以試穿嗎？' },
+    { en:'I think I left my bag on the bus.', zh:'我好像把包包忘在公車上了。' },
+    { en:'Should I take this medicine before or after meals?', zh:'這藥要飯前還是飯後吃？' },
+    { en:'We are looking for a quiet place to have dinner.', zh:'我們在找一個安靜的地方吃晚餐。' },
+    { en:'It looks like it is going to rain this afternoon.', zh:'今天下午看起來會下雨。' },
+    { en:'I usually take the train to work every morning.', zh:'我平常每天早上搭火車上班。' },
+    { en:'Could I speak to the manager, please?', zh:'可以請經理來一下嗎？' }
+  ],
+  B2: [
+    { en:'I was wondering if you could give me a discount.', zh:'我想請問一下，能不能給我一點折扣？' },
+    { en:'The meeting has been moved to Friday afternoon.', zh:'會議改到星期五下午了。' },
+    { en:'I have been meaning to call you for a while.', zh:'我一直想打電話給你。' },
+    { en:'It turned out to be much cheaper than we expected.', zh:'結果比我們預期的便宜很多。' },
+    { en:'Would you mind if I opened the window a little?', zh:'你介意我把窗戶開一點嗎？' },
+    { en:'She has a good head for numbers and details.', zh:'她對數字和細節很在行。' },
+    { en:'We ended up staying an extra night in the city.', zh:'我們最後在那個城市多住了一晚。' },
+    { en:'I am trying to cut down on sugar these days.', zh:'我最近在試著少吃一點糖。' },
+    { en:'The flight was delayed because of the bad weather.', zh:'班機因為天氣不好延誤了。' },
+    { en:'He is the kind of person you can always rely on.', zh:'他是那種你永遠可以依靠的人。' },
+    { en:'I will get back to you as soon as I hear anything.', zh:'我一有消息就會回覆你。' },
+    { en:'It is not worth spending so much time on it.', zh:'不值得花這麼多時間在這上面。' }
+  ]
+};
 var LOCAL_PEOPLE = {
   chang: { name:'我（CHANG）', emoji:'👨' },
   wife:  { name:'太太',       emoji:'👩' },
@@ -343,7 +430,20 @@ var S = {
   speaking: false,     // 老師目前是否正在朗讀
   needTap: false,      // 連續模式自動開麥被瀏覽器擋住，等使用者點一下麥克風
   emptyRestarts: 0,    // 連續模式連續沒聽到聲音的次數（防無限重開）
-  gotResult: false     // 這一輪收音有沒有收到使用者的話
+  gotResult: false,    // 這一輪收音有沒有收到使用者的話
+  shadowDone: 0        // 跟讀完成句數（存 profile）
+};
+
+/* 跟讀練習的執行期狀態 */
+var SH = {
+  active: false,
+  source: 'bank',      // 'bank' 句庫 | 'chat' 來自對話
+  sentence: null,      // {en, zh}
+  lastScore: null,
+  bankIdx: {},         // 每個程度輪換到第幾句
+  sessionId: null,     // 這次進跟讀畫面建立的紀錄（第一句完成時才建）
+  sessionCount: 0,
+  listening: false
 };
 
 function el(id){ return document.getElementById(id); }
@@ -360,7 +460,7 @@ function lsAll(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
 function lsSaveAll(d){ try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch(e){} }
 function lsPerson(uid){
   var all = lsAll();
-  if (!all[uid]) all[uid] = { level:'B1', words:{}, sessions:[] };
+  if (!all[uid]) all[uid] = { level:'B1', words:{}, sessions:[], shadowDone:0 };
   return all;
 }
 function lsWrite(uid, fn){ var all = lsPerson(uid); fn(all[uid]); lsSaveAll(all); }
@@ -371,7 +471,7 @@ function userDocRef(){ return DB.collection('users').doc(S.user.uid); }
 function backendLoadAll(){
   if (S.mode === 'local') {
     var d = lsPerson(S.user.uid)[S.user.uid];
-    return Promise.resolve({ level: d.level || 'B1', words: d.words || {}, sessions: d.sessions || [] });
+    return Promise.resolve({ level: d.level || 'B1', words: d.words || {}, sessions: d.sessions || [], shadowDone: d.shadowDone || 0 });
   }
   var ref = userDocRef();
   return Promise.all([
@@ -385,17 +485,18 @@ function backendLoadAll(){
     var sessions = [];
     res[2].forEach(function(doc){ var s = doc.data(); if (s) { s.id = doc.id; sessions.push(s); } });
     sessions.sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
-    return { level: profile.level || 'B1', words: words, sessions: sessions.slice(0, 30) };
+    return { level: profile.level || 'B1', words: words, sessions: sessions.slice(0, 30), shadowDone: profile.shadowDone || 0 };
   });
 }
 
 function backendSaveProfile(){
   if (S.mode === 'local') {
-    lsWrite(S.user.uid, function(d){ d.level = S.level; });
+    lsWrite(S.user.uid, function(d){ d.level = S.level; d.shadowDone = S.shadowDone || 0; });
     return Promise.resolve();
   }
   return userDocRef().set({
     displayName: S.user.name || '', photoURL: S.user.photo || '', level: S.level,
+    shadowDone: S.shadowDone || 0,
     updatedAt: new Date().toISOString()
   }, { merge: true });
 }
@@ -458,18 +559,25 @@ function onSignedIn(user, mode){
     S.level = LEVELS[d.level] ? d.level : 'B1';
     S.words = d.words || {};
     S.sessions = d.sessions || [];
-    renderLevel(); renderProgress(); renderSessions(); renderWords();
+    S.shadowDone = d.shadowDone || 0;
+    renderLevel(); renderProgress(); renderSessions(); renderWords(); renderShadowDone();
     backendSaveProfile();
   }).catch(function(){
     toast('讀取你的資料時出了一點問題，先用空白進度開始。');
-    renderLevel(); renderProgress(); renderSessions(); renderWords();
+    renderLevel(); renderProgress(); renderSessions(); renderWords(); renderShadowDone();
   });
   refreshBanner();
 }
 
 function onSignedOut(){
   stopTalk();
+  stopShadowListening();
+  SH.active = false; SH.sessionId = null; SH.sessionCount = 0; SH.sentence = null;
+  el('shadowView').style.display = 'none';
+  el('shadowEntryCard').style.display = 'block';
+  el('scenCard').style.display = 'block';
   S.user = null; S.mode = 'none'; S.words = {}; S.sessions = [];
+  S.shadowDone = 0;
   S.scenario = null; S.messages = []; S.sessionId = null;
   el('mainView').style.display = 'none';
   el('userChip').style.display = 'none';
@@ -580,6 +688,9 @@ function appendAiBubble(reply, replyZh){
   var sp = document.createElement('button'); sp.textContent = '🔊 再聽一次';
   sp.addEventListener('click', function(){ speak(reply); });
   tools.appendChild(sp);
+  var shb = document.createElement('button'); shb.textContent = '🗣️ 跟讀這句';
+  shb.addEventListener('click', function(){ enterShadow({ en: reply, zh: replyZh || '' }, 'chat'); });
+  tools.appendChild(shb);
   if (replyZh) {
     var zb = document.createElement('button'); zb.textContent = '看中文翻譯';
     var zh = document.createElement('div'); zh.className = 'zh'; zh.textContent = replyZh;
@@ -749,7 +860,7 @@ function setTeacher(state, text){
   if (text) el('teacherStatus').textContent = text;
 }
 
-function speak(text, onDone){
+function speak(text, onDone, rateOverride){
   var done = false;
   function finish(){
     if (done) return; done = true; S.speaking = false;
@@ -761,7 +872,7 @@ function speak(text, onDone){
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
-    u.rate = (S.level === 'A2') ? 0.82 : 0.95;
+    u.rate = rateOverride || ((S.level === 'A2') ? 0.82 : 0.95);
     var voices = window.speechSynthesis.getVoices() || [];
     for (var i = 0; i < voices.length; i++)
       if (/^en[-_]US/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
@@ -887,6 +998,226 @@ function initSpeech(){
   el('talkBtn').addEventListener('click', toggleTalk);
 }
 
+/* ══════════ 跟讀練習 ══════════ */
+function renderShadowDone(){
+  var t = el('shadowDoneText');
+  if (t) t.textContent = '已跟讀完成 ' + (S.shadowDone || 0) + ' 句';
+}
+
+/* 把句子拆成「顯示用原字」＋「比對用正規化字」成對的清單 */
+function shadowTokens(s){
+  return String(s || '').split(/\s+/).filter(Boolean).map(function(tok){
+    return {
+      disp: tok,
+      norm: tok.toLowerCase().replace(/[’‘]/g, "'").replace(/'/g, '').replace(/[^a-z0-9]/g, '')
+    };
+  }).filter(function(t){ return t.norm.length; });
+}
+function shadowNormWords(s){
+  return shadowTokens(s).map(function(t){ return t.norm; });
+}
+
+/* 詞級對齊（Levenshtein DP）：回傳每個目標字的對/錯、多唸的字、分數 */
+function shadowCompare(target, spoken){
+  var T = shadowTokens(target);
+  var U = shadowNormWords(spoken);
+  var n = T.length, m = U.length;
+  var dp = [], i, j;
+  for (i = 0; i <= n; i++) { dp.push([]); for (j = 0; j <= m; j++) dp[i].push(0); }
+  for (i = 0; i <= n; i++) dp[i][0] = i;
+  for (j = 0; j <= m; j++) dp[0][j] = j;
+  for (i = 1; i <= n; i++)
+    for (j = 1; j <= m; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1,
+                          dp[i - 1][j - 1] + (T[i - 1].norm === U[j - 1] ? 0 : 1));
+  var marks = [], extra = [];
+  i = n; j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && T[i - 1].norm === U[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+      /* 完全對上 */
+      marks.unshift({ word: T[i - 1].disp, ok: true });
+      i--; j--;
+    } else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) {
+      /* 同成本時優先當「多唸的字」，不要誤吃成替換 */
+      extra.unshift(U[j - 1]); j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+      /* 漏唸的字 */
+      marks.unshift({ word: T[i - 1].disp, ok: false });
+      i--;
+    } else if (i > 0 && j > 0) {
+      /* 唸成別的字（替換） */
+      marks.unshift({ word: T[i - 1].disp, ok: false });
+      i--; j--;
+    } else break;
+  }
+  var correct = 0;
+  marks.forEach(function(mk){ if (mk.ok) correct++; });
+  return { marks: marks, extra: extra, correct: correct, total: n,
+           score: n ? Math.round(correct / n * 100) : 0 };
+}
+
+function shadowBankNext(){
+  var lvl = LEVELS[S.level] ? S.level : 'B1';
+  var list = SHADOW_BANK[lvl];
+  var i = SH.bankIdx[lvl] || 0;
+  SH.bankIdx[lvl] = i + 1;
+  return list[i % list.length];
+}
+
+function renderShadowTarget(grade){
+  var box = el('shadowTarget');
+  if (!SH.sentence) { box.textContent = ''; return; }
+  if (!grade) { box.textContent = SH.sentence.en; return; }
+  box.innerHTML = grade.marks.map(function(mk){
+    return '<span class="' + (mk.ok ? 'w-ok' : 'w-bad') + '">' + esc(mk.word) + '</span>';
+  }).join(' ');
+}
+
+function showShadowSentence(){
+  SH.lastScore = null;
+  el('shadowSrcLabel').textContent = (SH.source === 'chat')
+    ? '來自剛才的對話，照著唸唸看：'
+    : '句庫・' + LEVELS[S.level] + ' ' + S.level + '，照著唸唸看：';
+  renderShadowTarget(null);
+  el('shadowZh').textContent = (SH.sentence && SH.sentence.zh) || '';
+  el('shadowResult').style.display = 'none';
+  el('shadowMicBtn').textContent = '🎙️ 換我唸';
+  el('shadowMicHint').textContent = shadowRecog
+    ? '先按「🔊 聽老師唸」，再按「🎙️ 換我唸」跟著唸。'
+    : '這台裝置的瀏覽器不能用麥克風收音，建議用 Chrome 開這頁；可以先用「聽老師唸」練習。';
+}
+
+function enterShadow(sentence, source){
+  if (!S.user || !sentence || !sentence.en) return;
+  stopTalk(); stopListening(); stopShadowListening();
+  SH.active = true; SH.source = source || 'bank'; SH.sentence = sentence;
+  el('shadowEntryCard').style.display = 'none';
+  el('scenCard').style.display = 'none';
+  el('chatBox').style.display = 'none';
+  el('shadowView').style.display = 'block';
+  showShadowSentence();
+}
+
+function exitShadow(){
+  stopShadowListening();
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  SH.active = false; SH.sentence = null; SH.lastScore = null;
+  SH.sessionId = null; SH.sessionCount = 0;
+  el('shadowView').style.display = 'none';
+  el('shadowEntryCard').style.display = 'block';
+  el('scenCard').style.display = 'block';
+  if (S.scenario) el('chatBox').style.display = 'block';
+}
+
+function shadowNext(){
+  SH.source = 'bank';
+  SH.sentence = shadowBankNext();
+  showShadowSentence();
+}
+
+/* 比對使用者唸的內容，顯示標記、分數與鼓勵語；回傳比對結果 */
+function shadowGrade(transcript){
+  if (!SH.sentence) return null;
+  var g = shadowCompare(SH.sentence.en, transcript);
+  SH.lastScore = g.score;
+  renderShadowTarget(g);
+  el('shadowResult').style.display = 'block';
+  el('shadowScore').textContent = '得分 ' + g.score + ' 分（對了 ' + g.correct + ' / ' + g.total + ' 個字）';
+  el('shadowFeedback').textContent = (g.score === 100)
+    ? '太棒了，整句都唸對了！🎉'
+    : (g.score >= 70)
+      ? '很接近了！看一下標紅色的字，再唸一次就會更好。'
+      : '先按「🐢 慢速唸」聽清楚，再慢慢跟著唸一次。';
+  el('shadowExtra').textContent = g.extra.length ? ('你多唸了：' + g.extra.join('、')) : '';
+  el('shadowPassBtn').style.display = (g.score === 100) ? 'inline-block' : 'none';
+  el('shadowMicBtn').textContent = '🎙️ 再唸一次';
+  return g;
+}
+
+function ensureShadowSession(){
+  if (SH.sessionId) return Promise.resolve(SH.sessionId);
+  var sess = { date: todayStr(), ts: Date.now(), scenario: '🗣️ 跟讀練習', type: 'shadow',
+               level: S.level, turns: 0, newWords: 0 };
+  return backendCreateSession(sess).then(function(id){
+    SH.sessionId = id;
+    S.sessions.unshift(Object.assign({ id: id }, sess));
+    renderSessions();
+    return id;
+  });
+}
+function findShadowSession(){
+  for (var i = 0; i < S.sessions.length; i++) if (S.sessions[i].id === SH.sessionId) return S.sessions[i];
+  return null;
+}
+
+/* 全對按「這句過了」：計入完成句數（profile）＋在紀錄留一筆跟讀練習 */
+function shadowPass(){
+  if (!SH.sentence || SH.lastScore !== 100) return;
+  S.shadowDone = (S.shadowDone || 0) + 1;
+  SH.sessionCount++;
+  renderShadowDone();
+  backendSaveProfile();
+  ensureShadowSession().then(function(){
+    backendUpdateSession(SH.sessionId, { turns: SH.sessionCount });
+    var s = findShadowSession(); if (s) s.turns = SH.sessionCount;
+    renderSessions();
+  });
+  toast('這句過了！已跟讀完成 ' + S.shadowDone + ' 句 🎉');
+  shadowNext();
+}
+
+/* 跟讀專用收音（跟聊天的 recog 分開，互不干擾） */
+var shadowRecog = null;
+function initShadowSpeech(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    el('shadowMicBtn').disabled = true;
+    el('shadowMicHint').textContent = '這台裝置的瀏覽器不能用麥克風收音，建議用 Chrome 開這頁；可以先用「聽老師唸」練習。';
+    return;
+  }
+  shadowRecog = new SR();
+  shadowRecog.lang = 'en-US'; shadowRecog.interimResults = false; shadowRecog.maxAlternatives = 1;
+  shadowRecog.onresult = function(ev){
+    var text = '';
+    try { text = (ev.results[0][0].transcript || ''); } catch (e) { text = ''; }
+    SH.listening = false;
+    if (text) {
+      el('shadowMicHint').textContent = '我聽到你說：' + text;
+      shadowGrade(text);
+    } else {
+      el('shadowMicBtn').textContent = '🎙️ 再唸一次';
+      el('shadowMicHint').textContent = '沒有聽清楚，再按一次慢慢唸。';
+    }
+  };
+  shadowRecog.onend = function(){ SH.listening = false; };
+  shadowRecog.onerror = function(ev){
+    SH.listening = false;
+    el('shadowMicBtn').textContent = '🎙️ 再唸一次';
+    var err = (ev && ev.error) || '';
+    if (err === 'not-allowed' || err === 'service-not-allowed')
+      el('shadowMicHint').textContent = '麥克風被瀏覽器擋住了：請允許使用麥克風，再按一次「換我唸」。';
+    else
+      el('shadowMicHint').textContent = '麥克風沒有聽清楚，再按一次慢慢唸。';
+  };
+}
+function startShadowListening(){
+  if (!shadowRecog) { toast('這台裝置的瀏覽器不能用麥克風，建議用 Chrome 開這頁。'); return; }
+  if (SH.listening) return;
+  try {
+    shadowRecog.start();
+    SH.listening = true;
+    el('shadowMicBtn').textContent = '🔴 唸完停頓一下…';
+    el('shadowMicHint').textContent = '正在聽你唸，唸完停頓一下就會幫你比對。';
+  } catch (e) {
+    SH.listening = false;
+    el('shadowMicHint').textContent = '麥克風啟動失敗，再按一次看看。';
+  }
+}
+function stopShadowListening(){
+  if (shadowRecog && SH.listening) { try { shadowRecog.stop(); } catch (e) {} }
+  SH.listening = false;
+}
+
 /* ══════════ 單字本 / 紀錄渲染 ══════════ */
 function renderWords(){
   var g = el('wordGrid'); g.innerHTML = '';
@@ -918,8 +1249,10 @@ function renderSessions(){
   S.sessions.slice(0, 30).forEach(function(s){
     var d = document.createElement('div');
     d.className = 'sess';
-    d.innerHTML = esc(s.date || '') + '｜' + esc(s.scenario || '') +
-      '<small>程度 ' + esc(s.level || '') + '・聊了 ' + (s.turns || 0) + ' 回合・新學 ' + (s.newWords || 0) + ' 個單字</small>';
+    var small = (s.type === 'shadow')
+      ? '程度 ' + esc(s.level || '') + '・完成 ' + (s.turns || 0) + ' 句跟讀'
+      : '程度 ' + esc(s.level || '') + '・聊了 ' + (s.turns || 0) + ' 回合・新學 ' + (s.newWords || 0) + ' 個單字';
+    d.innerHTML = esc(s.date || '') + '｜' + esc(s.scenario || '') + '<small>' + small + '</small>';
     box.appendChild(d);
   });
 }
@@ -946,12 +1279,21 @@ function init(){
     tabBtns[j].addEventListener('click', function(){ switchTab(this.getAttribute('data-tab')); });
   el('logoutBtn').addEventListener('click', signOut);
   el('endChatBtn').addEventListener('click', endChat);
+  el('shadowStartBtn').addEventListener('click', function(){ enterShadow(shadowBankNext(), 'bank'); });
+  el('shadowBackBtn').addEventListener('click', exitShadow);
+  el('shadowListenBtn').addEventListener('click', function(){ if (SH.sentence) speak(SH.sentence.en); });
+  el('shadowSlowBtn').addEventListener('click', function(){ if (SH.sentence) speak(SH.sentence.en, null, 0.7); });
+  el('shadowMicBtn').addEventListener('click', startShadowListening);
+  el('shadowPassBtn').addEventListener('click', shadowPass);
+  el('shadowSkipBtn').addEventListener('click', shadowNext);
   el('sendBtn').addEventListener('click', function(){ sendUserText(el('textIn').value); });
   el('textIn').addEventListener('keydown', function(ev){
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendUserText(el('textIn').value); }
   });
   if (!GEMINI_PROXY_URL) { el('sendBtn').disabled = true; el('micBtn').disabled = true; }
   initSpeech();
+  initShadowSpeech();
+  renderShadowDone();
   initAuth();
 }
 init();
@@ -971,7 +1313,16 @@ window.App = {
   setTeacher: setTeacher,
   speak: speak,
   getRecog: function(){ return recog; },
-  scenarios: SCENARIOS
+  scenarios: SCENARIOS,
+  shadowBank: SHADOW_BANK,
+  shadowCompare: shadowCompare,
+  enterShadow: enterShadow,
+  exitShadow: exitShadow,
+  shadowGrade: shadowGrade,
+  shadowPass: shadowPass,
+  shadowNext: shadowNext,
+  shadowState: function(){ return SH; },
+  getShadowRecog: function(){ return shadowRecog; }
 };
 </script>
 </body>
