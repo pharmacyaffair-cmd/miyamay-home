@@ -45,7 +45,7 @@
 
 /* 使用的 Gemini 模型（免費層可用）。模型會被 Google 停用換代，
    所以列成候選清單：第一個不行（404 停用／400 不支援）就自動試下一個。 */
-var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'];
 
 /* 對話歷史最多帶幾回合給 AI（控制免費額度與速度） */
 var MAX_TURNS = 20;
@@ -144,7 +144,8 @@ function callGemini_(key, messages, level, scenario) {
     contents: contents,
     generationConfig: {
       temperature: 0.8,
-      maxOutputTokens: 1500,
+      maxOutputTokens: 900,
+      thinkingConfig: { thinkingBudget: 0 },
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -207,9 +208,9 @@ function callGemini_(key, messages, level, scenario) {
     data = {};
     try { data = JSON.parse(res.getContentText() || '{}'); } catch (e) { data = {}; }
     if (code === 200) break;
-    /* 404=模型已停用、400=該模型不吃這個請求格式、503/429=該模型忙碌或限流：
+    /* 404=模型已停用、400=該模型不吃這個請求格式、429/5xx=該模型忙碌或限流：
        都換下一個模型再試；其他錯誤（金鑰）換模型也沒用，直接往下回報。 */
-    if (code !== 404 && code !== 400 && code !== 503 && code !== 429) break;
+    if (code !== 404 && code !== 400 && code !== 429 && code !== 500 && code !== 502 && code !== 503 && code !== 504) break;
   }
   if (code !== 200) {
     var msg = (data.error && data.error.message) ? data.error.message : ('Gemini API HTTP ' + code);
